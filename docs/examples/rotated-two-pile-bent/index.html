@@ -1903,30 +1903,24 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#workflow-and-execution" class="md-nav__link">
+  <a href="#run-the-example" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Workflow and Execution
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Workflow and Execution">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#remote-submission" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Remote Submission
+        Run the Example
       
     </span>
   </a>
   
 </li>
-        
-      </ul>
-    </nav>
+      
+        <li class="md-nav__item">
+  <a href="#opensees-on-tacc-optional" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        OpenSees on TACC (optional)
+      
+    </span>
+  </a>
   
 </li>
       
@@ -19391,30 +19385,24 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#workflow-and-execution" class="md-nav__link">
+  <a href="#run-the-example" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Workflow and Execution
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Workflow and Execution">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#remote-submission" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Remote Submission
+        Run the Example
       
     </span>
   </a>
   
 </li>
-        
-      </ul>
-    </nav>
+      
+        <li class="md-nav__item">
+  <a href="#opensees-on-tacc-optional" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        OpenSees on TACC (optional)
+      
+    </span>
+  </a>
   
 </li>
       
@@ -19443,12 +19431,12 @@
 two-pile aluminum bent. The bent's plan orientation rotates relative to the shaking direction,
 and the assigned pile yield strength also follows the thesis validation cases.
 It therefore compares those four configurations, not the isolated effect of
-rotation. All four cases share one Femora workflow.</p>
+rotation.</p>
 <p>The bent assembly is rotated about the vertical axis to four angles:
 0 deg (aligned along the global-x shaking direction), 30 deg, 60 deg, and 90 deg
 (oriented transversely to shaking). The input motion stays in global x.
-Each orientation is solved concurrently as
-an independent remote case within a single Femora workflow.</p>
+Each orientation is an independent case. FemoraX runs the four on one
+computer; an optional Femora workflow runs them with OpenSees on TACC.</p>
 <div class="tutorial-actions">
 <p><a class="tutorial-action tutorial-action--source" href="https://github.com/GeotechUW/Femora/blob/main/examples/soil_structure_interaction/rotated_two_pile_bent.py" rel="noopener" target="_blank"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 3a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2H3v2h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h2v-2H8v-5a2 2 0 0 0-2-2 2 2 0 0 0 2-2V5h2V3m6 0a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1v2h-1a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-2v-2h2v-5a2 2 0 0 1 2-2 2 2 0 0 1-2-2V5h-2V3z"/></svg></span> View source</a></p>
 </div>
@@ -19480,10 +19468,10 @@ not a coupled pore-pressure or liquefaction analysis.
   from <span class="arithmatex">\(z = 3.9\text{ m}\)</span> to <span class="arithmatex">\(z = 7.28\text{ m}\)</span>) rather than a 1D line beam.
   The cap provides distributed structural mass and stiffness directly through
   its solid continuum elements. Its density is <span class="arithmatex">\(2700\text{ kg/m}^3\)</span>; its brick
-  mass matrix is lumped, with no separate point mass added. Buried pile segments
-  use <span class="arithmatex">\(2700\text{ kg/m}^3\)</span>; segments above grade use an effective line mass of
-  <span class="arithmatex">\(909\text{ kg/m}\)</span>. The pile beam elements use a
-  <code>PDelta</code> geometric transformation.</li>
+  mass matrix is lumped, with no separate point mass added. The piles carry a
+  mass per length: aluminum (<span class="arithmatex">\(2700\text{ kg/m}^3\)</span> times the section area)
+  below grade and an effective <span class="arithmatex">\(909\text{ kg/m}\)</span> above it.
+  The pile beam elements use a <code>PDelta</code> geometric transformation.</li>
 <li><strong>Embedded beam-solid interfaces:</strong> The two piles couple to soil below
   <span class="arithmatex">\(z=-1\text{ m}\)</span> and separately to the cap. The upper 1 m of soil remains in
   the model but is intentionally <strong>not coupled to the piles</strong>, representing an
@@ -19517,21 +19505,29 @@ Scaled by <span class="arithmatex">\(+9.81\text{ m/s}^2\)</span>, the record has
 of approximately <span class="arithmatex">\(0.286\text{ g}\)</span>, not exactly 0.2 g despite its filename.
 Event and processing metadata are not supplied, so we do not assign this
 record an earthquake name.</p>
-<p>The numerical solution proceeds through three consecutive stages:</p>
+<p>The analysis states what each stage is for; FemoraX decides how:</p>
 <ol>
-<li><strong>Elastic gravity settling:</strong> 100 steps (<span class="arithmatex">\(\Delta t = 1.0\text{ s}\)</span>) with soil
-   materials set to their linear elastic stage and numerical Newmark damping
-   (<span class="arithmatex">\(\gamma = 0.6\)</span>, <span class="arithmatex">\(\beta = 0.3025\)</span>).</li>
-<li><strong>Plastic gravity settling:</strong> 500 steps with time increments ramping from
-   0.001 to 0.1 s, with soil switched to its elastoplastic stage.</li>
-<li><strong>Dynamic excitation:</strong> Pseudo-time is reset to <span class="arithmatex">\(0.0\text{ s}\)</span> while preserving
-   accumulated stresses and strains, after which the 50 s dynamic base motion
-   is applied using explicit differences at <span class="arithmatex">\(\Delta t=4\times10^{-5}\text{ s}\)</span>.</li>
+<li><strong>Settle soil:</strong> the soil alone comes to rest under its weight with its
+   material in the elastic stage. The piles and cap are not in the model yet:
+   their first action is their activation, so they start inactive.</li>
+<li><strong>Install piles and cap:</strong> the bent is activated on the settled soil. It
+   starts stress-free, and the interfaces tie it to the soil and the cap from
+   this moment, without force.</li>
+<li><strong>Balance soil and bent:</strong> the model comes to rest with the bent's weight,
+   then the soil switches to its own law and comes to rest again. The weight
+   is held and the clock is reset to 0 s.</li>
+<li><strong>Shake:</strong> the 50 s base motion, explicitly, at 0.9 of the stable step
+   FemoraX computes.</li>
 </ol>
-<p>The gravity state is retained, but the specified settling steps alone do not
-prove equilibrium. Check residual motion and convergence before interpreting
-the shaking response. Gravity permits up to ten same-step retries, without subdivision; a failed
-dynamic step stops the job rather than silently continuing.</p>
+<p>FemoraX brings the model to rest by dynamic relaxation and stops a stage that
+does not reach equilibrium. The OpenSees route keeps its earlier procedure:
+the bent stands from the start, since OpenSees cannot activate elements yet;
+gravity takes 100 elastic steps (<span class="arithmatex">\(\Delta t = 1.0\text{ s}\)</span>) and 500 plastic
+steps ramping from 0.001 to 0.1 s, with numerical Newmark damping
+(<span class="arithmatex">\(\gamma = 0.6\)</span>, <span class="arithmatex">\(\beta = 0.3025\)</span>); the piles' masses sit on their nodes,
+rotary inertia included, since OpenSees' beams have none of their own and its
+explicit stage needs it; the shaking runs ExplicitDifference at
+<span class="arithmatex">\(\Delta t = 4 \times 10^{-5}\text{ s}\)</span>.</p>
 <p>Recorded displacements under uniform base excitation represent motion relative
 to the moving base. Raw histories retain the initial offset from gravity
 settlement. They are not absolute ground-plus-structure motion.
@@ -19539,7 +19535,7 @@ settlement. They are not absolute ground-plus-structure motion.
 <h2 id="model-construction">Model Construction</h2>
 <p>The tabs below present the core model construction blocks from
 <code>rotated_two_pile_bent.py</code>.</p>
-<div class="tabbed-set tabbed-alternate" data-tabs="1:7"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><input id="__tabbed_1_4" name="__tabbed_1" type="radio" /><input id="__tabbed_1_5" name="__tabbed_1" type="radio" /><input id="__tabbed_1_6" name="__tabbed_1" type="radio" /><input id="__tabbed_1_7" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">1. Soil</label><label for="__tabbed_1_2">2. Piles</label><label for="__tabbed_1_3">3. Cap</label><label for="__tabbed_1_4">4. Interfaces</label><label for="__tabbed_1_5">5. Gravity</label><label for="__tabbed_1_6">6. Excitation</label><label for="__tabbed_1_7">7. Dynamic Analysis</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:7"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><input id="__tabbed_1_4" name="__tabbed_1" type="radio" /><input id="__tabbed_1_5" name="__tabbed_1" type="radio" /><input id="__tabbed_1_6" name="__tabbed_1" type="radio" /><input id="__tabbed_1_7" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">1. Soil</label><label for="__tabbed_1_2">2. Piles</label><label for="__tabbed_1_3">3. Cap</label><label for="__tabbed_1_4">4. Interfaces</label><label for="__tabbed_1_5">5. Excitation</label><label for="__tabbed_1_6">6. Recorders</label><label for="__tabbed_1_7">7. Stages</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <p>Construct the three soil mesh parts using standard brick elements and
@@ -19633,52 +19629,62 @@ the soil, free, and cap beam segments for both piles.</p>
 <a id="__codelineno-1-34" name="__codelineno-1-34" href="#__codelineno-1-34"></a>    <span class="n">vecxz_y</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
 <a id="__codelineno-1-35" name="__codelineno-1-35" href="#__codelineno-1-35"></a>    <span class="n">vecxz_z</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
 <a id="__codelineno-1-36" name="__codelineno-1-36" href="#__codelineno-1-36"></a><span class="p">)</span>
-<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a><span class="n">pile_element</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">element</span><span class="o">.</span><span class="n">beam</span><span class="o">.</span><span class="n">disp</span><span class="p">(</span>
-<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a>    <span class="n">ndof</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">section</span><span class="o">=</span><span class="n">pile_section</span><span class="p">,</span> <span class="n">transformation</span><span class="o">=</span><span class="n">transformation</span><span class="p">,</span> <span class="n">numIntgrPts</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
-<a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a><span class="p">)</span>
-<a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a><span class="n">structure_damping</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">damping</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span>
-<a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a>    <span class="n">dampingRatio</span><span class="o">=</span><span class="mf">0.07</span><span class="p">,</span> <span class="n">freql</span><span class="o">=</span><span class="mf">2.2</span><span class="p">,</span> <span class="n">freq2</span><span class="o">=</span><span class="mf">15.0</span><span class="p">,</span>
-<a id="__codelineno-1-42" name="__codelineno-1-42" href="#__codelineno-1-42"></a><span class="p">)</span>
-<a id="__codelineno-1-43" name="__codelineno-1-43" href="#__codelineno-1-43"></a><span class="n">structure_region</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">region</span><span class="o">.</span><span class="n">element</span><span class="p">(</span><span class="n">damping</span><span class="o">=</span><span class="n">structure_damping</span><span class="p">)</span>
-<a id="__codelineno-1-44" name="__codelineno-1-44" href="#__codelineno-1-44"></a><span class="n">above_density</span> <span class="o">=</span> <span class="mf">909.0</span> <span class="o">/</span> <span class="n">pile_area</span>  <span class="c1"># 0.909 tonne/m line mass</span>
-<a id="__codelineno-1-45" name="__codelineno-1-45" href="#__codelineno-1-45"></a><span class="n">left_soil</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">meshpart</span><span class="o">.</span><span class="n">line</span><span class="o">.</span><span class="n">single_line</span><span class="p">(</span>
-<a id="__codelineno-1-46" name="__codelineno-1-46" href="#__codelineno-1-46"></a>    <span class="n">user_name</span><span class="o">=</span><span class="s2">"pile_left_soil"</span><span class="p">,</span> <span class="n">element</span><span class="o">=</span><span class="n">pile_element</span><span class="p">,</span> <span class="n">region</span><span class="o">=</span><span class="n">structure_region</span><span class="p">,</span>
-<a id="__codelineno-1-47" name="__codelineno-1-47" href="#__codelineno-1-47"></a>    <span class="n">x0</span><span class="o">=-</span><span class="mf">3.809</span><span class="p">,</span> <span class="n">y0</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">z0</span><span class="o">=-</span><span class="mf">14.3</span><span class="p">,</span> <span class="n">x1</span><span class="o">=-</span><span class="mf">3.809</span><span class="p">,</span> <span class="n">y1</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">z1</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
-<a id="__codelineno-1-48" name="__codelineno-1-48" href="#__codelineno-1-48"></a>    <span class="n">number_of_lines</span><span class="o">=</span><span class="mi">19</span><span class="p">,</span> <span class="n">merge_points</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">density</span><span class="o">=</span><span class="n">aluminum_density</span><span class="p">,</span>
-<a id="__codelineno-1-49" name="__codelineno-1-49" href="#__codelineno-1-49"></a><span class="p">)</span>
-<a id="__codelineno-1-50" name="__codelineno-1-50" href="#__codelineno-1-50"></a><span class="n">left_free</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">meshpart</span><span class="o">.</span><span class="n">line</span><span class="o">.</span><span class="n">single_line</span><span class="p">(</span>
-<a id="__codelineno-1-51" name="__codelineno-1-51" href="#__codelineno-1-51"></a>    <span class="n">user_name</span><span class="o">=</span><span class="s2">"pile_left_free"</span><span class="p">,</span> <span class="n">element</span><span class="o">=</span><span class="n">pile_element</span><span class="p">,</span> <span class="n">region</span><span class="o">=</span><span class="n">structure_region</span><span class="p">,</span>
-<a id="__codelineno-1-52" name="__codelineno-1-52" href="#__codelineno-1-52"></a>    <span class="n">x0</span><span class="o">=-</span><span class="mf">3.809</span><span class="p">,</span> <span class="n">y0</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">z0</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">x1</span><span class="o">=-</span><span class="mf">3.809</span><span class="p">,</span> <span class="n">y1</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">z1</span><span class="o">=</span><span class="n">cap_base_z</span><span class="p">,</span>
-<a id="__codelineno-1-53" name="__codelineno-1-53" href="#__codelineno-1-53"></a>    <span class="n">number_of_lines</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">merge_points</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">density</span><span class="o">=</span><span class="n">above_density</span><span class="p">,</span>
-<a id="__codelineno-1-54" name="__codelineno-1-54" href="#__codelineno-1-54"></a><span class="p">)</span>
-<a id="__codelineno-1-55" name="__codelineno-1-55" href="#__codelineno-1-55"></a><span class="n">left_cap</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">meshpart</span><span class="o">.</span><span class="n">line</span><span class="o">.</span><span class="n">single_line</span><span class="p">(</span>
-<a id="__codelineno-1-56" name="__codelineno-1-56" href="#__codelineno-1-56"></a>    <span class="n">user_name</span><span class="o">=</span><span class="s2">"pile_left_cap"</span><span class="p">,</span> <span class="n">element</span><span class="o">=</span><span class="n">pile_element</span><span class="p">,</span> <span class="n">region</span><span class="o">=</span><span class="n">structure_region</span><span class="p">,</span>
-<a id="__codelineno-1-57" name="__codelineno-1-57" href="#__codelineno-1-57"></a>    <span class="n">x0</span><span class="o">=-</span><span class="mf">3.809</span><span class="p">,</span> <span class="n">y0</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">z0</span><span class="o">=</span><span class="n">cap_base_z</span><span class="p">,</span> <span class="n">x1</span><span class="o">=-</span><span class="mf">3.809</span><span class="p">,</span> <span class="n">y1</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">z1</span><span class="o">=</span><span class="mf">5.6</span><span class="p">,</span>
-<a id="__codelineno-1-58" name="__codelineno-1-58" href="#__codelineno-1-58"></a>    <span class="n">number_of_lines</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">merge_points</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">density</span><span class="o">=</span><span class="n">above_density</span><span class="p">,</span>
+<a id="__codelineno-1-37" name="__codelineno-1-37" href="#__codelineno-1-37"></a><span class="c1"># FemoraX lumps each beam's mass, rotary inertia included, from its mass per</span>
+<a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a><span class="c1"># length: aluminum below the ground, 0.909 tonne/m above it. OpenSees' beams</span>
+<a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a><span class="c1"># have no rotary inertia, which its explicit stage needs, so the OpenSees</span>
+<a id="__codelineno-1-40" name="__codelineno-1-40" href="#__codelineno-1-40"></a><span class="c1"># route keeps the earlier nodal masses of the line mesh parts instead.</span>
+<a id="__codelineno-1-41" name="__codelineno-1-41" href="#__codelineno-1-41"></a><span class="n">embedded_pile</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">element</span><span class="o">.</span><span class="n">beam</span><span class="o">.</span><span class="n">disp</span><span class="p">(</span>
+<a id="__codelineno-1-42" name="__codelineno-1-42" href="#__codelineno-1-42"></a>    <span class="n">ndof</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">section</span><span class="o">=</span><span class="n">pile_section</span><span class="p">,</span> <span class="n">transformation</span><span class="o">=</span><span class="n">transformation</span><span class="p">,</span>
+<a id="__codelineno-1-43" name="__codelineno-1-43" href="#__codelineno-1-43"></a>    <span class="n">numIntgrPts</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">massDens</span><span class="o">=</span><span class="mf">0.0</span> <span class="k">if</span> <span class="n">opensees</span> <span class="k">else</span> <span class="n">aluminum_density</span> <span class="o">*</span> <span class="n">pile_area</span><span class="p">,</span>
+<a id="__codelineno-1-44" name="__codelineno-1-44" href="#__codelineno-1-44"></a><span class="p">)</span>
+<a id="__codelineno-1-45" name="__codelineno-1-45" href="#__codelineno-1-45"></a><span class="n">upper_pile</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">element</span><span class="o">.</span><span class="n">beam</span><span class="o">.</span><span class="n">disp</span><span class="p">(</span>
+<a id="__codelineno-1-46" name="__codelineno-1-46" href="#__codelineno-1-46"></a>    <span class="n">ndof</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">section</span><span class="o">=</span><span class="n">pile_section</span><span class="p">,</span> <span class="n">transformation</span><span class="o">=</span><span class="n">transformation</span><span class="p">,</span>
+<a id="__codelineno-1-47" name="__codelineno-1-47" href="#__codelineno-1-47"></a>    <span class="n">numIntgrPts</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">massDens</span><span class="o">=</span><span class="mf">0.0</span> <span class="k">if</span> <span class="n">opensees</span> <span class="k">else</span> <span class="mf">909.0</span><span class="p">,</span>
+<a id="__codelineno-1-48" name="__codelineno-1-48" href="#__codelineno-1-48"></a><span class="p">)</span>
+<a id="__codelineno-1-49" name="__codelineno-1-49" href="#__codelineno-1-49"></a><span class="n">embedded_density</span> <span class="o">=</span> <span class="n">aluminum_density</span> <span class="k">if</span> <span class="n">opensees</span> <span class="k">else</span> <span class="kc">None</span>
+<a id="__codelineno-1-50" name="__codelineno-1-50" href="#__codelineno-1-50"></a><span class="n">upper_density</span> <span class="o">=</span> <span class="mf">909.0</span> <span class="o">/</span> <span class="n">pile_area</span> <span class="k">if</span> <span class="n">opensees</span> <span class="k">else</span> <span class="kc">None</span>
+<a id="__codelineno-1-51" name="__codelineno-1-51" href="#__codelineno-1-51"></a><span class="n">structure_damping</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">damping</span><span class="o">.</span><span class="n">uniform</span><span class="p">(</span>
+<a id="__codelineno-1-52" name="__codelineno-1-52" href="#__codelineno-1-52"></a>    <span class="n">dampingRatio</span><span class="o">=</span><span class="mf">0.07</span><span class="p">,</span> <span class="n">freql</span><span class="o">=</span><span class="mf">2.2</span><span class="p">,</span> <span class="n">freq2</span><span class="o">=</span><span class="mf">15.0</span><span class="p">,</span>
+<a id="__codelineno-1-53" name="__codelineno-1-53" href="#__codelineno-1-53"></a><span class="p">)</span>
+<a id="__codelineno-1-54" name="__codelineno-1-54" href="#__codelineno-1-54"></a><span class="n">structure_region</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">region</span><span class="o">.</span><span class="n">element</span><span class="p">(</span><span class="n">damping</span><span class="o">=</span><span class="n">structure_damping</span><span class="p">)</span>
+<a id="__codelineno-1-55" name="__codelineno-1-55" href="#__codelineno-1-55"></a><span class="n">left_soil</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">meshpart</span><span class="o">.</span><span class="n">line</span><span class="o">.</span><span class="n">single_line</span><span class="p">(</span>
+<a id="__codelineno-1-56" name="__codelineno-1-56" href="#__codelineno-1-56"></a>    <span class="n">user_name</span><span class="o">=</span><span class="s2">"pile_left_soil"</span><span class="p">,</span> <span class="n">element</span><span class="o">=</span><span class="n">embedded_pile</span><span class="p">,</span> <span class="n">region</span><span class="o">=</span><span class="n">structure_region</span><span class="p">,</span>
+<a id="__codelineno-1-57" name="__codelineno-1-57" href="#__codelineno-1-57"></a>    <span class="n">x0</span><span class="o">=-</span><span class="mf">3.809</span><span class="p">,</span> <span class="n">y0</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">z0</span><span class="o">=-</span><span class="mf">14.3</span><span class="p">,</span> <span class="n">x1</span><span class="o">=-</span><span class="mf">3.809</span><span class="p">,</span> <span class="n">y1</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">z1</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
+<a id="__codelineno-1-58" name="__codelineno-1-58" href="#__codelineno-1-58"></a>    <span class="n">number_of_lines</span><span class="o">=</span><span class="mi">19</span><span class="p">,</span> <span class="n">density</span><span class="o">=</span><span class="n">embedded_density</span><span class="p">,</span>
 <a id="__codelineno-1-59" name="__codelineno-1-59" href="#__codelineno-1-59"></a><span class="p">)</span>
-<a id="__codelineno-1-60" name="__codelineno-1-60" href="#__codelineno-1-60"></a>
-<a id="__codelineno-1-61" name="__codelineno-1-61" href="#__codelineno-1-61"></a><span class="c1"># The right pile has the same three segments on the other side of the cap.</span>
-<a id="__codelineno-1-62" name="__codelineno-1-62" href="#__codelineno-1-62"></a><span class="n">right_soil</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">meshpart</span><span class="o">.</span><span class="n">line</span><span class="o">.</span><span class="n">single_line</span><span class="p">(</span>
-<a id="__codelineno-1-63" name="__codelineno-1-63" href="#__codelineno-1-63"></a>    <span class="n">user_name</span><span class="o">=</span><span class="s2">"pile_right_soil"</span><span class="p">,</span> <span class="n">element</span><span class="o">=</span><span class="n">pile_element</span><span class="p">,</span> <span class="n">region</span><span class="o">=</span><span class="n">structure_region</span><span class="p">,</span>
-<a id="__codelineno-1-64" name="__codelineno-1-64" href="#__codelineno-1-64"></a>    <span class="n">x0</span><span class="o">=</span><span class="mf">3.809</span><span class="p">,</span> <span class="n">y0</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">z0</span><span class="o">=-</span><span class="mf">14.3</span><span class="p">,</span> <span class="n">x1</span><span class="o">=</span><span class="mf">3.809</span><span class="p">,</span> <span class="n">y1</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">z1</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
-<a id="__codelineno-1-65" name="__codelineno-1-65" href="#__codelineno-1-65"></a>    <span class="n">number_of_lines</span><span class="o">=</span><span class="mi">19</span><span class="p">,</span> <span class="n">merge_points</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">density</span><span class="o">=</span><span class="n">aluminum_density</span><span class="p">,</span>
-<a id="__codelineno-1-66" name="__codelineno-1-66" href="#__codelineno-1-66"></a><span class="p">)</span>
-<a id="__codelineno-1-67" name="__codelineno-1-67" href="#__codelineno-1-67"></a><span class="n">right_free</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">meshpart</span><span class="o">.</span><span class="n">line</span><span class="o">.</span><span class="n">single_line</span><span class="p">(</span>
-<a id="__codelineno-1-68" name="__codelineno-1-68" href="#__codelineno-1-68"></a>    <span class="n">user_name</span><span class="o">=</span><span class="s2">"pile_right_free"</span><span class="p">,</span> <span class="n">element</span><span class="o">=</span><span class="n">pile_element</span><span class="p">,</span> <span class="n">region</span><span class="o">=</span><span class="n">structure_region</span><span class="p">,</span>
-<a id="__codelineno-1-69" name="__codelineno-1-69" href="#__codelineno-1-69"></a>    <span class="n">x0</span><span class="o">=</span><span class="mf">3.809</span><span class="p">,</span> <span class="n">y0</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">z0</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">x1</span><span class="o">=</span><span class="mf">3.809</span><span class="p">,</span> <span class="n">y1</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">z1</span><span class="o">=</span><span class="n">cap_base_z</span><span class="p">,</span>
-<a id="__codelineno-1-70" name="__codelineno-1-70" href="#__codelineno-1-70"></a>    <span class="n">number_of_lines</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">merge_points</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">density</span><span class="o">=</span><span class="n">above_density</span><span class="p">,</span>
-<a id="__codelineno-1-71" name="__codelineno-1-71" href="#__codelineno-1-71"></a><span class="p">)</span>
-<a id="__codelineno-1-72" name="__codelineno-1-72" href="#__codelineno-1-72"></a><span class="n">right_cap</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">meshpart</span><span class="o">.</span><span class="n">line</span><span class="o">.</span><span class="n">single_line</span><span class="p">(</span>
-<a id="__codelineno-1-73" name="__codelineno-1-73" href="#__codelineno-1-73"></a>    <span class="n">user_name</span><span class="o">=</span><span class="s2">"pile_right_cap"</span><span class="p">,</span> <span class="n">element</span><span class="o">=</span><span class="n">pile_element</span><span class="p">,</span> <span class="n">region</span><span class="o">=</span><span class="n">structure_region</span><span class="p">,</span>
-<a id="__codelineno-1-74" name="__codelineno-1-74" href="#__codelineno-1-74"></a>    <span class="n">x0</span><span class="o">=</span><span class="mf">3.809</span><span class="p">,</span> <span class="n">y0</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">z0</span><span class="o">=</span><span class="n">cap_base_z</span><span class="p">,</span> <span class="n">x1</span><span class="o">=</span><span class="mf">3.809</span><span class="p">,</span> <span class="n">y1</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">z1</span><span class="o">=</span><span class="mf">5.6</span><span class="p">,</span>
-<a id="__codelineno-1-75" name="__codelineno-1-75" href="#__codelineno-1-75"></a>    <span class="n">number_of_lines</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">merge_points</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">density</span><span class="o">=</span><span class="n">above_density</span><span class="p">,</span>
+<a id="__codelineno-1-60" name="__codelineno-1-60" href="#__codelineno-1-60"></a><span class="n">left_free</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">meshpart</span><span class="o">.</span><span class="n">line</span><span class="o">.</span><span class="n">single_line</span><span class="p">(</span>
+<a id="__codelineno-1-61" name="__codelineno-1-61" href="#__codelineno-1-61"></a>    <span class="n">user_name</span><span class="o">=</span><span class="s2">"pile_left_free"</span><span class="p">,</span> <span class="n">element</span><span class="o">=</span><span class="n">upper_pile</span><span class="p">,</span> <span class="n">region</span><span class="o">=</span><span class="n">structure_region</span><span class="p">,</span>
+<a id="__codelineno-1-62" name="__codelineno-1-62" href="#__codelineno-1-62"></a>    <span class="n">x0</span><span class="o">=-</span><span class="mf">3.809</span><span class="p">,</span> <span class="n">y0</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">z0</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">x1</span><span class="o">=-</span><span class="mf">3.809</span><span class="p">,</span> <span class="n">y1</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">z1</span><span class="o">=</span><span class="n">cap_base_z</span><span class="p">,</span>
+<a id="__codelineno-1-63" name="__codelineno-1-63" href="#__codelineno-1-63"></a>    <span class="n">number_of_lines</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">density</span><span class="o">=</span><span class="n">upper_density</span><span class="p">,</span>
+<a id="__codelineno-1-64" name="__codelineno-1-64" href="#__codelineno-1-64"></a><span class="p">)</span>
+<a id="__codelineno-1-65" name="__codelineno-1-65" href="#__codelineno-1-65"></a><span class="n">left_cap</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">meshpart</span><span class="o">.</span><span class="n">line</span><span class="o">.</span><span class="n">single_line</span><span class="p">(</span>
+<a id="__codelineno-1-66" name="__codelineno-1-66" href="#__codelineno-1-66"></a>    <span class="n">user_name</span><span class="o">=</span><span class="s2">"pile_left_cap"</span><span class="p">,</span> <span class="n">element</span><span class="o">=</span><span class="n">upper_pile</span><span class="p">,</span> <span class="n">region</span><span class="o">=</span><span class="n">structure_region</span><span class="p">,</span>
+<a id="__codelineno-1-67" name="__codelineno-1-67" href="#__codelineno-1-67"></a>    <span class="n">x0</span><span class="o">=-</span><span class="mf">3.809</span><span class="p">,</span> <span class="n">y0</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">z0</span><span class="o">=</span><span class="n">cap_base_z</span><span class="p">,</span> <span class="n">x1</span><span class="o">=-</span><span class="mf">3.809</span><span class="p">,</span> <span class="n">y1</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">z1</span><span class="o">=</span><span class="mf">5.6</span><span class="p">,</span>
+<a id="__codelineno-1-68" name="__codelineno-1-68" href="#__codelineno-1-68"></a>    <span class="n">number_of_lines</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">density</span><span class="o">=</span><span class="n">upper_density</span><span class="p">,</span>
+<a id="__codelineno-1-69" name="__codelineno-1-69" href="#__codelineno-1-69"></a><span class="p">)</span>
+<a id="__codelineno-1-70" name="__codelineno-1-70" href="#__codelineno-1-70"></a>
+<a id="__codelineno-1-71" name="__codelineno-1-71" href="#__codelineno-1-71"></a><span class="c1"># The right pile has the same three segments on the other side of the cap.</span>
+<a id="__codelineno-1-72" name="__codelineno-1-72" href="#__codelineno-1-72"></a><span class="n">right_soil</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">meshpart</span><span class="o">.</span><span class="n">line</span><span class="o">.</span><span class="n">single_line</span><span class="p">(</span>
+<a id="__codelineno-1-73" name="__codelineno-1-73" href="#__codelineno-1-73"></a>    <span class="n">user_name</span><span class="o">=</span><span class="s2">"pile_right_soil"</span><span class="p">,</span> <span class="n">element</span><span class="o">=</span><span class="n">embedded_pile</span><span class="p">,</span> <span class="n">region</span><span class="o">=</span><span class="n">structure_region</span><span class="p">,</span>
+<a id="__codelineno-1-74" name="__codelineno-1-74" href="#__codelineno-1-74"></a>    <span class="n">x0</span><span class="o">=</span><span class="mf">3.809</span><span class="p">,</span> <span class="n">y0</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">z0</span><span class="o">=-</span><span class="mf">14.3</span><span class="p">,</span> <span class="n">x1</span><span class="o">=</span><span class="mf">3.809</span><span class="p">,</span> <span class="n">y1</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">z1</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span>
+<a id="__codelineno-1-75" name="__codelineno-1-75" href="#__codelineno-1-75"></a>    <span class="n">number_of_lines</span><span class="o">=</span><span class="mi">19</span><span class="p">,</span> <span class="n">density</span><span class="o">=</span><span class="n">embedded_density</span><span class="p">,</span>
 <a id="__codelineno-1-76" name="__codelineno-1-76" href="#__codelineno-1-76"></a><span class="p">)</span>
+<a id="__codelineno-1-77" name="__codelineno-1-77" href="#__codelineno-1-77"></a><span class="n">right_free</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">meshpart</span><span class="o">.</span><span class="n">line</span><span class="o">.</span><span class="n">single_line</span><span class="p">(</span>
+<a id="__codelineno-1-78" name="__codelineno-1-78" href="#__codelineno-1-78"></a>    <span class="n">user_name</span><span class="o">=</span><span class="s2">"pile_right_free"</span><span class="p">,</span> <span class="n">element</span><span class="o">=</span><span class="n">upper_pile</span><span class="p">,</span> <span class="n">region</span><span class="o">=</span><span class="n">structure_region</span><span class="p">,</span>
+<a id="__codelineno-1-79" name="__codelineno-1-79" href="#__codelineno-1-79"></a>    <span class="n">x0</span><span class="o">=</span><span class="mf">3.809</span><span class="p">,</span> <span class="n">y0</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">z0</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">x1</span><span class="o">=</span><span class="mf">3.809</span><span class="p">,</span> <span class="n">y1</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">z1</span><span class="o">=</span><span class="n">cap_base_z</span><span class="p">,</span>
+<a id="__codelineno-1-80" name="__codelineno-1-80" href="#__codelineno-1-80"></a>    <span class="n">number_of_lines</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">density</span><span class="o">=</span><span class="n">upper_density</span><span class="p">,</span>
+<a id="__codelineno-1-81" name="__codelineno-1-81" href="#__codelineno-1-81"></a><span class="p">)</span>
+<a id="__codelineno-1-82" name="__codelineno-1-82" href="#__codelineno-1-82"></a><span class="n">right_cap</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">meshpart</span><span class="o">.</span><span class="n">line</span><span class="o">.</span><span class="n">single_line</span><span class="p">(</span>
+<a id="__codelineno-1-83" name="__codelineno-1-83" href="#__codelineno-1-83"></a>    <span class="n">user_name</span><span class="o">=</span><span class="s2">"pile_right_cap"</span><span class="p">,</span> <span class="n">element</span><span class="o">=</span><span class="n">upper_pile</span><span class="p">,</span> <span class="n">region</span><span class="o">=</span><span class="n">structure_region</span><span class="p">,</span>
+<a id="__codelineno-1-84" name="__codelineno-1-84" href="#__codelineno-1-84"></a>    <span class="n">x0</span><span class="o">=</span><span class="mf">3.809</span><span class="p">,</span> <span class="n">y0</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">z0</span><span class="o">=</span><span class="n">cap_base_z</span><span class="p">,</span> <span class="n">x1</span><span class="o">=</span><span class="mf">3.809</span><span class="p">,</span> <span class="n">y1</span><span class="o">=</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">z1</span><span class="o">=</span><span class="mf">5.6</span><span class="p">,</span>
+<a id="__codelineno-1-85" name="__codelineno-1-85" href="#__codelineno-1-85"></a>    <span class="n">number_of_lines</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">density</span><span class="o">=</span><span class="n">upper_density</span><span class="p">,</span>
+<a id="__codelineno-1-86" name="__codelineno-1-86" href="#__codelineno-1-86"></a><span class="p">)</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
 <p>Discretize the elevated solid cap using continuum brick elements and apply
 the specified orientation rotation about the vertical axis.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Solid cap, not a line beam and carrying no lumped mass.</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># The solid cap carries its own distributed mass.</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">cap_material</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">material</span><span class="o">.</span><span class="n">nd</span><span class="o">.</span><span class="n">elastic_isotropic</span><span class="p">(</span>
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="n">user_name</span><span class="o">=</span><span class="s2">"cap_mat"</span><span class="p">,</span> <span class="n">E</span><span class="o">=</span><span class="n">aluminum_e</span><span class="p">,</span> <span class="n">nu</span><span class="o">=</span><span class="n">aluminum_nu</span><span class="p">,</span> <span class="n">rho</span><span class="o">=</span><span class="n">aluminum_density</span><span class="p">,</span>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="p">)</span>
@@ -19694,13 +19700,9 @@ the specified orientation rotation about the vertical axis.</p>
 <a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>    <span class="n">z_min</span><span class="o">=</span><span class="n">cap_base_z</span><span class="p">,</span> <span class="n">z_max</span><span class="o">=</span><span class="n">cap_top_z</span><span class="p">,</span>
 <a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>    <span class="n">nx</span><span class="o">=</span><span class="mi">11</span><span class="p">,</span> <span class="n">ny</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">nz</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
 <a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="p">)</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="n">left_soil</span><span class="o">.</span><span class="n">transform</span><span class="o">.</span><span class="n">rotate_z</span><span class="p">(</span><span class="n">angle</span><span class="o">=</span><span class="n">angle_degrees</span><span class="p">)</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="n">left_free</span><span class="o">.</span><span class="n">transform</span><span class="o">.</span><span class="n">rotate_z</span><span class="p">(</span><span class="n">angle</span><span class="o">=</span><span class="n">angle_degrees</span><span class="p">)</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a><span class="n">left_cap</span><span class="o">.</span><span class="n">transform</span><span class="o">.</span><span class="n">rotate_z</span><span class="p">(</span><span class="n">angle</span><span class="o">=</span><span class="n">angle_degrees</span><span class="p">)</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a><span class="n">right_soil</span><span class="o">.</span><span class="n">transform</span><span class="o">.</span><span class="n">rotate_z</span><span class="p">(</span><span class="n">angle</span><span class="o">=</span><span class="n">angle_degrees</span><span class="p">)</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a><span class="n">right_free</span><span class="o">.</span><span class="n">transform</span><span class="o">.</span><span class="n">rotate_z</span><span class="p">(</span><span class="n">angle</span><span class="o">=</span><span class="n">angle_degrees</span><span class="p">)</span>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a><span class="n">right_cap</span><span class="o">.</span><span class="n">transform</span><span class="o">.</span><span class="n">rotate_z</span><span class="p">(</span><span class="n">angle</span><span class="o">=</span><span class="n">angle_degrees</span><span class="p">)</span>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="n">cap_part</span><span class="o">.</span><span class="n">transform</span><span class="o">.</span><span class="n">rotate_z</span><span class="p">(</span><span class="n">angle</span><span class="o">=</span><span class="n">angle_degrees</span><span class="p">)</span>
+<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a><span class="n">structure</span> <span class="o">=</span> <span class="p">[</span><span class="n">left_soil</span><span class="p">,</span> <span class="n">left_free</span><span class="p">,</span> <span class="n">left_cap</span><span class="p">,</span> <span class="n">right_soil</span><span class="p">,</span> <span class="n">right_free</span><span class="p">,</span> <span class="n">right_cap</span><span class="p">,</span> <span class="n">cap_part</span><span class="p">]</span>
+<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a><span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">structure</span><span class="p">:</span>
+<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>    <span class="n">part</span><span class="o">.</span><span class="n">transform</span><span class="o">.</span><span class="n">rotate_z</span><span class="p">(</span><span class="n">angle</span><span class="o">=</span><span class="n">angle_degrees</span><span class="p">)</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
@@ -19709,129 +19711,150 @@ separately to the cap. Leave the upper 1 m soil mesh uncoupled to the piles.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># The thesis interface diameter is 1.181 m, larger than the physical pile diameter.</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">interface_radius</span> <span class="o">=</span> <span class="mf">1.181</span> <span class="o">/</span> <span class="mf">2.0</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># Only the two deeper soil grids transfer force to the piles; the top 1 m does not.</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="n">left_soil_interface</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">interface</span><span class="o">.</span><span class="n">beam_solid_interface</span><span class="p">(</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">"pile_soil_interface_left"</span><span class="p">,</span> <span class="n">beam_part</span><span class="o">=</span><span class="n">left_soil</span><span class="p">,</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="n">solid_parts</span><span class="o">=</span><span class="p">[</span><span class="s2">"soil_grid_1"</span><span class="p">,</span> <span class="s2">"soil_grid_2"</span><span class="p">],</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>    <span class="n">radius</span><span class="o">=</span><span class="n">interface_radius</span><span class="p">,</span> <span class="n">n_peri</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">n_long</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>    <span class="n">penalty_param</span><span class="o">=</span><span class="mf">1.0e9</span><span class="p">,</span> <span class="n">g_penalty</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    <span class="n">write_connectivity</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">write_interface</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="c1"># FemoraX holds each tie exactly; OpenSees enforces it with the penalty.</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="n">model</span><span class="o">.</span><span class="n">interface</span><span class="o">.</span><span class="n">beam_solid_interface</span><span class="p">(</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">"pile_soil_interface_left"</span><span class="p">,</span> <span class="n">beam_part</span><span class="o">=</span><span class="n">left_soil</span><span class="p">,</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a>    <span class="n">solid_parts</span><span class="o">=</span><span class="p">[</span><span class="s2">"soil_grid_1"</span><span class="p">,</span> <span class="s2">"soil_grid_2"</span><span class="p">],</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a>    <span class="n">radius</span><span class="o">=</span><span class="n">interface_radius</span><span class="p">,</span> <span class="n">n_peri</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">n_long</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a>    <span class="n">penalty_param</span><span class="o">=</span><span class="mf">1.0e9</span><span class="p">,</span> <span class="n">g_penalty</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 <a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="p">)</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="n">right_soil_interface</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">interface</span><span class="o">.</span><span class="n">beam_solid_interface</span><span class="p">(</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="n">model</span><span class="o">.</span><span class="n">interface</span><span class="o">.</span><span class="n">beam_solid_interface</span><span class="p">(</span>
 <a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">"pile_soil_interface_right"</span><span class="p">,</span> <span class="n">beam_part</span><span class="o">=</span><span class="n">right_soil</span><span class="p">,</span>
 <a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a>    <span class="n">solid_parts</span><span class="o">=</span><span class="p">[</span><span class="s2">"soil_grid_1"</span><span class="p">,</span> <span class="s2">"soil_grid_2"</span><span class="p">],</span>
 <a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a>    <span class="n">radius</span><span class="o">=</span><span class="n">interface_radius</span><span class="p">,</span> <span class="n">n_peri</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">n_long</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
 <a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a>    <span class="n">penalty_param</span><span class="o">=</span><span class="mf">1.0e9</span><span class="p">,</span> <span class="n">g_penalty</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a>    <span class="n">write_connectivity</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">write_interface</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="p">)</span>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="n">left_cap_interface</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">interface</span><span class="o">.</span><span class="n">beam_solid_interface</span><span class="p">(</span>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">"pile_cap_interface_left"</span><span class="p">,</span> <span class="n">beam_part</span><span class="o">=</span><span class="n">left_cap</span><span class="p">,</span>
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>    <span class="n">solid_parts</span><span class="o">=</span><span class="p">[</span><span class="s2">"cap"</span><span class="p">],</span> <span class="n">radius</span><span class="o">=</span><span class="n">interface_radius</span><span class="p">,</span> <span class="n">n_peri</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">n_long</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a>    <span class="n">penalty_param</span><span class="o">=</span><span class="mf">1.0e9</span><span class="p">,</span> <span class="n">g_penalty</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a>    <span class="n">write_connectivity</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">write_interface</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a><span class="p">)</span>
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a><span class="n">right_cap_interface</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">interface</span><span class="o">.</span><span class="n">beam_solid_interface</span><span class="p">(</span>
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">"pile_cap_interface_right"</span><span class="p">,</span> <span class="n">beam_part</span><span class="o">=</span><span class="n">right_cap</span><span class="p">,</span>
-<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a>    <span class="n">solid_parts</span><span class="o">=</span><span class="p">[</span><span class="s2">"cap"</span><span class="p">],</span> <span class="n">radius</span><span class="o">=</span><span class="n">interface_radius</span><span class="p">,</span> <span class="n">n_peri</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">n_long</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
-<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>    <span class="n">penalty_param</span><span class="o">=</span><span class="mf">1.0e9</span><span class="p">,</span> <span class="n">g_penalty</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-<a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a>    <span class="n">write_connectivity</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">write_interface</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-<a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a><span class="p">)</span>
-<a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a>
-<a id="__codelineno-3-31" name="__codelineno-3-31" href="#__codelineno-3-31"></a><span class="c1">#########################################################################</span>
-<a id="__codelineno-3-32" name="__codelineno-3-32" href="#__codelineno-3-32"></a><span class="c1"># assembly</span>
-<a id="__codelineno-3-33" name="__codelineno-3-33" href="#__codelineno-3-33"></a><span class="c1">#########################################################################</span>
-<a id="__codelineno-3-34" name="__codelineno-3-34" href="#__codelineno-3-34"></a>
-<a id="__codelineno-3-35" name="__codelineno-3-35" href="#__codelineno-3-35"></a><span class="n">model</span><span class="o">.</span><span class="n">assembler</span><span class="o">.</span><span class="n">create_section</span><span class="p">(</span>
-<a id="__codelineno-3-36" name="__codelineno-3-36" href="#__codelineno-3-36"></a>    <span class="n">meshparts</span><span class="o">=</span><span class="p">[</span>
-<a id="__codelineno-3-37" name="__codelineno-3-37" href="#__codelineno-3-37"></a>        <span class="s2">"pile_left_soil"</span><span class="p">,</span> <span class="s2">"pile_left_free"</span><span class="p">,</span> <span class="s2">"pile_left_cap"</span><span class="p">,</span>
-<a id="__codelineno-3-38" name="__codelineno-3-38" href="#__codelineno-3-38"></a>        <span class="s2">"pile_right_soil"</span><span class="p">,</span> <span class="s2">"pile_right_free"</span><span class="p">,</span> <span class="s2">"pile_right_cap"</span><span class="p">,</span> <span class="s2">"cap"</span><span class="p">,</span>
-<a id="__codelineno-3-39" name="__codelineno-3-39" href="#__codelineno-3-39"></a>    <span class="p">],</span>
-<a id="__codelineno-3-40" name="__codelineno-3-40" href="#__codelineno-3-40"></a>    <span class="n">num_partitions</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="p">)</span>
+<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="n">model</span><span class="o">.</span><span class="n">interface</span><span class="o">.</span><span class="n">beam_solid_interface</span><span class="p">(</span>
+<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">"pile_cap_interface_left"</span><span class="p">,</span> <span class="n">beam_part</span><span class="o">=</span><span class="n">left_cap</span><span class="p">,</span>
+<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a>    <span class="n">solid_parts</span><span class="o">=</span><span class="p">[</span><span class="s2">"cap"</span><span class="p">],</span> <span class="n">radius</span><span class="o">=</span><span class="n">interface_radius</span><span class="p">,</span> <span class="n">n_peri</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">n_long</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a>    <span class="n">penalty_param</span><span class="o">=</span><span class="mf">1.0e9</span><span class="p">,</span> <span class="n">g_penalty</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a><span class="p">)</span>
+<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a><span class="n">model</span><span class="o">.</span><span class="n">interface</span><span class="o">.</span><span class="n">beam_solid_interface</span><span class="p">(</span>
+<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">"pile_cap_interface_right"</span><span class="p">,</span> <span class="n">beam_part</span><span class="o">=</span><span class="n">right_cap</span><span class="p">,</span>
+<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a>    <span class="n">solid_parts</span><span class="o">=</span><span class="p">[</span><span class="s2">"cap"</span><span class="p">],</span> <span class="n">radius</span><span class="o">=</span><span class="n">interface_radius</span><span class="p">,</span> <span class="n">n_peri</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">n_long</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a>    <span class="n">penalty_param</span><span class="o">=</span><span class="mf">1.0e9</span><span class="p">,</span> <span class="n">g_penalty</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a><span class="p">)</span>
+<a id="__codelineno-3-27" name="__codelineno-3-27" href="#__codelineno-3-27"></a>
+<a id="__codelineno-3-28" name="__codelineno-3-28" href="#__codelineno-3-28"></a><span class="c1"># The partitions serve OpenSeesMP only; FemoraX cuts the model itself.</span>
+<a id="__codelineno-3-29" name="__codelineno-3-29" href="#__codelineno-3-29"></a><span class="n">model</span><span class="o">.</span><span class="n">assembler</span><span class="o">.</span><span class="n">create_section</span><span class="p">(</span>
+<a id="__codelineno-3-30" name="__codelineno-3-30" href="#__codelineno-3-30"></a>    <span class="n">meshparts</span><span class="o">=</span><span class="p">[</span>
+<a id="__codelineno-3-31" name="__codelineno-3-31" href="#__codelineno-3-31"></a>        <span class="s2">"pile_left_soil"</span><span class="p">,</span> <span class="s2">"pile_left_free"</span><span class="p">,</span> <span class="s2">"pile_left_cap"</span><span class="p">,</span>
+<a id="__codelineno-3-32" name="__codelineno-3-32" href="#__codelineno-3-32"></a>        <span class="s2">"pile_right_soil"</span><span class="p">,</span> <span class="s2">"pile_right_free"</span><span class="p">,</span> <span class="s2">"pile_right_cap"</span><span class="p">,</span> <span class="s2">"cap"</span><span class="p">,</span>
+<a id="__codelineno-3-33" name="__codelineno-3-33" href="#__codelineno-3-33"></a>    <span class="p">],</span>
+<a id="__codelineno-3-34" name="__codelineno-3-34" href="#__codelineno-3-34"></a>    <span class="n">num_partitions</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+<a id="__codelineno-3-35" name="__codelineno-3-35" href="#__codelineno-3-35"></a>    <span class="n">partition_algorithm</span><span class="o">=</span><span class="s2">"kd-tree"</span><span class="p">,</span>
+<a id="__codelineno-3-36" name="__codelineno-3-36" href="#__codelineno-3-36"></a>    <span class="n">merge_points</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<a id="__codelineno-3-37" name="__codelineno-3-37" href="#__codelineno-3-37"></a><span class="p">)</span>
+<a id="__codelineno-3-38" name="__codelineno-3-38" href="#__codelineno-3-38"></a><span class="n">model</span><span class="o">.</span><span class="n">assembler</span><span class="o">.</span><span class="n">create_section</span><span class="p">(</span>
+<a id="__codelineno-3-39" name="__codelineno-3-39" href="#__codelineno-3-39"></a>    <span class="n">meshparts</span><span class="o">=</span><span class="p">[</span><span class="s2">"soil_grid_1"</span><span class="p">,</span> <span class="s2">"soil_grid_2"</span><span class="p">,</span> <span class="s2">"soil_grid_3"</span><span class="p">],</span>
+<a id="__codelineno-3-40" name="__codelineno-3-40" href="#__codelineno-3-40"></a>    <span class="n">num_partitions</span><span class="o">=</span><span class="n">RANKS_PER_CASE</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span>
 <a id="__codelineno-3-41" name="__codelineno-3-41" href="#__codelineno-3-41"></a>    <span class="n">partition_algorithm</span><span class="o">=</span><span class="s2">"kd-tree"</span><span class="p">,</span>
 <a id="__codelineno-3-42" name="__codelineno-3-42" href="#__codelineno-3-42"></a>    <span class="n">merge_points</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 <a id="__codelineno-3-43" name="__codelineno-3-43" href="#__codelineno-3-43"></a><span class="p">)</span>
-<a id="__codelineno-3-44" name="__codelineno-3-44" href="#__codelineno-3-44"></a><span class="n">model</span><span class="o">.</span><span class="n">assembler</span><span class="o">.</span><span class="n">create_section</span><span class="p">(</span>
-<a id="__codelineno-3-45" name="__codelineno-3-45" href="#__codelineno-3-45"></a>    <span class="n">meshparts</span><span class="o">=</span><span class="p">[</span><span class="s2">"soil_grid_1"</span><span class="p">,</span> <span class="s2">"soil_grid_2"</span><span class="p">,</span> <span class="s2">"soil_grid_3"</span><span class="p">],</span>
-<a id="__codelineno-3-46" name="__codelineno-3-46" href="#__codelineno-3-46"></a>    <span class="n">num_partitions</span><span class="o">=</span><span class="mi">32</span><span class="p">,</span>
-<a id="__codelineno-3-47" name="__codelineno-3-47" href="#__codelineno-3-47"></a>    <span class="n">partition_algorithm</span><span class="o">=</span><span class="s2">"kd-tree"</span><span class="p">,</span>
-<a id="__codelineno-3-48" name="__codelineno-3-48" href="#__codelineno-3-48"></a>    <span class="n">merge_points</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-<a id="__codelineno-3-49" name="__codelineno-3-49" href="#__codelineno-3-49"></a><span class="p">)</span>
-<a id="__codelineno-3-50" name="__codelineno-3-50" href="#__codelineno-3-50"></a><span class="n">model</span><span class="o">.</span><span class="n">assembler</span><span class="o">.</span><span class="n">assemble</span><span class="p">(</span><span class="n">merge_points</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">progress_callback</span><span class="o">=</span><span class="k">lambda</span> <span class="o">*</span><span class="n">_</span><span class="p">:</span> <span class="kc">None</span><span class="p">)</span>
+<a id="__codelineno-3-44" name="__codelineno-3-44" href="#__codelineno-3-44"></a><span class="n">model</span><span class="o">.</span><span class="n">assembler</span><span class="o">.</span><span class="n">assemble</span><span class="p">(</span><span class="n">merge_points</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">progress_callback</span><span class="o">=</span><span class="k">lambda</span> <span class="o">*</span><span class="n">_</span><span class="p">:</span> <span class="kc">None</span><span class="p">)</span>
+<a id="__codelineno-3-45" name="__codelineno-3-45" href="#__codelineno-3-45"></a><span class="n">model</span><span class="o">.</span><span class="n">constraint</span><span class="o">.</span><span class="n">mp</span><span class="o">.</span><span class="n">laminar_boundary</span><span class="p">(</span><span class="n">dofs</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">],</span> <span class="n">bounds</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">27.9</span><span class="p">,</span> <span class="mf">0.0</span><span class="p">),</span> <span class="n">direction</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
+<a id="__codelineno-3-46" name="__codelineno-3-46" href="#__codelineno-3-46"></a><span class="n">model</span><span class="o">.</span><span class="n">constraint</span><span class="o">.</span><span class="n">sp</span><span class="o">.</span><span class="n">fix_macro_z_min</span><span class="p">(</span><span class="n">dofs</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">],</span> <span class="n">tol</span><span class="o">=</span><span class="mf">1.0e-3</span><span class="p">)</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<p>Configure the two-stage gravity initialization to establish self-weight
-equilibrium before dynamic shaking begins.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="c1"># Settle under self-weight before starting the explicit dynamic solution.</span>
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">gravity_settings</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="n">constraint_handler</span><span class="o">=</span><span class="n">model</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">constraint</span><span class="o">.</span><span class="n">transformation</span><span class="p">(),</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="n">numberer</span><span class="o">=</span><span class="n">model</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">numberer</span><span class="o">.</span><span class="n">parallelrcm</span><span class="p">(),</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>    <span class="n">system</span><span class="o">=</span><span class="n">model</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">system</span><span class="o">.</span><span class="n">mumps</span><span class="p">(</span><span class="n">icntl14</span><span class="o">=</span><span class="mi">400</span><span class="p">,</span> <span class="n">icntl7</span><span class="o">=</span><span class="mi">7</span><span class="p">),</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="n">test</span><span class="o">=</span><span class="n">model</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">test</span><span class="o">.</span><span class="n">energyincr</span><span class="p">(</span><span class="n">tol</span><span class="o">=</span><span class="mf">1.0e-3</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">print_flag</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>    <span class="n">algorithm</span><span class="o">=</span><span class="n">model</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">algorithm</span><span class="o">.</span><span class="n">modifiednewton</span><span class="p">(</span><span class="n">factor_once</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    <span class="n">integrator</span><span class="o">=</span><span class="n">model</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">integrator</span><span class="o">.</span><span class="n">newmark</span><span class="p">(</span><span class="n">gamma</span><span class="o">=</span><span class="mf">0.6</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mf">0.3025</span><span class="p">),</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="p">)</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="n">gravity_elastic</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">transient</span><span class="p">(</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">"gravity_elastic"</span><span class="p">,</span> <span class="n">num_steps</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">dt</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="o">**</span><span class="n">gravity_settings</span><span class="p">,</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="p">)</span>
-<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="n">gravity_plastic</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">transient</span><span class="p">(</span>
-<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">"gravity_plastic"</span><span class="p">,</span> <span class="n">num_steps</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span> <span class="n">dt_min</span><span class="o">=</span><span class="mf">0.001</span><span class="p">,</span> <span class="n">dt_max</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span>
-<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>    <span class="o">**</span><span class="n">gravity_settings</span><span class="p">,</span>
-<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="p">)</span>
-</code></pre></div>
-<p>Add the two analyses to the model process in order. The material-stage
-actions change the soil behavior; they do not rebuild the mesh.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">model</span><span class="o">.</span><span class="n">process</span><span class="o">.</span><span class="n">add_step</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">actions</span><span class="o">.</span><span class="n">update_material_stage_to_elastic</span><span class="p">(),</span> <span class="s2">"Elastic gravity stage"</span><span class="p">)</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">model</span><span class="o">.</span><span class="n">process</span><span class="o">.</span><span class="n">add_step</span><span class="p">(</span><span class="n">gravity_elastic</span><span class="p">,</span> <span class="s2">"Gravity elastic (100 steps, dt=1.0)"</span><span class="p">)</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">model</span><span class="o">.</span><span class="n">process</span><span class="o">.</span><span class="n">add_step</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">actions</span><span class="o">.</span><span class="n">update_material_stage_to_plastic</span><span class="p">(),</span> <span class="s2">"Plastic gravity stage"</span><span class="p">)</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="n">model</span><span class="o">.</span><span class="n">process</span><span class="o">.</span><span class="n">add_step</span><span class="p">(</span><span class="n">gravity_plastic</span><span class="p">,</span> <span class="s2">"Gravity plastic (500 ramped steps)"</span><span class="p">)</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="n">model</span><span class="o">.</span><span class="n">process</span><span class="o">.</span><span class="n">add_step</span><span class="p">(</span><span class="n">uniform_x</span><span class="p">,</span> <span class="s2">"Uniform global-x base excitation"</span><span class="p">)</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="n">model</span><span class="o">.</span><span class="n">process</span><span class="o">.</span><span class="n">add_step</span><span class="p">(</span><span class="n">response_recorder</span><span class="p">,</span> <span class="s2">"Record displacement, velocity, acceleration"</span><span class="p">)</span>
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="n">model</span><span class="o">.</span><span class="n">process</span><span class="o">.</span><span class="n">add_step</span><span class="p">(</span><span class="n">left_pile_force</span><span class="p">,</span> <span class="s2">"Record left pile end forces"</span><span class="p">)</span>
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="n">model</span><span class="o">.</span><span class="n">process</span><span class="o">.</span><span class="n">add_step</span><span class="p">(</span><span class="n">right_pile_force</span><span class="p">,</span> <span class="s2">"Record right pile end forces"</span><span class="p">)</span>
-<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="n">model</span><span class="o">.</span><span class="n">process</span><span class="o">.</span><span class="n">add_step</span><span class="p">(</span><span class="n">interface_recorder</span><span class="p">,</span> <span class="s2">"Record pile-soil and pile-cap interfaces"</span><span class="p">)</span>
-<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="n">model</span><span class="o">.</span><span class="n">process</span><span class="o">.</span><span class="n">add_step</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">actions</span><span class="o">.</span><span class="n">set_time</span><span class="p">(</span><span class="mf">0.0</span><span class="p">),</span> <span class="s2">"Reset time, keeping gravity state"</span><span class="p">)</span>
-<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="n">model</span><span class="o">.</span><span class="n">process</span><span class="o">.</span><span class="n">add_step</span><span class="p">(</span><span class="n">dynamic_analysis</span><span class="p">,</span> <span class="s2">"Run the 50 s dynamic analysis"</span><span class="p">)</span>
+<p>Define the sampled motion and the uniform-excitation pattern. The process
+adds this pattern after gravity. Self-weight remains assigned through
+element body forces; neither the deformed configuration nor the material
+state is reset.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="n">record</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">motion_file</span><span class="p">)</span> <span class="k">if</span> <span class="n">motion_file</span> <span class="k">else</span> <span class="n">motions_dir</span><span class="p">()</span> <span class="o">/</span> <span class="n">MOTION_FILE</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="n">samples</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">loadtxt</span><span class="p">(</span><span class="n">record</span><span class="p">)</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="k">if</span> <span class="n">samples</span><span class="o">.</span><span class="n">shape</span> <span class="o">!=</span> <span class="p">(</span><span class="mi">4096</span><span class="p">,)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">samples</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">():</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Expected 4096 finite acceleration samples in </span><span class="si">{</span><span class="n">record</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="n">motion</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">time_series</span><span class="o">.</span><span class="n">path</span><span class="p">(</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>    <span class="n">dt</span><span class="o">=</span><span class="mf">0.0127</span><span class="p">,</span> <span class="n">filePath</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">record</span><span class="o">.</span><span class="n">resolve</span><span class="p">()),</span> <span class="n">factor</span><span class="o">=</span><span class="n">gravity</span><span class="p">,</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="p">)</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="n">excitation</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">pattern</span><span class="o">.</span><span class="n">uniform_excitation</span><span class="p">(</span><span class="n">dof</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">time_series</span><span class="o">=</span><span class="n">motion</span><span class="p">)</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<p>Define the sampled motion and the uniform-excitation pattern. The model
-process adds this pattern after gravity, then registers the recorders and
-resets time before dynamic analysis. There is no explicit load-freezing
-action; self-weight remains assigned through element body forces. Neither
-the deformed configuration nor the material state is reset.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># Reset the clock while keeping gravity state, then apply uniform x excitation.</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="n">motion_series</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">time_series</span><span class="o">.</span><span class="n">path</span><span class="p">(</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>    <span class="n">dt</span><span class="o">=</span><span class="n">motion_dt</span><span class="p">,</span> <span class="n">filePath</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">motion_path</span><span class="p">),</span> <span class="n">factor</span><span class="o">=</span><span class="n">gravity</span><span class="p">,</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="p">)</span>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="n">uniform_x</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">pattern</span><span class="o">.</span><span class="n">uniform_excitation</span><span class="p">(</span><span class="n">dof</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">time_series</span><span class="o">=</span><span class="n">motion_series</span><span class="p">)</span>
+<p>Record the motion of the whole model, and the end forces of every member
+of the structural region. Both are VTKHDF files.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">response</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">recorder</span><span class="o">.</span><span class="n">vtkhdf</span><span class="p">(</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">"response"</span><span class="p">,</span> <span class="n">file_base_name</span><span class="o">=</span><span class="s2">"response.vtkhdf"</span><span class="p">,</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>    <span class="n">resp_types</span><span class="o">=</span><span class="p">[</span><span class="s2">"disp"</span><span class="p">,</span> <span class="s2">"vel"</span><span class="p">,</span> <span class="s2">"accel"</span><span class="p">],</span> <span class="n">delta_t</span><span class="o">=</span><span class="mf">0.02</span><span class="p">,</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="p">)</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="c1"># The structural region holds the piles and the cap; the postprocessor keeps the beams.</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="n">forces</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">recorder</span><span class="o">.</span><span class="n">vtkhdf</span><span class="p">(</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">"forces"</span><span class="p">,</span> <span class="n">file_base_name</span><span class="o">=</span><span class="s2">"forces.vtkhdf"</span><span class="p">,</span> <span class="n">region</span><span class="o">=</span><span class="n">structure_region</span><span class="p">,</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>    <span class="n">resp_types</span><span class="o">=</span><span class="p">[</span><span class="s2">"force3D"</span><span class="p">],</span> <span class="n">delta_t</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="p">)</span>
 </code></pre></div>
 </div>
 <div class="tabbed-block">
-<p>Advance the model with Femora's explicit transient analysis. The parallel
-diagonal solver avoids a full matrix factorization at each small time step;
-a failed step stops the run.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">dynamic_dt</span> <span class="o">=</span> <span class="mf">4.0e-5</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="n">dynamic_analysis</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">transient</span><span class="p">(</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">"dynamic"</span><span class="p">,</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>    <span class="n">constraint_handler</span><span class="o">=</span><span class="n">model</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">constraint</span><span class="o">.</span><span class="n">transformation</span><span class="p">(),</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>    <span class="n">numberer</span><span class="o">=</span><span class="n">model</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">numberer</span><span class="o">.</span><span class="n">parallelplain</span><span class="p">(),</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>    <span class="n">system</span><span class="o">=</span><span class="n">model</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">system</span><span class="o">.</span><span class="n">mpidiagonal</span><span class="p">(),</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>    <span class="n">test</span><span class="o">=</span><span class="n">model</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">test</span><span class="o">.</span><span class="n">normdispincr</span><span class="p">(</span><span class="n">tol</span><span class="o">=</span><span class="mf">1e-8</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>    <span class="n">algorithm</span><span class="o">=</span><span class="n">model</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">algorithm</span><span class="o">.</span><span class="n">linear</span><span class="p">(),</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>    <span class="n">integrator</span><span class="o">=</span><span class="n">model</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">integrator</span><span class="o">.</span><span class="n">explicitdifference</span><span class="p">(),</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>    <span class="n">dt</span><span class="o">=</span><span class="n">dynamic_dt</span><span class="p">,</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>    <span class="n">num_steps</span><span class="o">=</span><span class="nb">round</span><span class="p">(</span><span class="n">final_time</span> <span class="o">/</span> <span class="n">dynamic_dt</span><span class="p">),</span>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>    <span class="n">max_retries</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>    <span class="n">initialize</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a><span class="p">)</span>
+<p>Settle the soil, install the bent, balance both, and shake.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># FemoraX shakes explicitly at 0.9 of its stable step. The OpenSees route keeps</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># its earlier explicit procedure at a fixed step below its stable one, with no</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># retries: an explicit step has no iterations to fail.</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="n">explicit_dt</span> <span class="o">=</span> <span class="mf">4.0e-5</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="n">opensees_shake</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">transient</span><span class="p">(</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">"dynamic"</span><span class="p">,</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a>    <span class="n">constraint_handler</span><span class="o">=</span><span class="n">model</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">constraint</span><span class="o">.</span><span class="n">transformation</span><span class="p">(),</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a>    <span class="n">numberer</span><span class="o">=</span><span class="n">model</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">numberer</span><span class="o">.</span><span class="n">parallelplain</span><span class="p">(),</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a>    <span class="n">system</span><span class="o">=</span><span class="n">model</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">system</span><span class="o">.</span><span class="n">mpidiagonal</span><span class="p">(),</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a>    <span class="n">test</span><span class="o">=</span><span class="n">model</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">test</span><span class="o">.</span><span class="n">normdispincr</span><span class="p">(</span><span class="n">tol</span><span class="o">=</span><span class="mf">1e-8</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">1</span><span class="p">),</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a>    <span class="n">algorithm</span><span class="o">=</span><span class="n">model</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">algorithm</span><span class="o">.</span><span class="n">linear</span><span class="p">(),</span>
+<a id="__codelineno-6-12" name="__codelineno-6-12" href="#__codelineno-6-12"></a>    <span class="n">integrator</span><span class="o">=</span><span class="n">model</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">integrator</span><span class="o">.</span><span class="n">explicitdifference</span><span class="p">(),</span>
+<a id="__codelineno-6-13" name="__codelineno-6-13" href="#__codelineno-6-13"></a>    <span class="n">dt</span><span class="o">=</span><span class="n">explicit_dt</span><span class="p">,</span> <span class="n">num_steps</span><span class="o">=</span><span class="nb">round</span><span class="p">(</span><span class="n">final_time</span> <span class="o">/</span> <span class="n">explicit_dt</span><span class="p">),</span>
+<a id="__codelineno-6-14" name="__codelineno-6-14" href="#__codelineno-6-14"></a>    <span class="n">max_retries</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">initialize</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<a id="__codelineno-6-15" name="__codelineno-6-15" href="#__codelineno-6-15"></a><span class="p">)</span>
+<a id="__codelineno-6-16" name="__codelineno-6-16" href="#__codelineno-6-16"></a><span class="n">shake</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">dynamic</span><span class="p">(</span><span class="n">final_time</span><span class="o">=</span><span class="n">final_time</span><span class="p">,</span> <span class="n">opensees</span><span class="o">=</span><span class="p">[</span><span class="n">opensees_shake</span><span class="p">])</span>
+<a id="__codelineno-6-17" name="__codelineno-6-17" href="#__codelineno-6-17"></a><span class="k">if</span> <span class="n">opensees</span><span class="p">:</span>
+<a id="__codelineno-6-18" name="__codelineno-6-18" href="#__codelineno-6-18"></a>    <span class="n">model</span><span class="o">.</span><span class="n">process</span><span class="o">.</span><span class="n">add_step</span><span class="p">(</span><span class="n">_opensees_gravity</span><span class="p">(</span><span class="n">model</span><span class="p">),</span> <span class="s2">"Settle soil and bent"</span><span class="p">)</span>
+<a id="__codelineno-6-19" name="__codelineno-6-19" href="#__codelineno-6-19"></a><span class="k">else</span><span class="p">:</span>
+<a id="__codelineno-6-20" name="__codelineno-6-20" href="#__codelineno-6-20"></a>    <span class="c1"># The first action on these elements is activation, so they start inactive.</span>
+<a id="__codelineno-6-21" name="__codelineno-6-21" href="#__codelineno-6-21"></a>    <span class="n">model</span><span class="o">.</span><span class="n">process</span><span class="o">.</span><span class="n">add_step</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">gravity</span><span class="p">(</span><span class="n">plastic</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span> <span class="s2">"Settle soil"</span><span class="p">)</span>
+<a id="__codelineno-6-22" name="__codelineno-6-22" href="#__codelineno-6-22"></a>    <span class="n">model</span><span class="o">.</span><span class="n">process</span><span class="o">.</span><span class="n">add_step</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">actions</span><span class="o">.</span><span class="n">activate</span><span class="p">(</span><span class="n">meshparts</span><span class="o">=</span><span class="n">structure</span><span class="p">),</span> <span class="s2">"Install piles and cap"</span><span class="p">)</span>
+<a id="__codelineno-6-23" name="__codelineno-6-23" href="#__codelineno-6-23"></a>    <span class="n">model</span><span class="o">.</span><span class="n">process</span><span class="o">.</span><span class="n">add_step</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">gravity</span><span class="p">(),</span> <span class="s2">"Balance soil and bent"</span><span class="p">)</span>
+<a id="__codelineno-6-24" name="__codelineno-6-24" href="#__codelineno-6-24"></a><span class="n">model</span><span class="o">.</span><span class="n">process</span><span class="o">.</span><span class="n">add_step</span><span class="p">(</span><span class="n">excitation</span><span class="p">,</span> <span class="s2">"Apply the horizontal base motion"</span><span class="p">)</span>
+<a id="__codelineno-6-25" name="__codelineno-6-25" href="#__codelineno-6-25"></a><span class="n">model</span><span class="o">.</span><span class="n">process</span><span class="o">.</span><span class="n">add_step</span><span class="p">(</span><span class="n">response</span><span class="p">,</span> <span class="s2">"Record the soil and structure"</span><span class="p">)</span>
+<a id="__codelineno-6-26" name="__codelineno-6-26" href="#__codelineno-6-26"></a><span class="n">model</span><span class="o">.</span><span class="n">process</span><span class="o">.</span><span class="n">add_step</span><span class="p">(</span><span class="n">forces</span><span class="p">,</span> <span class="s2">"Record pile end forces"</span><span class="p">)</span>
+<a id="__codelineno-6-27" name="__codelineno-6-27" href="#__codelineno-6-27"></a><span class="n">model</span><span class="o">.</span><span class="n">process</span><span class="o">.</span><span class="n">add_step</span><span class="p">(</span><span class="n">shake</span><span class="p">,</span> <span class="s2">"Shake the bent"</span><span class="p">)</span>
+</code></pre></div>
+<p>The OpenSees route's gravity stage carries the earlier transient procedure:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">_opensees_gravity</span><span class="p">(</span><span class="n">model</span><span class="p">):</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">    </span><span class="sd">"""Return the gravity stage with the OpenSees route's transient procedure.</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="sd">    Args:</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="sd">        model: The model the stage belongs to.</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="sd">    Returns:</span>
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="sd">        A gravity stage whose OpenSees Tcl settles the soil and bent elastically,</span>
+<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="sd">        switches the soil to its own law, settles again, and resets the clock.</span>
+<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="sd">    """</span>
+<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>    <span class="n">settings</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span>
+<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>        <span class="n">constraint_handler</span><span class="o">=</span><span class="n">model</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">constraint</span><span class="o">.</span><span class="n">transformation</span><span class="p">(),</span>
+<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>        <span class="n">numberer</span><span class="o">=</span><span class="n">model</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">numberer</span><span class="o">.</span><span class="n">parallelrcm</span><span class="p">(),</span>
+<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>        <span class="n">system</span><span class="o">=</span><span class="n">model</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">system</span><span class="o">.</span><span class="n">mumps</span><span class="p">(</span><span class="n">icntl14</span><span class="o">=</span><span class="mi">400</span><span class="p">,</span> <span class="n">icntl7</span><span class="o">=</span><span class="mi">7</span><span class="p">),</span>
+<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>        <span class="n">test</span><span class="o">=</span><span class="n">model</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">test</span><span class="o">.</span><span class="n">energyincr</span><span class="p">(</span><span class="n">tol</span><span class="o">=</span><span class="mf">1.0e-3</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span> <span class="n">print_flag</span><span class="o">=</span><span class="mi">2</span><span class="p">),</span>
+<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>        <span class="n">algorithm</span><span class="o">=</span><span class="n">model</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">algorithm</span><span class="o">.</span><span class="n">modifiednewton</span><span class="p">(</span><span class="n">factor_once</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span>
+<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>        <span class="n">integrator</span><span class="o">=</span><span class="n">model</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">integrator</span><span class="o">.</span><span class="n">newmark</span><span class="p">(</span><span class="n">gamma</span><span class="o">=</span><span class="mf">0.6</span><span class="p">,</span> <span class="n">beta</span><span class="o">=</span><span class="mf">0.3025</span><span class="p">),</span>
+<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>    <span class="p">)</span>
+<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>    <span class="n">elastic</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">transient</span><span class="p">(</span>
+<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>        <span class="n">name</span><span class="o">=</span><span class="s2">"gravity_elastic"</span><span class="p">,</span> <span class="n">num_steps</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">dt</span><span class="o">=</span><span class="mf">1.0</span><span class="p">,</span> <span class="o">**</span><span class="n">settings</span><span class="p">,</span>
+<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>    <span class="p">)</span>
+<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>    <span class="n">plastic</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">transient</span><span class="p">(</span>
+<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a>        <span class="n">name</span><span class="o">=</span><span class="s2">"gravity_plastic"</span><span class="p">,</span> <span class="n">num_steps</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span> <span class="n">dt_min</span><span class="o">=</span><span class="mf">0.001</span><span class="p">,</span> <span class="n">dt_max</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="o">**</span><span class="n">settings</span><span class="p">,</span>
+<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a>    <span class="p">)</span>
+<a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a>    <span class="k">return</span> <span class="n">model</span><span class="o">.</span><span class="n">analysis</span><span class="o">.</span><span class="n">gravity</span><span class="p">(</span><span class="n">opensees</span><span class="o">=</span><span class="p">[</span>
+<a id="__codelineno-7-26" name="__codelineno-7-26" href="#__codelineno-7-26"></a>        <span class="n">model</span><span class="o">.</span><span class="n">actions</span><span class="o">.</span><span class="n">update_material_stage_to_elastic</span><span class="p">(),</span>
+<a id="__codelineno-7-27" name="__codelineno-7-27" href="#__codelineno-7-27"></a>        <span class="n">elastic</span><span class="p">,</span>
+<a id="__codelineno-7-28" name="__codelineno-7-28" href="#__codelineno-7-28"></a>        <span class="n">model</span><span class="o">.</span><span class="n">actions</span><span class="o">.</span><span class="n">update_material_stage_to_plastic</span><span class="p">(),</span>
+<a id="__codelineno-7-29" name="__codelineno-7-29" href="#__codelineno-7-29"></a>        <span class="n">plastic</span><span class="p">,</span>
+<a id="__codelineno-7-30" name="__codelineno-7-30" href="#__codelineno-7-30"></a>        <span class="n">model</span><span class="o">.</span><span class="n">actions</span><span class="o">.</span><span class="n">set_time</span><span class="p">(</span><span class="mf">0.0</span><span class="p">),</span>
+<a id="__codelineno-7-31" name="__codelineno-7-31" href="#__codelineno-7-31"></a>    <span class="p">])</span>
 </code></pre></div>
 </div>
 </div>
 </div>
 <h2 id="results">Results</h2>
-<p>The workflow automatically reduces the four solved configurations and generates
-the comparisons below. Blue curves show numerical responses; red curves or
-markers show experimental measurements. Full-domain fields are not needed to
+<p>The comparisons below come from the OpenSees route: the workflow reduces the
+four solved configurations and generates them. Blue curves show numerical
+responses; red curves or markers show experimental measurements. Full-domain fields are not needed to
 download and inspect these comparisons. The compact numerical file retains
 acceleration histories and signed element-end moments for both piles, allowing
 the figures to be regenerated locally.</p>
@@ -19899,93 +19922,137 @@ remaining model discrepancies, not exact agreement or complete validation.</p>
 </div>
 </div>
 </div>
-<h2 id="workflow-and-execution">Workflow and Execution</h2>
-<p>Femora coordinates model generation, parallel numerical solution, and
-cross-case response postprocessing using a structured workflow. For general
-workflow concepts and execution modes, see the
+<div class="admonition note">
+<p class="admonition-title">FemoraX and OpenSees differ here</p>
+<p>FemoraX ties the piles to the soil exactly. OpenSees' embedded beam
+interface ties them with a penalty, here <code>penalty_param=1.0e9</code> N/m, which
+leaves the tie compliant. On this 1 m soil mesh the two give different
+bents. At small strain the in-plane bent at 0 degrees has its first
+frequency at 1.34 Hz with the penalty of 1e9, and at 1.98 Hz as the
+penalty grows (OpenSees with 1e14; the exact tie is its limit). Under the
+shaking FemoraX's bent responds near 1.5 Hz, the measured one near 1.1 Hz,
+and FemoraX's bent-top peaks are about twice the measured ones at
+0 degrees. Refining the soil near the piles to 0.125 m softens the exact
+tie's bent by only about 7 % in frequency, so OpenSees' closer agreement
+comes from the penalty's compliance, not from a better resolved soil. The
+measured flexibility needs physics that neither tie has, such as gap and
+slip between pile and soil. This page therefore keeps the OpenSees results
+until FemoraX has such an interface.</p>
+</div>
+<h2 id="run-the-example">Run the Example</h2>
+<p>Run the four angles with FemoraX, then compare them with the experiment:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>python<span class="w"> </span>examples/soil_structure_interaction/rotated_two_pile_bent.py
+</code></pre></div>
+<p>Each angle runs in its own folder under <code>example_outputs/rotated_two_pile_bent</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">run_case</span><span class="p">(</span><span class="n">angle_degrees</span><span class="p">,</span> <span class="n">root</span><span class="o">=</span><span class="n">OUTPUT</span><span class="p">,</span> <span class="n">final_time</span><span class="o">=</span><span class="mf">50.0</span><span class="p">):</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">    </span><span class="sd">"""Run one orientation with FemoraX on this computer.</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="sd">    Args:</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="sd">        angle_degrees: Bent orientation in degrees (0, 30, 60 or 90).</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="sd">        root: Parent folder of the cases; each angle gets ``angle_&lt;NNN&gt;``.</span>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="sd">        final_time: Duration of the recorded motion to simulate in seconds.</span>
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="sd">    Returns:</span>
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="sd">        The run's results description from ``model.run()``.</span>
+<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="sd">    """</span>
+<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>    <span class="n">model</span> <span class="o">=</span> <span class="n">build_model</span><span class="p">(</span><span class="n">angle_degrees</span><span class="p">,</span> <span class="n">final_time</span><span class="o">=</span><span class="n">final_time</span><span class="p">)</span>
+<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>    <span class="k">return</span> <span class="n">model</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">output_dir</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="n">root</span><span class="p">)</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"angle_</span><span class="si">{</span><span class="n">angle_degrees</span><span class="si">:</span><span class="s2">03d</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="k">for</span> <span class="n">angle</span> <span class="ow">in</span> <span class="n">ANGLES</span><span class="p">:</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>    <span class="n">run_case</span><span class="p">(</span><span class="n">angle</span><span class="p">)</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="n">numerical</span> <span class="o">=</span> <span class="n">extract_reduced_results</span><span class="p">(</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>    <span class="n">OUTPUT</span><span class="p">,</span> <span class="n">motions_dir</span><span class="p">()</span> <span class="o">/</span> <span class="n">MOTION_FILE</span><span class="p">,</span> <span class="n">OUTPUT</span> <span class="o">/</span> <span class="s2">"rotated_bent_numerical.h5"</span><span class="p">,</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="p">)</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="n">generate_validation_plots</span><span class="p">(</span><span class="n">numerical</span><span class="p">,</span> <span class="n">DEFAULT_EXPERIMENT</span><span class="p">,</span> <span class="n">OUTPUT</span> <span class="o">/</span> <span class="s2">"plots"</span><span class="p">)</span>
+</code></pre></div>
+<p>The postprocessor reduces the four runs to a compact file of acceleration
+histories and signed element-end moments of both piles, then draws the
+comparisons. To regenerate the plots from that file:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>python<span class="w"> </span>examples/soil_structure_interaction/rotated_two_pile_bent_postprocess.py<span class="w"> </span>plot<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="w">  </span>--numerical-file<span class="w"> </span>example_outputs/rotated_two_pile_bent/rotated_bent_numerical.h5<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="w">  </span>--output<span class="w"> </span>post_processing
+</code></pre></div>
+<h2 id="opensees-on-tacc-optional">OpenSees on TACC (optional)</h2>
+<p>The same model runs with OpenSees through a Femora workflow. It builds the four
+cases (<code>angle_000</code>, <code>angle_030</code>, <code>angle_060</code>, <code>angle_090</code>) sequentially,
+solves each on 33 MPI ranks (one structural and 32 soil; 132 ranks
+concurrently across the study), and reduces the results with the same
+postprocessor. For general workflow concepts, see the
 <a href="../../concepts/workflows/">Workflows and Remote Execution</a> guide.</p>
-<p>The workflow builds all four cases (<code>angle_000</code>, <code>angle_030</code>, <code>angle_060</code>, <code>angle_090</code>)
-sequentially, solves each case on 33 MPI ranks (one structural and 32 soil;
-132 ranks concurrently across the study),
-and passes the resulting partition datasets to the companion postprocessor:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">build_workflow</span><span class="p">():</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">    </span><span class="sd">"""Build four cases sequentially, then solve them in parallel."""</span>
-<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>    <span class="n">workflow</span> <span class="o">=</span> <span class="n">fm</span><span class="o">.</span><span class="n">Workflow</span><span class="p">(</span><span class="s2">"rotated-two-pile-bent"</span><span class="p">)</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>    <span class="n">workflow</span><span class="o">.</span><span class="n">add</span><span class="p">(</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>        <span class="s2">"build"</span><span class="p">,</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>        <span class="n">tasks</span><span class="o">=</span><span class="p">[</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>            <span class="n">fm</span><span class="o">.</span><span class="n">tasks</span><span class="o">.</span><span class="n">Python</span><span class="p">(</span><span class="s2">"angle_000"</span><span class="p">,</span> <span class="n">build_model</span><span class="p">,</span> <span class="n">kwargs</span><span class="o">=</span><span class="p">{</span><span class="s2">"angle_degrees"</span><span class="p">:</span> <span class="mi">0</span><span class="p">}),</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>            <span class="n">fm</span><span class="o">.</span><span class="n">tasks</span><span class="o">.</span><span class="n">Python</span><span class="p">(</span><span class="s2">"angle_030"</span><span class="p">,</span> <span class="n">build_model</span><span class="p">,</span> <span class="n">kwargs</span><span class="o">=</span><span class="p">{</span><span class="s2">"angle_degrees"</span><span class="p">:</span> <span class="mi">30</span><span class="p">}),</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>            <span class="n">fm</span><span class="o">.</span><span class="n">tasks</span><span class="o">.</span><span class="n">Python</span><span class="p">(</span><span class="s2">"angle_060"</span><span class="p">,</span> <span class="n">build_model</span><span class="p">,</span> <span class="n">kwargs</span><span class="o">=</span><span class="p">{</span><span class="s2">"angle_degrees"</span><span class="p">:</span> <span class="mi">60</span><span class="p">}),</span>
-<a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a>            <span class="n">fm</span><span class="o">.</span><span class="n">tasks</span><span class="o">.</span><span class="n">Python</span><span class="p">(</span><span class="s2">"angle_090"</span><span class="p">,</span> <span class="n">build_model</span><span class="p">,</span> <span class="n">kwargs</span><span class="o">=</span><span class="p">{</span><span class="s2">"angle_degrees"</span><span class="p">:</span> <span class="mi">90</span><span class="p">}),</span>
-<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a>        <span class="p">],</span>
-<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a>    <span class="p">)</span>
-<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a>    <span class="n">workflow</span><span class="o">.</span><span class="n">add</span><span class="p">(</span>
-<a id="__codelineno-8-14" name="__codelineno-8-14" href="#__codelineno-8-14"></a>        <span class="s2">"solve"</span><span class="p">,</span>
-<a id="__codelineno-8-15" name="__codelineno-8-15" href="#__codelineno-8-15"></a>        <span class="n">parallel</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-<a id="__codelineno-8-16" name="__codelineno-8-16" href="#__codelineno-8-16"></a>        <span class="n">tasks</span><span class="o">=</span><span class="p">[</span>
-<a id="__codelineno-8-17" name="__codelineno-8-17" href="#__codelineno-8-17"></a>            <span class="n">fm</span><span class="o">.</span><span class="n">tasks</span><span class="o">.</span><span class="n">OpenSees</span><span class="p">(</span><span class="s2">"angle_000"</span><span class="p">,</span> <span class="s2">"build/angle_000/model.tcl"</span><span class="p">,</span> <span class="n">ranks</span><span class="o">=</span><span class="n">RANKS_PER_CASE</span><span class="p">),</span>
-<a id="__codelineno-8-18" name="__codelineno-8-18" href="#__codelineno-8-18"></a>            <span class="n">fm</span><span class="o">.</span><span class="n">tasks</span><span class="o">.</span><span class="n">OpenSees</span><span class="p">(</span><span class="s2">"angle_030"</span><span class="p">,</span> <span class="s2">"build/angle_030/model.tcl"</span><span class="p">,</span> <span class="n">ranks</span><span class="o">=</span><span class="n">RANKS_PER_CASE</span><span class="p">),</span>
-<a id="__codelineno-8-19" name="__codelineno-8-19" href="#__codelineno-8-19"></a>            <span class="n">fm</span><span class="o">.</span><span class="n">tasks</span><span class="o">.</span><span class="n">OpenSees</span><span class="p">(</span><span class="s2">"angle_060"</span><span class="p">,</span> <span class="s2">"build/angle_060/model.tcl"</span><span class="p">,</span> <span class="n">ranks</span><span class="o">=</span><span class="n">RANKS_PER_CASE</span><span class="p">),</span>
-<a id="__codelineno-8-20" name="__codelineno-8-20" href="#__codelineno-8-20"></a>            <span class="n">fm</span><span class="o">.</span><span class="n">tasks</span><span class="o">.</span><span class="n">OpenSees</span><span class="p">(</span><span class="s2">"angle_090"</span><span class="p">,</span> <span class="s2">"build/angle_090/model.tcl"</span><span class="p">,</span> <span class="n">ranks</span><span class="o">=</span><span class="n">RANKS_PER_CASE</span><span class="p">),</span>
-<a id="__codelineno-8-21" name="__codelineno-8-21" href="#__codelineno-8-21"></a>        <span class="p">],</span>
-<a id="__codelineno-8-22" name="__codelineno-8-22" href="#__codelineno-8-22"></a>    <span class="p">)</span>
-<a id="__codelineno-8-23" name="__codelineno-8-23" href="#__codelineno-8-23"></a>    <span class="n">workflow</span><span class="o">.</span><span class="n">add</span><span class="p">(</span>
-<a id="__codelineno-8-24" name="__codelineno-8-24" href="#__codelineno-8-24"></a>        <span class="s2">"postprocess"</span><span class="p">,</span> <span class="n">tasks</span><span class="o">=</span><span class="p">[</span><span class="n">fm</span><span class="o">.</span><span class="n">tasks</span><span class="o">.</span><span class="n">Python</span><span class="p">(</span><span class="s2">"responses"</span><span class="p">,</span> <span class="n">postprocess_results</span><span class="p">)]</span>
-<a id="__codelineno-8-25" name="__codelineno-8-25" href="#__codelineno-8-25"></a>    <span class="p">)</span>
-<a id="__codelineno-8-26" name="__codelineno-8-26" href="#__codelineno-8-26"></a>    <span class="n">workflow</span><span class="o">.</span><span class="n">outputs</span><span class="p">(</span>
-<a id="__codelineno-8-27" name="__codelineno-8-27" href="#__codelineno-8-27"></a>        <span class="s2">"postprocess/responses/*"</span><span class="p">,</span>
-<a id="__codelineno-8-28" name="__codelineno-8-28" href="#__codelineno-8-28"></a>        <span class="s2">"**/stdout.log"</span><span class="p">,</span>
-<a id="__codelineno-8-29" name="__codelineno-8-29" href="#__codelineno-8-29"></a>        <span class="s2">"build/*/model.tcl"</span><span class="p">,</span>
-<a id="__codelineno-8-30" name="__codelineno-8-30" href="#__codelineno-8-30"></a>        <span class="s2">"motions/**/*"</span><span class="p">,</span>
-<a id="__codelineno-8-31" name="__codelineno-8-31" href="#__codelineno-8-31"></a>        <span class="s2">"solve/**/*"</span><span class="p">,</span>
-<a id="__codelineno-8-32" name="__codelineno-8-32" href="#__codelineno-8-32"></a>    <span class="p">)</span>
-<a id="__codelineno-8-33" name="__codelineno-8-33" href="#__codelineno-8-33"></a>    <span class="k">return</span> <span class="n">workflow</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">build_workflow</span><span class="p">():</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="w">    </span><span class="sd">"""Build the four OpenSees cases sequentially, then solve them in parallel.</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="sd">    Returns:</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="sd">        The OpenSees workflow of the four angles and their postprocessing.</span>
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="sd">    """</span>
+<a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a>    <span class="n">workflow</span> <span class="o">=</span> <span class="n">fm</span><span class="o">.</span><span class="n">Workflow</span><span class="p">(</span><span class="s2">"rotated-two-pile-bent"</span><span class="p">)</span>
+<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a>    <span class="n">workflow</span><span class="o">.</span><span class="n">add</span><span class="p">(</span>
+<a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a>        <span class="s2">"build"</span><span class="p">,</span>
+<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a>        <span class="n">tasks</span><span class="o">=</span><span class="p">[</span>
+<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a>            <span class="n">fm</span><span class="o">.</span><span class="n">tasks</span><span class="o">.</span><span class="n">Python</span><span class="p">(</span><span class="sa">f</span><span class="s2">"angle_</span><span class="si">{</span><span class="n">angle</span><span class="si">:</span><span class="s2">03d</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">build_case</span><span class="p">,</span> <span class="n">kwargs</span><span class="o">=</span><span class="p">{</span><span class="s2">"angle_degrees"</span><span class="p">:</span> <span class="n">angle</span><span class="p">})</span>
+<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a>            <span class="k">for</span> <span class="n">angle</span> <span class="ow">in</span> <span class="n">ANGLES</span>
+<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a>        <span class="p">],</span>
+<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a>    <span class="p">)</span>
+<a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a>    <span class="n">workflow</span><span class="o">.</span><span class="n">add</span><span class="p">(</span>
+<a id="__codelineno-12-16" name="__codelineno-12-16" href="#__codelineno-12-16"></a>        <span class="s2">"solve"</span><span class="p">,</span>
+<a id="__codelineno-12-17" name="__codelineno-12-17" href="#__codelineno-12-17"></a>        <span class="n">parallel</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<a id="__codelineno-12-18" name="__codelineno-12-18" href="#__codelineno-12-18"></a>        <span class="n">tasks</span><span class="o">=</span><span class="p">[</span>
+<a id="__codelineno-12-19" name="__codelineno-12-19" href="#__codelineno-12-19"></a>            <span class="n">fm</span><span class="o">.</span><span class="n">tasks</span><span class="o">.</span><span class="n">OpenSees</span><span class="p">(</span>
+<a id="__codelineno-12-20" name="__codelineno-12-20" href="#__codelineno-12-20"></a>                <span class="sa">f</span><span class="s2">"angle_</span><span class="si">{</span><span class="n">angle</span><span class="si">:</span><span class="s2">03d</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"build/angle_</span><span class="si">{</span><span class="n">angle</span><span class="si">:</span><span class="s2">03d</span><span class="si">}</span><span class="s2">/model.tcl"</span><span class="p">,</span> <span class="n">ranks</span><span class="o">=</span><span class="n">RANKS_PER_CASE</span><span class="p">,</span>
+<a id="__codelineno-12-21" name="__codelineno-12-21" href="#__codelineno-12-21"></a>            <span class="p">)</span>
+<a id="__codelineno-12-22" name="__codelineno-12-22" href="#__codelineno-12-22"></a>            <span class="k">for</span> <span class="n">angle</span> <span class="ow">in</span> <span class="n">ANGLES</span>
+<a id="__codelineno-12-23" name="__codelineno-12-23" href="#__codelineno-12-23"></a>        <span class="p">],</span>
+<a id="__codelineno-12-24" name="__codelineno-12-24" href="#__codelineno-12-24"></a>    <span class="p">)</span>
+<a id="__codelineno-12-25" name="__codelineno-12-25" href="#__codelineno-12-25"></a>    <span class="n">workflow</span><span class="o">.</span><span class="n">add</span><span class="p">(</span>
+<a id="__codelineno-12-26" name="__codelineno-12-26" href="#__codelineno-12-26"></a>        <span class="s2">"postprocess"</span><span class="p">,</span> <span class="n">tasks</span><span class="o">=</span><span class="p">[</span><span class="n">fm</span><span class="o">.</span><span class="n">tasks</span><span class="o">.</span><span class="n">Python</span><span class="p">(</span><span class="s2">"responses"</span><span class="p">,</span> <span class="n">postprocess_results</span><span class="p">)]</span>
+<a id="__codelineno-12-27" name="__codelineno-12-27" href="#__codelineno-12-27"></a>    <span class="p">)</span>
+<a id="__codelineno-12-28" name="__codelineno-12-28" href="#__codelineno-12-28"></a>    <span class="n">workflow</span><span class="o">.</span><span class="n">outputs</span><span class="p">(</span>
+<a id="__codelineno-12-29" name="__codelineno-12-29" href="#__codelineno-12-29"></a>        <span class="s2">"postprocess/responses/*"</span><span class="p">,</span>
+<a id="__codelineno-12-30" name="__codelineno-12-30" href="#__codelineno-12-30"></a>        <span class="s2">"**/stdout.log"</span><span class="p">,</span>
+<a id="__codelineno-12-31" name="__codelineno-12-31" href="#__codelineno-12-31"></a>        <span class="s2">"build/*/model.tcl"</span><span class="p">,</span>
+<a id="__codelineno-12-32" name="__codelineno-12-32" href="#__codelineno-12-32"></a>        <span class="s2">"motions/**/*"</span><span class="p">,</span>
+<a id="__codelineno-12-33" name="__codelineno-12-33" href="#__codelineno-12-33"></a>        <span class="s2">"solve/**/*"</span><span class="p">,</span>
+<a id="__codelineno-12-34" name="__codelineno-12-34" href="#__codelineno-12-34"></a>    <span class="p">)</span>
+<a id="__codelineno-12-35" name="__codelineno-12-35" href="#__codelineno-12-35"></a>    <span class="k">return</span> <span class="n">workflow</span>
 </code></pre></div>
-<h3 id="remote-submission">Remote Submission</h3>
-<p>Run the study directly on DesignSafe / TACC systems using Femora's remote submission
-interface:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>    <span class="n">job</span> <span class="o">=</span> <span class="n">fm</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span>
-<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>        <span class="n">function</span><span class="o">=</span><span class="n">build_workflow</span><span class="p">,</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>        <span class="n">platform</span><span class="o">=</span><span class="s2">"tacc"</span><span class="p">,</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>        <span class="n">settings</span><span class="o">=</span><span class="p">{</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>            <span class="s2">"app_id"</span><span class="p">:</span> <span class="s2">"amnp95-femora-workflow-stampede3"</span><span class="p">,</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>            <span class="s2">"system"</span><span class="p">:</span> <span class="s2">"stampede3"</span><span class="p">,</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>            <span class="s2">"queue"</span><span class="p">:</span> <span class="s2">"skx"</span><span class="p">,</span>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>            <span class="s2">"allocation"</span><span class="p">:</span> <span class="s2">"DesignSafe-SimCenter"</span><span class="p">,</span>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>            <span class="s2">"nodes"</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>            <span class="s2">"cores_per_node"</span><span class="p">:</span> <span class="mi">48</span><span class="p">,</span>
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>            <span class="s2">"minutes"</span><span class="p">:</span> <span class="mi">2880</span><span class="p">,</span>
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>        <span class="p">},</span>
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>        <span class="n">files</span><span class="o">=</span><span class="p">{</span>
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>            <span class="n">POSTPROCESS</span><span class="p">:</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">with_name</span><span class="p">(</span><span class="n">POSTPROCESS</span><span class="p">),</span>
-<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>            <span class="n">EXPERIMENT_FILE</span><span class="p">:</span> <span class="p">(</span>
-<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>                <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
-<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>                <span class="o">/</span> <span class="s2">"inputs/validation/rotated_two_pile_bent"</span>
-<a id="__codelineno-9-19" name="__codelineno-9-19" href="#__codelineno-9-19"></a>                <span class="o">/</span> <span class="n">EXPERIMENT_FILE</span>
-<a id="__codelineno-9-20" name="__codelineno-9-20" href="#__codelineno-9-20"></a>            <span class="p">),</span>
-<a id="__codelineno-9-21" name="__codelineno-9-21" href="#__codelineno-9-21"></a>            <span class="sa">f</span><span class="s2">"motions/</span><span class="si">{</span><span class="n">MOTION_FILE</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="n">motions_dir</span><span class="p">()</span> <span class="o">/</span> <span class="n">MOTION_FILE</span><span class="p">,</span>
-<a id="__codelineno-9-22" name="__codelineno-9-22" href="#__codelineno-9-22"></a>        <span class="p">},</span>
-<a id="__codelineno-9-23" name="__codelineno-9-23" href="#__codelineno-9-23"></a>    <span class="p">)</span>
-<a id="__codelineno-9-24" name="__codelineno-9-24" href="#__codelineno-9-24"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Job UUID: </span><span class="si">{</span><span class="n">job</span><span class="o">.</span><span class="n">id</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<p>Set <code>app_id</code> and <code>allocation</code> for your account, then submit:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">submit_opensees_workflow</span><span class="p">():</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="w">    </span><span class="sd">"""Submit the four OpenSees cases and their postprocessing to TACC.</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="sd">    Returns:</span>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="sd">        The submitted job.</span>
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="sd">    """</span>
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>    <span class="n">job</span> <span class="o">=</span> <span class="n">fm</span><span class="o">.</span><span class="n">submit</span><span class="p">(</span>
+<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>        <span class="n">function</span><span class="o">=</span><span class="n">build_workflow</span><span class="p">,</span>
+<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>        <span class="n">platform</span><span class="o">=</span><span class="s2">"tacc"</span><span class="p">,</span>
+<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>        <span class="n">settings</span><span class="o">=</span><span class="p">{</span>
+<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>            <span class="s2">"app_id"</span><span class="p">:</span> <span class="s2">"amnp95-femora-workflow-stampede3"</span><span class="p">,</span>
+<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>            <span class="s2">"system"</span><span class="p">:</span> <span class="s2">"stampede3"</span><span class="p">,</span>
+<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>            <span class="s2">"queue"</span><span class="p">:</span> <span class="s2">"skx"</span><span class="p">,</span>
+<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>            <span class="s2">"allocation"</span><span class="p">:</span> <span class="s2">"DesignSafe-SimCenter"</span><span class="p">,</span>
+<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>            <span class="s2">"nodes"</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span>
+<a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a>            <span class="s2">"cores_per_node"</span><span class="p">:</span> <span class="mi">48</span><span class="p">,</span>
+<a id="__codelineno-13-17" name="__codelineno-13-17" href="#__codelineno-13-17"></a>            <span class="s2">"minutes"</span><span class="p">:</span> <span class="mi">2880</span><span class="p">,</span>
+<a id="__codelineno-13-18" name="__codelineno-13-18" href="#__codelineno-13-18"></a>        <span class="p">},</span>
+<a id="__codelineno-13-19" name="__codelineno-13-19" href="#__codelineno-13-19"></a>        <span class="n">files</span><span class="o">=</span><span class="p">{</span>
+<a id="__codelineno-13-20" name="__codelineno-13-20" href="#__codelineno-13-20"></a>            <span class="n">POSTPROCESS</span><span class="p">:</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">with_name</span><span class="p">(</span><span class="n">POSTPROCESS</span><span class="p">),</span>
+<a id="__codelineno-13-21" name="__codelineno-13-21" href="#__codelineno-13-21"></a>            <span class="n">EXPERIMENT_FILE</span><span class="p">:</span> <span class="p">(</span>
+<a id="__codelineno-13-22" name="__codelineno-13-22" href="#__codelineno-13-22"></a>                <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parents</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+<a id="__codelineno-13-23" name="__codelineno-13-23" href="#__codelineno-13-23"></a>                <span class="o">/</span> <span class="s2">"inputs/validation/rotated_two_pile_bent"</span>
+<a id="__codelineno-13-24" name="__codelineno-13-24" href="#__codelineno-13-24"></a>                <span class="o">/</span> <span class="n">EXPERIMENT_FILE</span>
+<a id="__codelineno-13-25" name="__codelineno-13-25" href="#__codelineno-13-25"></a>            <span class="p">),</span>
+<a id="__codelineno-13-26" name="__codelineno-13-26" href="#__codelineno-13-26"></a>            <span class="sa">f</span><span class="s2">"motions/</span><span class="si">{</span><span class="n">MOTION_FILE</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="n">motions_dir</span><span class="p">()</span> <span class="o">/</span> <span class="n">MOTION_FILE</span><span class="p">,</span>
+<a id="__codelineno-13-27" name="__codelineno-13-27" href="#__codelineno-13-27"></a>        <span class="p">},</span>
+<a id="__codelineno-13-28" name="__codelineno-13-28" href="#__codelineno-13-28"></a>    <span class="p">)</span>
+<a id="__codelineno-13-29" name="__codelineno-13-29" href="#__codelineno-13-29"></a>    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Job UUID: </span><span class="si">{</span><span class="n">job</span><span class="o">.</span><span class="n">id</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-13-30" name="__codelineno-13-30" href="#__codelineno-13-30"></a>    <span class="k">return</span> <span class="n">job</span>
 </code></pre></div>
-<p>Submit from the command line:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>python<span class="w"> </span>examples/soil_structure_interaction/rotated_two_pile_bent.py
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>python<span class="w"> </span>examples/soil_structure_interaction/rotated_two_pile_bent.py<span class="w"> </span>--opensees
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>femora<span class="w"> </span><span class="nb">jobs</span><span class="w"> </span>track
 </code></pre></div>
-<p>Once submitted, monitor job progress or inspect intermediate logs using the
-CLI tool:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>femora<span class="w"> </span><span class="nb">jobs</span><span class="w"> </span>track
-</code></pre></div>
-<p>Select the submitted job in the tracker. After solving, the postprocessor
-extracts compact histories and generates experimental comparison plots remotely.
-The download package includes the reduced HDF5 file, comparison plots, model Tcl,
-motion input, and logs. Raw VTKHDF and pile-force XML files are not selected for
-download; they remain in the remote workspace subject to cluster retention.</p>
-<p>To regenerate plots locally from the downloaded reduced file:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>python<span class="w"> </span>examples/soil_structure_interaction/rotated_two_pile_bent_postprocess.py<span class="w"> </span>plot<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="w">  </span>--numerical-file<span class="w"> </span>rotated_bent_numerical.h5<span class="w"> </span>--output<span class="w"> </span>post_processing
-</code></pre></div>
+<p>The download package includes the reduced HDF5 file, comparison plots, model
+Tcl, motion input, and logs. Raw VTKHDF files remain in the remote workspace,
+subject to cluster retention.</p>
 
 
 
@@ -20008,7 +20075,7 @@ download; they remain in the remote workspace subject to cluster retention.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 18, 2026 01:37:51 UTC">December 18, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 19, 2026 02:54:08 UTC">December 19, 2026</span>
   </span>
 
     
@@ -20018,7 +20085,7 @@ download; they remain in the remote workspace subject to cluster retention.</p>
     <span class="md-icon" title="Created">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14.47 15.08 11 13V7h1.5v5.25l3.08 1.83c-.41.28-.79.62-1.11 1m-1.39 4.84c-.36.05-.71.08-1.08.08-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8c0 .37-.03.72-.08 1.08.69.1 1.33.32 1.92.64.1-.56.16-1.13.16-1.72 0-5.5-4.5-10-10-10S2 6.5 2 12s4.47 10 10 10c.59 0 1.16-.06 1.72-.16-.32-.59-.54-1.23-.64-1.92M18 15v3h-3v2h3v3h2v-3h3v-2h-3v-3z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 18, 2026 01:37:51 UTC">December 18, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 19, 2026 02:54:08 UTC">December 19, 2026</span>
   </span>
 
     
