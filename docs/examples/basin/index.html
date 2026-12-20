@@ -19354,13 +19354,32 @@ text {font-family:sans-serif;fill:var(--md-default-fg-color,#293e45)}
 and surface radius approximately 48.22 m. Whole bricks are assigned by their
 cell centers, producing a stepped interface. Shared basin and host nodes are
 merged during assembly so that the materials form one continuous soil domain.</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="2:2"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">3D mesh</label><label for="__tabbed_2_2">Static mesh views</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<p><div class="femora-embed">
+  <iframe src="../../assets/viewer/viewer.html?scene=../scenes/bent-basin-mesh.js&amp;data=../examples/basin/mesh.json"
+          title="Interactive local basin mesh with six host layers"
+          style="height:460px" loading="lazy"></iframe>
+</div></p>
+<p>The physical soil mesh opens with a cut at y = 0. Drag the gold center
+to move the plane, its arrow to slide through the mesh, or either colored
+ring to rotate it. <strong>Flip half</strong> switches the retained side; <strong>Reset plane</strong>
+restores the initial cut. Hide the widget for an unobstructed section, or
+disable cutting to see the whole domain. Select a layer to hide it and
+reveal the stepped basin.</p>
+</div>
+<div class="tabbed-block">
 <p><img alt="Basin mesh: perspective cutaway and center section showing the stepped interface" src="../../assets/examples/basin/mesh.png#only-light" />
 <img alt="Basin mesh: perspective cutaway and center section showing the stepped interface" src="../../assets/examples/basin/mesh_dark.png#only-dark" /></p>
+</div>
+</div>
+</div>
 <p>The cutaway and center section show the physical soil mesh. The absorbing
 extension is omitted from this view. All cases use small-strain brick elements;
 only the plastic basin has nonlinear material behavior.</p>
 <h2 id="model-construction">Model Construction</h2>
-<div class="tabbed-set tabbed-alternate" data-tabs="2:4"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><input id="__tabbed_2_3" name="__tabbed_2" type="radio" /><input id="__tabbed_2_4" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">1. Define the basin</label><label for="__tabbed_2_2">2. Build the layers</label><label for="__tabbed_2_3">3. Add the boundary</label><label for="__tabbed_2_4">4. Initialize and analyze</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="3:4"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><input id="__tabbed_3_3" name="__tabbed_3" type="radio" /><input id="__tabbed_3_4" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">1. Define the basin</label><label for="__tabbed_3_2">2. Build the layers</label><label for="__tabbed_3_3">3. Add the boundary</label><label for="__tabbed_3_4">4. Initialize and analyze</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <p>The <code>material</code> argument of <code>build_model()</code> selects <code>"elastic"</code>,
@@ -19587,7 +19606,7 @@ recorded samples at 0.02 s intervals. The plots show the first 20 s, which
 hold every peak; the peak ratios use the whole record. Within each site, the
 three models share the same incoming DRM wave field and differ in the material
 assigned to the basin cells.</p>
-<div class="tabbed-set tabbed-alternate" data-tabs="3:3"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><input id="__tabbed_3_3" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">Elastic Basin</label><label for="__tabbed_3_2">Plastic Basin</label><label for="__tabbed_3_3">Peak Amplification</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="4:3"><input checked="checked" id="__tabbed_4_1" name="__tabbed_4" type="radio" /><input id="__tabbed_4_2" name="__tabbed_4" type="radio" /><input id="__tabbed_4_3" name="__tabbed_4" type="radio" /><div class="tabbed-labels"><label for="__tabbed_4_1">Elastic Basin</label><label for="__tabbed_4_2">Plastic Basin</label><label for="__tabbed_4_3">Peak Amplification</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <p><femora-plot src="../../assets/examples/basin/center.json" name="site1_x" series="Elastic basin, No basin" legend="only" size="full">Solid: elastic basin. Dashed: no basin.</femora-plot></p>
@@ -19716,7 +19735,7 @@ same conclusions.</p>
 </div>
 </div>
 <h2 id="run-the-example">Run the Example</h2>
-<div class="tabbed-set tabbed-alternate" data-tabs="4:3"><input checked="checked" id="__tabbed_4_1" name="__tabbed_4" type="radio" /><input id="__tabbed_4_2" name="__tabbed_4" type="radio" /><input id="__tabbed_4_3" name="__tabbed_4" type="radio" /><div class="tabbed-labels"><label for="__tabbed_4_1">1. Configure</label><label for="__tabbed_4_2">2. Run</label><label for="__tabbed_4_3">3. Customize</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="5:3"><input checked="checked" id="__tabbed_5_1" name="__tabbed_5" type="radio" /><input id="__tabbed_5_2" name="__tabbed_5" type="radio" /><input id="__tabbed_5_3" name="__tabbed_5" type="radio" /><div class="tabbed-labels"><label for="__tabbed_5_1">1. Configure</label><label for="__tabbed_5_2">2. Run</label><label for="__tabbed_5_3">3. Customize</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <p>Set <code>DRM_ROOT</code> near the top of the script to the directory of the
@@ -20348,7 +20367,7 @@ the workflow outputs; the raw VTKHDF remains in the remote workspace under
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 20, 2026 05:34:54 UTC">December 20, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 20, 2026 06:27:11 UTC">December 20, 2026</span>
   </span>
 
     
@@ -20358,7 +20377,7 @@ the workflow outputs; the raw VTKHDF remains in the remote workspace under
     <span class="md-icon" title="Created">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14.47 15.08 11 13V7h1.5v5.25l3.08 1.83c-.41.28-.79.62-1.11 1m-1.39 4.84c-.36.05-.71.08-1.08.08-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8c0 .37-.03.72-.08 1.08.69.1 1.33.32 1.92.64.1-.56.16-1.13.16-1.72 0-5.5-4.5-10-10-10S2 6.5 2 12s4.47 10 10 10c.59 0 1.16-.06 1.72-.16-.32-.59-.54-1.23-.64-1.92M18 15v3h-3v2h3v3h2v-3h3v-2h-3v-3z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 20, 2026 05:34:54 UTC">December 20, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 20, 2026 06:27:11 UTC">December 20, 2026</span>
   </span>
 
     

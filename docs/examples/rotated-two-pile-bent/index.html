@@ -19215,7 +19215,23 @@ angles.</p>
 angle is a separate run: set <code>ANGLE</code> in the script to 0, 30, 60 or 90 and run
 it once per angle.</p>
 <h2 id="model">Model</h2>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">3D view</label><label for="__tabbed_1_2">Dimensions</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<p><div class="femora-embed">
+  <iframe src="../../assets/viewer/viewer.html?scene=../scenes/bent-basin-mesh.js&amp;data=../examples/rotated-two-pile-bent/mesh.json"
+          title="Interactive mesh of the rotated two-pile bent and soil"
+          style="height:460px" loading="lazy"></iframe>
+</div></p>
+<p>Choose an angle to rotate the piles and cap about global z. Lower the soil
+opacity or cut at y = 0 to see the embedded piles. These controls change
+only the illustration; each analysis angle remains a separate example run.</p>
+</div>
+<div class="tabbed-block">
 <p><img alt="Rotated two-pile bent geometry schematic" src="../../assets/examples/rotated-two-pile-bent/model.svg" /></p>
+</div>
+</div>
+</div>
 <p>The domain is a 30 m by 30 m soil block extending 28 m deep. Standard brick
 elements (<code>stdBrick</code>) use 1 m horizontal spacing. Vertically, the mesh has
 7 elements from -28 to -14.3 m, 13 from -14.3 to -1 m, and one from -1 to 0 m.
@@ -19263,7 +19279,7 @@ settlement.</p>
 <h2 id="model-construction">Model Construction</h2>
 <p>The tabs below present the core model construction blocks from
 <code>rotated_two_pile_bent.py</code>.</p>
-<div class="tabbed-set tabbed-alternate" data-tabs="1:6"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><input id="__tabbed_1_4" name="__tabbed_1" type="radio" /><input id="__tabbed_1_5" name="__tabbed_1" type="radio" /><input id="__tabbed_1_6" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">1. Soil</label><label for="__tabbed_1_2">2. Piles</label><label for="__tabbed_1_3">3. Cap</label><label for="__tabbed_1_4">4. Assembly</label><label for="__tabbed_1_5">5. Excitation and Recorders</label><label for="__tabbed_1_6">6. Stages and run</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="2:6"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><input id="__tabbed_2_3" name="__tabbed_2" type="radio" /><input id="__tabbed_2_4" name="__tabbed_2" type="radio" /><input id="__tabbed_2_5" name="__tabbed_2" type="radio" /><input id="__tabbed_2_6" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">1. Soil</label><label for="__tabbed_2_2">2. Piles</label><label for="__tabbed_2_3">3. Cap</label><label for="__tabbed_2_4">4. Assembly</label><label for="__tabbed_2_5">5. Excitation and Recorders</label><label for="__tabbed_2_6">6. Stages and run</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <p>Construct the three soil mesh parts using standard brick elements and
@@ -19499,7 +19515,7 @@ in its own folder.</p>
 <p>Each angle was run once for the full 50 s, and the plots compare the 10-40 s
 of strong shaking with the shake-table measurements. Recorded accelerations
 are relative to the base, so the base record is added back before comparing.</p>
-<div class="tabbed-set tabbed-alternate" data-tabs="2:3"><input checked="checked" id="__tabbed_2_1" name="__tabbed_2" type="radio" /><input id="__tabbed_2_2" name="__tabbed_2" type="radio" /><input id="__tabbed_2_3" name="__tabbed_2" type="radio" /><div class="tabbed-labels"><label for="__tabbed_2_1">Free-Field Soil Response</label><label for="__tabbed_2_2">Bent-Top Acceleration</label><label for="__tabbed_2_3">Pile Bending Moments</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="3:3"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><input id="__tabbed_3_3" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">Free-Field Soil Response</label><label for="__tabbed_3_2">Bent-Top Acceleration</label><label for="__tabbed_3_3">Pile Bending Moments</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <p><femora-plot src="../../assets/examples/rotated-two-pile-bent/free_field.json" name="soil_ax_soilTop_global" size="full" legend="only">Legend of the free-field plots.</femora-plot>
@@ -19543,7 +19559,7 @@ are relative to the base, so the base record is added back before comparing.</p>
 <p>These comparisons show the model's remaining differences from the
 experiment, not exact agreement or complete validation.</p>
 <h2 id="parallel-execution">Parallel execution</h2>
-<div class="tabbed-set tabbed-alternate" data-tabs="3:3"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><input id="__tabbed_3_3" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">CPU threads</label><label for="__tabbed_3_2">GPU</label><label for="__tabbed_3_3">Distributed computing</label></div>
+<div class="tabbed-set tabbed-alternate" data-tabs="4:3"><input checked="checked" id="__tabbed_4_1" name="__tabbed_4" type="radio" /><input id="__tabbed_4_2" name="__tabbed_4" type="radio" /><input id="__tabbed_4_3" name="__tabbed_4" type="radio" /><div class="tabbed-labels"><label for="__tabbed_4_1">CPU threads</label><label for="__tabbed_4_2">GPU</label><label for="__tabbed_4_3">Distributed computing</label></div>
 <div class="tabbed-content">
 <div class="tabbed-block">
 <p>On a single computer, check which solver Femora will use.</p>
@@ -19923,7 +19939,7 @@ count without exporting again.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 20, 2026 05:34:54 UTC">December 20, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 20, 2026 06:27:11 UTC">December 20, 2026</span>
   </span>
 
     
@@ -19933,7 +19949,7 @@ count without exporting again.</p>
     <span class="md-icon" title="Created">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14.47 15.08 11 13V7h1.5v5.25l3.08 1.83c-.41.28-.79.62-1.11 1m-1.39 4.84c-.36.05-.71.08-1.08.08-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8c0 .37-.03.72-.08 1.08.69.1 1.33.32 1.92.64.1-.56.16-1.13.16-1.72 0-5.5-4.5-10-10-10S2 6.5 2 12s4.47 10 10 10c.59 0 1.16-.06 1.72-.16-.32-.59-.54-1.23-.64-1.92M18 15v3h-3v2h3v3h2v-3h3v-2h-3v-3z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 20, 2026 05:34:54 UTC">December 20, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 20, 2026 06:27:11 UTC">December 20, 2026</span>
   </span>
 
     
