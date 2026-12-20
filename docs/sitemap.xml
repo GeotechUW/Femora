@@ -561,10 +561,6 @@
          <lastmod>2026-12-20</lastmod>
     </url>
     <url>
-         <loc>https://femora.io/docs/reference/components/element/SSPQuadElement/</loc>
-         <lastmod>2026-12-20</lastmod>
-    </url>
-    <url>
          <loc>https://femora.io/docs/reference/components/element/SSPbrickElement/</loc>
          <lastmod>2026-12-20</lastmod>
     </url>
@@ -738,10 +734,6 @@
     </url>
     <url>
          <loc>https://femora.io/docs/reference/components/mesh/</loc>
-         <lastmod>2026-12-20</lastmod>
-    </url>
-    <url>
-         <loc>https://femora.io/docs/reference/components/mesh/CircularOGrid2D/</loc>
          <lastmod>2026-12-20</lastmod>
     </url>
     <url>
@@ -1197,10 +1189,6 @@
          <lastmod>2026-12-20</lastmod>
     </url>
     <url>
-         <loc>https://femora.io/docs/reference/core/QuadElementManager/</loc>
-         <lastmod>2026-12-20</lastmod>
-    </url>
-    <url>
          <loc>https://femora.io/docs/reference/core/Recorder/</loc>
          <lastmod>2026-12-20</lastmod>
     </url>
@@ -1234,10 +1222,6 @@
     </url>
     <url>
          <loc>https://femora.io/docs/reference/core/SpecialElementManager/</loc>
-         <lastmod>2026-12-20</lastmod>
-    </url>
-    <url>
-         <loc>https://femora.io/docs/reference/core/SurfaceMeshNamespace/</loc>
          <lastmod>2026-12-20</lastmod>
     </url>
     <url>
