@@ -1,6 +1,9 @@
 # Femora's tests on every supported system and Python version, on each push to main, each pull
 # request and once a week (new releases of numpy, vtk, h5py and the rest). Installing Femora also
-# installs the solver (femorax) on Linux and Apple Silicon. Draft (2026-12-20): not run yet.
+# installs the solver (femorax) on Linux and Apple Silicon. Linux and Windows take one machine per
+# Python version. GitHub has few Macs (jobs waited up to 14 minutes for one and were cancelled after
+# about 20), so two Macs test every version, one version after another, each in a new virtual
+# environment that is removed before the next (.github/scripts/test_in_fresh_venv.sh).
 name: Tests
 
 on:
@@ -17,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-latest, windows-latest]
+        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-latest]
         python: ["3.10", "3.11", "3.12", "3.13", "3.14"]
     runs-on: ${{ matrix.os }}
     steps:
@@ -34,3 +37,63 @@ jobs:
         run: python -c "from femora.io.run_model import _executable; print(_executable())"
       - name: Tests
         run: python -m pytest -q
+
+  macos:
+    name: macos-latest, Python ${{ join(fromJSON(matrix.versions), ', ') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        versions: ['["3.10", "3.12", "3.14"]', '["3.11", "3.13"]']
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: "Python 3.10: set up"
+        id: python310
+        if: ${{ !cancelled() && contains(fromJSON(matrix.versions), '3.10') }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          allow-prereleases: true
+      - name: "Python 3.10: install, solver and tests"
+        if: ${{ !cancelled() && steps.python310.outcome == 'success' }}
+        run: bash .github/scripts/test_in_fresh_venv.sh
+      - name: "Python 3.11: set up"
+        id: python311
+        if: ${{ !cancelled() && contains(fromJSON(matrix.versions), '3.11') }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          allow-prereleases: true
+      - name: "Python 3.11: install, solver and tests"
+        if: ${{ !cancelled() && steps.python311.outcome == 'success' }}
+        run: bash .github/scripts/test_in_fresh_venv.sh
+      - name: "Python 3.12: set up"
+        id: python312
+        if: ${{ !cancelled() && contains(fromJSON(matrix.versions), '3.12') }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          allow-prereleases: true
+      - name: "Python 3.12: install, solver and tests"
+        if: ${{ !cancelled() && steps.python312.outcome == 'success' }}
+        run: bash .github/scripts/test_in_fresh_venv.sh
+      - name: "Python 3.13: set up"
+        id: python313
+        if: ${{ !cancelled() && contains(fromJSON(matrix.versions), '3.13') }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          allow-prereleases: true
+      - name: "Python 3.13: install, solver and tests"
+        if: ${{ !cancelled() && steps.python313.outcome == 'success' }}
+        run: bash .github/scripts/test_in_fresh_venv.sh
+      - name: "Python 3.14: set up"
+        id: python314
+        if: ${{ !cancelled() && contains(fromJSON(matrix.versions), '3.14') }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          allow-prereleases: true
+      - name: "Python 3.14: install, solver and tests"
+        if: ${{ !cancelled() && steps.python314.outcome == 'success' }}
+        run: bash .github/scripts/test_in_fresh_venv.sh
