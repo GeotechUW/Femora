@@ -63,7 +63,7 @@ def test_diaphragm_mass_damping_exports(assembled, tmp_path, assign_first):
         assert group.attrs["alphaM"] == 0.25
 
     model.export_to_tcl(str(tmp_path / "frame.tcl"))
-    lines = (tmp_path / "frame.tcl").read_text().splitlines()
+    lines = (tmp_path / "frame.tcl").read_text(encoding="utf-8").splitlines()
     command, = [line for line in lines if "-nodeOnly" in line]
     assert command.endswith(f" -nodeOnly {master} -rayleigh 0.25 0 0 0")
     assert int(command.split()[1]) != frame.region.tag
@@ -87,7 +87,7 @@ def test_uniform_damping_stays_on_elements(assembled, tmp_path):
     with h5py.File(tmp_path / "frame.femorax.h5") as data:
         assert "nodes" not in data["damping/uniform/000000"]
     model.export_to_tcl(str(tmp_path / "frame.tcl"))
-    assert "-nodeOnly" not in (tmp_path / "frame.tcl").read_text()
+    assert "-nodeOnly" not in (tmp_path / "frame.tcl").read_text(encoding="utf-8")
 
 
 def test_multiple_building_recorders_keep_their_own_metadata(assembled, tmp_path):
