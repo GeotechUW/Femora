@@ -313,7 +313,7 @@ class Model:
 
         Args:
             threads: CPU threads for this run. Defaults to the solver environment.
-                More than one requires an OpenMP solver.
+                More than one requires a multithreaded solver, as the installed one is.
             output_dir: Parent for a new, independent run directory. Defaults
                 to model_path or the current directory. Use relative recorder
                 paths and results folders within the run.

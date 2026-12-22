@@ -129,11 +129,11 @@ def _thread_environment(solver, threads):
         )
     except (OSError, subprocess.SubprocessError) as exc:
         raise RuntimeSetupError(f"Could not check FemoraX CPU threads: {exc}") from exc
-    match = re.search(r"^default space: (OpenMP|Serial) \(concurrency (\d+)", report.stdout, re.M)
-    if not match or int(match[2]) != threads or (threads > 1 and match[1] != "OpenMP"):
+    # OpenMP on Linux and macOS, Threads on Windows: both take their count from OMP_NUM_THREADS.
+    match = re.search(r"^default space: (OpenMP|Threads|Serial) \(concurrency (\d+)", report.stdout, re.M)
+    if not match or int(match[2]) != threads:
         raise RuntimeSetupError(
-            f"FemoraX cannot use {threads} CPU threads. Check fm.info(), the OpenMP "
-            "solver and your CPU allocation."
+            f"FemoraX cannot use {threads} CPU threads. Check fm.info() and your CPU allocation."
         )
     return env
 

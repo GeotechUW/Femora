@@ -28,8 +28,13 @@ class ThreadTests(unittest.TestCase):
         self.assertEqual(os.environ["OMP_NUM_THREADS"], "2")
 
     @patch("femora.io.run_model.subprocess.run")
+    def test_windows_threads_backend(self, run):
+        run.return_value.stdout = "default space: Threads (concurrency 4, SIMD width 1)"
+        self.assertEqual(_thread_environment("solver", 4)["OMP_NUM_THREADS"], "4")
+
+    @patch("femora.io.run_model.subprocess.run")
     def test_unavailable_counts(self, run):
-        for space in ("OpenMP", "Serial", "Cuda"):
+        for space in ("OpenMP", "Threads", "Serial", "Cuda"):
             run.return_value.stdout = f"default space: {space} (concurrency 1, SIMD width 1)"
             with self.subTest(space=space), self.assertRaises(RuntimeSetupError):
                 _thread_environment("solver", 4)
