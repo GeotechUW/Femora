@@ -42,16 +42,22 @@ def _solver_summary(output):
     gpu = [name for name in enabled if name.lower() in {"cuda", "hip", "sycl"}]
     mpi = re.search(r"^MPI: (enabled|disabled)$", output, re.M)
     pinning = re.search(r"^thread pinning: ([^(\n]+?)(?: \(.*\))?$", output, re.M)
+    # OpenMP on Linux and macOS; Kokkos' Threads backend on Windows.
+    threads = re.search(r"^threads: \d+ \((.+)\)$", output, re.M)
     cpu = "Serial only" if "Serial" in enabled else "No CPU backend"
     if "OpenMP" in enabled:
         cpu = "OpenMP enabled"
-    if backend in ("Serial", "OpenMP"):
+    elif "Threads" in enabled:
+        cpu = "Threads enabled"
+    if backend in ("Serial", "OpenMP", "Threads"):
         default = f"CPU · {count} thread{'s' if count != '1' else ''} ({backend})"
     else:
         default = backend
     lines = [f"FemoraX {version[1]}", f"  CPU threads    {cpu}"]
     if pinning:
         lines.append(f"  Thread pinning {pinning[1]}")
+    if threads:
+        lines.append(f"  Thread count   {threads[1]}")
     lines += [
         f"  GPU backend    {', '.join(gpu) or 'None in this build'}",
         f"  MPI support    {mpi[1] if mpi else 'unknown'}",

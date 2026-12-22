@@ -42,6 +42,16 @@ class InfoTests(unittest.TestCase):
         self.assertIn("Thread pinning spread, places threads\n", report)
         self.assertNotIn("Thread pinning", _solver_summary(output))
 
+    def test_windows_threads(self):
+        report = _solver_summary(
+            "FemoraX 1\nexecution spaces: Serial Threads\n"
+            "default space: Threads (concurrency 4, SIMD width 1)\nMPI: disabled\n"
+            "threads: 4 (every physical core; OMP_NUM_THREADS sets the count)"
+        )
+        self.assertIn("CPU threads    Threads enabled", report)
+        self.assertIn("4 threads (Threads)", report)
+        self.assertIn("Thread count   every physical core; OMP_NUM_THREADS sets the count", report)
+
     def test_cuda(self):
         report = _solver_summary(
             "FemoraX 1\nexecution spaces: OpenMP Cuda\n"
