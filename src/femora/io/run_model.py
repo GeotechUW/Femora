@@ -64,7 +64,7 @@ def _executable() -> Path:
         return Path(system).resolve()
     raise RuntimeSetupError(
         "FemoraX was not found. Install it with 'pip install femorax' (Linux x86-64 and ARM, "
-        "Apple Silicon macOS) or set FEMORA_FEMORAX to a development executable."
+        "Apple Silicon macOS, Windows x86-64) or set FEMORA_FEMORAX to a development executable."
     )
 
 

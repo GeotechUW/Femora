@@ -1,6 +1,6 @@
 # Femora's tests on every supported system and Python version, on each push to main, each pull
 # request and once a week (new releases of numpy, vtk, h5py and the rest). Installing Femora also
-# installs the solver (femorax) on Linux and Apple Silicon. Linux and Windows take one machine per
+# installs the solver (femorax) on Linux, Apple Silicon and Windows. Linux and Windows take one machine per
 # Python version. GitHub has few Macs (jobs waited up to 14 minutes for one and were cancelled after
 # about 20), so two Macs test every version, one version after another, each in a new virtual
 # environment that is removed before the next (.github/scripts/test_in_fresh_venv.sh).
@@ -32,8 +32,6 @@ jobs:
       - name: Install Femora
         run: python -m pip install . pytest
       - name: Solver
-        # femorax has no Windows package on PyPI yet: Femora installs there without the solver.
-        if: runner.os != 'Windows'
         run: python -c "from femora.io.run_model import _executable; print(_executable())"
       - name: Tests
         run: python -m pytest -q
