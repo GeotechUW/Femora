@@ -1,4 +1,4 @@
-:HL["/_next/static/chunks/f8c6bd7f0b1b9ade.css","style"]
+:HL["/_next/static/chunks/0ce7580c68ea76bf.css","style"]
 :HL["/_next/static/chunks/80213764be78177e.css","style"]
 :HL["/_next/static/media/70bc3e132a0a741e-s.p.15008bfb.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/_next/static/media/797e433ab948586e-s.p.29207c2f.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
@@ -9,7 +9,9 @@
 :HL["/logos/uw.png","image"]
 :HL["/logos/uw-white.png","image"]
 :HL["/logos/simcenter.png","image"]
+:HL["/logos/simcenter-dark.png","image"]
 :HL["/logos/designsafe.png","image"]
+:HL["/logos/designsafe-dark.png","image"]
 :HL["/logos/tacc.svg","image"]
 :HL["/logos/tacc-white.svg","image"]
-0:{"buildId":"2h6pWosyMZ_hC45Q0TEOY","tree":{"name":"","paramType":null,"paramKey":"","hasRuntimePrefetch":false,"slots":{"children":{"name":"tools","paramType":null,"paramKey":"tools","hasRuntimePrefetch":false,"slots":{"children":{"name":"__PAGE__","paramType":null,"paramKey":"__PAGE__","hasRuntimePrefetch":false,"slots":null,"isRootLayout":false}},"isRootLayout":false}},"isRootLayout":true},"staleTime":300}
+0:{"buildId":"dS2a7vWohjjLXv0fys0hJ","tree":{"name":"","paramType":null,"paramKey":"","hasRuntimePrefetch":false,"slots":{"children":{"name":"tools","paramType":null,"paramKey":"tools","hasRuntimePrefetch":false,"slots":{"children":{"name":"__PAGE__","paramType":null,"paramKey":"__PAGE__","hasRuntimePrefetch":false,"slots":null,"isRootLayout":false}},"isRootLayout":false}},"isRootLayout":true},"staleTime":300}
