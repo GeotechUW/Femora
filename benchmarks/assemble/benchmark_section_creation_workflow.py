@@ -761,7 +761,7 @@ def run_case(
                 t1 = time.perf_counter()
         elif merge_backend in {"manual", "manual_jit"}:
             t0 = time.perf_counter()
-                section = model.assembler.create_section(
+            section = model.assembler.create_section(
                 meshparts=part_names,
                 num_partitions=1,
                 merge_points=False,
