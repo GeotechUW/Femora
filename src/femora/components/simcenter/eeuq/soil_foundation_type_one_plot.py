@@ -10,7 +10,7 @@ Browser-based plotting GUI for soil/foundation/piles using PyVista + trame.
 Redesigned based on working test.py patterns for better reliability.
 
 Install requirements if missing:
-    pip install pyvista trame trame-vtk trame-vuetify
+    pip install "femora[simcenter]"
 """
 
 from __future__ import annotations
@@ -140,8 +140,8 @@ class SoilFoundationPlotter:
             
         except Exception as exc:
             raise RuntimeError(
-                "SoilFoundationPlotter requires 'trame' stack. Install with: "
-                "pip install trame trame-vtk trame-vuetify"
+                "SoilFoundationPlotter requires the trame packages. Install with: "
+                "pip install \"femora[simcenter]\""
             ) from exc
 
         state, ctrl = self.server.state, self.server.controller

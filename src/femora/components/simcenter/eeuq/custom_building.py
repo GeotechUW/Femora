@@ -166,7 +166,12 @@ def custom_building(structure_info, soil_info, foundation_info, pile_info):
     import sys
     import numpy as np
     import pyvista as pv
-    import meshlib.mrmeshpy as mr
+    try:
+        import meshlib.mrmeshpy as mr
+    except ModuleNotFoundError as exc:
+        raise ModuleNotFoundError(
+            "This EE-UQ component needs meshlib: pip install \"femora[simcenter]\""
+        ) from exc
 
     model = Model()
     # ==========================================================================

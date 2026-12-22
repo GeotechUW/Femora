@@ -173,7 +173,12 @@ def soil_foundation_type_one(model_filename="model.tcl",
     import sys
     import numpy as np
     import pyvista as pv
-    import meshlib.mrmeshpy as mr
+    try:
+        import meshlib.mrmeshpy as mr
+    except ModuleNotFoundError as exc:
+        raise ModuleNotFoundError(
+            "This EE-UQ component needs meshlib: pip install \"femora[simcenter]\""
+        ) from exc
 
     model = Model()
     model.set_results_folder("Results")

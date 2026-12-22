@@ -10,7 +10,7 @@ Before installing Femora, make sure you have:
 - `pip`
 - a normal scientific Python environment with permission to install packages
 
-Femora depends on packages such as `vtk`, `pyvista`, `scipy`, `h5py`, `meshlib`, and `trame`, so a clean virtual environment is strongly recommended.
+Femora depends on packages such as `vtk`, `pyvista`, `scipy`, and `h5py`, so a clean virtual environment is strongly recommended.
 
 ## Recommended: Install From PyPI
 
@@ -34,6 +34,15 @@ If you plan to use Femora heavily in notebooks:
 pip install "femora[jupyter]"
 ```
 
+### NHERI SimCenter (EE-UQ) Components
+
+The components under `femora.components.simcenter.eeuq` need `meshlib` to build their
+foundations and the `trame` packages for their browser view:
+
+```bash
+pip install "femora[simcenter]"
+```
+
 ### METIS / Partitioning Support
 
 METIS partitioning support (`pymetis`) is included in the default installation on Linux and
@@ -45,15 +54,13 @@ partitioners work as everywhere. To use METIS on Windows, install `pymetis` from
 conda install -c conda-forge pymetis
 ```
 
-### Extended Local Tooling
+### Everything
 
-If you want the broader optional set used for richer local development environments:
+Every option above at once (Jupyter support and the SimCenter components):
 
 ```bash
 pip install "femora[all]"
 ```
-
-Use this only when you actually want the larger optional stack.
 
 ## Install From Source
 
