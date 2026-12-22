@@ -19033,6 +19033,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#generated-colab-notebook" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Generated Colab Notebook
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#documentation-page" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -19089,7 +19100,7 @@
 <p>Femora tutorials use one canonical executable source while keeping teaching
 content and website presentation in their natural formats.</p>
 <h2 id="file-set">File Set</h2>
-<p>Each tutorial consists of two coordinated files:</p>
+<p>Each tutorial consists of three coordinated files:</p>
 <table>
 <thead>
 <tr>
@@ -19101,8 +19112,13 @@ content and website presentation in their natural formats.</p>
 <tbody>
 <tr>
 <td><code>examples/tutorials/&lt;name&gt;.py</code></td>
-<td>Executable model</td>
+<td>Executable model and notebook Markdown cells</td>
 <td>Edit directly</td>
+</tr>
+<tr>
+<td><code>examples/tutorials/&lt;name&gt;.ipynb</code></td>
+<td>Colab notebook with runtime bootstrap</td>
+<td>Generate and commit</td>
 </tr>
 <tr>
 <td><code>website/docs/tutorials/&lt;name&gt;.md</code></td>
@@ -19112,11 +19128,11 @@ content and website presentation in their natural formats.</p>
 </tbody>
 </table>
 <p>The Python file is the source of truth for executable code. Do not manually
-copy model code into the documentation.</p>
+copy model code into the notebook or documentation.</p>
 <h2 id="canonical-python-script">Canonical Python Script</h2>
-<p>Write the example as linear, top-to-bottom code. Use percent-format cells
-(<code># %%</code>) to divide it into stages, and named snippet markers around code that
-the documentation will display:</p>
+<p>Write the example as linear, top-to-bottom code. Use Jupytext percent cells to
+define the notebook narrative and named snippet markers around code that the
+documentation will display:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># %% [markdown]</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="c1"># ## Mesh and assemble the model</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># Explain the purpose of this stage.</span>
@@ -19135,20 +19151,35 @@ the documentation will display:</p>
   obscure the main workflow if written inline.</li>
 <li>Read the local OpenSees executable from <code>FEMORA_OPENSEES</code>.</li>
 <li>Write generated results below <code>example_outputs/</code>.</li>
-<li>Prefix utility Python files with <code>_</code>.</li>
+<li>Prefix utility Python files with <code>_</code>; automatic notebook discovery ignores
+  them.</li>
 </ul>
+<h2 id="generated-colab-notebook">Generated Colab Notebook</h2>
+<p>Generate all tutorial notebooks from their Python sources:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">python</span> <span class="n">scripts</span><span class="p">/</span><span class="n">sync_documentation_notebooks</span><span class="p">.</span><span class="n">py</span>
+</code></pre></div>
+<p>The generator discovers every non-underscore <code>.py</code> file in
+<code>examples/tutorials/</code>. It converts Jupytext cells, injects the Colab-only
+Femora and OpenSees setup, removes outputs, and writes deterministic notebook
+cell IDs.</p>
+<p>Never edit the generated notebook directly. Verify synchronization before
+committing:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">python</span> <span class="n">scripts</span><span class="p">/</span><span class="n">sync_documentation_notebooks</span><span class="p">.</span><span class="n">py</span> <span class="p">-</span><span class="n">-check</span>
+</code></pre></div>
+<p>The generated <code>.ipynb</code> file must be committed because the <strong>Open in Colab</strong>
+link reads it directly from GitHub.</p>
 <h2 id="documentation-page">Documentation Page</h2>
 <p>The Markdown page owns the teaching narrative, interactive assets, equations,
 expected output, and links to related concepts. Embed executable sections from
 the Python source with <code>pymdownx.snippets</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="sb">```python</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="p">;</span> <span class="o">--</span><span class="mi">8</span><span class="o">&lt;--</span> <span class="s2">"examples/tutorials/&lt;name&gt;.py:mesh-and-assembly"</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="sb">```</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="sb">```python</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="p">;</span> <span class="o">--</span><span class="mi">8</span><span class="o">&lt;--</span> <span class="s2">"examples/tutorials/&lt;name&gt;.py:mesh-and-assembly"</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="sb">```</span>
 </code></pre></div>
 <p>A tutorial page should normally contain:</p>
 <ol>
 <li>Frontmatter with a title and Material icon.</li>
-<li>A <strong>View source</strong> action.</li>
+<li><strong>Open in Colab</strong> and <strong>View source</strong> actions.</li>
 <li>A compact metadata table.</li>
 <li>A visual summary of the completed model.</li>
 <li>A guided walkthrough that embeds named Python sections.</li>
@@ -19161,41 +19192,43 @@ the website. Keep executable behavior in Python rather than duplicating it in
 Markdown.</p>
 <h2 id="gallery-card">Gallery Card</h2>
 <p>Add one card to <code>website/docs/tutorials/index.md</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">&lt;</span><span class="nt">a</span> <span class="na">class</span><span class="o">=</span><span class="s">"learning-card"</span> <span class="na">href</span><span class="o">=</span><span class="s">"&lt;name&gt;/"</span><span class="p">&gt;</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>  <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"learning-card__preview"</span><span class="p">&gt;</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>    <span class="p">&lt;</span><span class="nt">iframe</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>      <span class="na">src</span><span class="o">=</span><span class="s">"../assets/tutorials/&lt;name&gt;/index.html"</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>      <span class="na">title</span><span class="o">=</span><span class="s">"&lt;Tutorial title&gt; preview"</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>      <span class="na">loading</span><span class="o">=</span><span class="s">"lazy"</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>      <span class="na">tabindex</span><span class="o">=</span><span class="s">"-1"</span>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>    <span class="p">&gt;&lt;/</span><span class="nt">iframe</span><span class="p">&gt;</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>  <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>  <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"learning-card__body"</span><span class="p">&gt;</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>    <span class="p">&lt;</span><span class="nt">p</span> <span class="na">class</span><span class="o">=</span><span class="s">"learning-card__sequence"</span><span class="p">&gt;</span>Tutorial NN<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>    <span class="p">&lt;</span><span class="nt">h2</span><span class="p">&gt;</span>Tutorial Title<span class="p">&lt;/</span><span class="nt">h2</span><span class="p">&gt;</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>    <span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>One sentence describing the completed workflow.<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>    <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"learning-card__meta"</span> <span class="na">aria-label</span><span class="o">=</span><span class="s">"Tutorial metadata"</span><span class="p">&gt;</span>
-<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a>      <span class="p">&lt;</span><span class="nt">span</span><span class="p">&gt;</span>Level<span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
-<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a>      <span class="p">&lt;</span><span class="nt">span</span><span class="p">&gt;</span>Analysis type<span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
-<a id="__codelineno-2-17" name="__codelineno-2-17" href="#__codelineno-2-17"></a>      <span class="p">&lt;</span><span class="nt">span</span><span class="p">&gt;</span>Execution mode<span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
-<a id="__codelineno-2-18" name="__codelineno-2-18" href="#__codelineno-2-18"></a>    <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
-<a id="__codelineno-2-19" name="__codelineno-2-19" href="#__codelineno-2-19"></a>    <span class="p">&lt;</span><span class="nt">span</span> <span class="na">class</span><span class="o">=</span><span class="s">"learning-card__link"</span><span class="p">&gt;</span>
-<a id="__codelineno-2-20" name="__codelineno-2-20" href="#__codelineno-2-20"></a>      Start tutorial <span class="p">&lt;</span><span class="nt">span</span> <span class="na">aria-hidden</span><span class="o">=</span><span class="s">"true"</span><span class="p">&gt;</span><span class="ni">&amp;rarr;</span><span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
-<a id="__codelineno-2-21" name="__codelineno-2-21" href="#__codelineno-2-21"></a>    <span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
-<a id="__codelineno-2-22" name="__codelineno-2-22" href="#__codelineno-2-22"></a>  <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
-<a id="__codelineno-2-23" name="__codelineno-2-23" href="#__codelineno-2-23"></a><span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p">&lt;</span><span class="nt">a</span> <span class="na">class</span><span class="o">=</span><span class="s">"learning-card"</span> <span class="na">href</span><span class="o">=</span><span class="s">"&lt;name&gt;/"</span><span class="p">&gt;</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"learning-card__preview"</span><span class="p">&gt;</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>    <span class="p">&lt;</span><span class="nt">iframe</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>      <span class="na">src</span><span class="o">=</span><span class="s">"../assets/tutorials/&lt;name&gt;/index.html"</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>      <span class="na">title</span><span class="o">=</span><span class="s">"&lt;Tutorial title&gt; preview"</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>      <span class="na">loading</span><span class="o">=</span><span class="s">"lazy"</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a>      <span class="na">tabindex</span><span class="o">=</span><span class="s">"-1"</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a>    <span class="p">&gt;&lt;/</span><span class="nt">iframe</span><span class="p">&gt;</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a>  <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a>  <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"learning-card__body"</span><span class="p">&gt;</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a>    <span class="p">&lt;</span><span class="nt">p</span> <span class="na">class</span><span class="o">=</span><span class="s">"learning-card__sequence"</span><span class="p">&gt;</span>Tutorial NN<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a>    <span class="p">&lt;</span><span class="nt">h2</span><span class="p">&gt;</span>Tutorial Title<span class="p">&lt;/</span><span class="nt">h2</span><span class="p">&gt;</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a>    <span class="p">&lt;</span><span class="nt">p</span><span class="p">&gt;</span>One sentence describing the completed workflow.<span class="p">&lt;/</span><span class="nt">p</span><span class="p">&gt;</span>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>    <span class="p">&lt;</span><span class="nt">div</span> <span class="na">class</span><span class="o">=</span><span class="s">"learning-card__meta"</span> <span class="na">aria-label</span><span class="o">=</span><span class="s">"Tutorial metadata"</span><span class="p">&gt;</span>
+<a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a>      <span class="p">&lt;</span><span class="nt">span</span><span class="p">&gt;</span>Level<span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
+<a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a>      <span class="p">&lt;</span><span class="nt">span</span><span class="p">&gt;</span>Analysis type<span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
+<a id="__codelineno-4-17" name="__codelineno-4-17" href="#__codelineno-4-17"></a>      <span class="p">&lt;</span><span class="nt">span</span><span class="p">&gt;</span>Execution mode<span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
+<a id="__codelineno-4-18" name="__codelineno-4-18" href="#__codelineno-4-18"></a>    <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+<a id="__codelineno-4-19" name="__codelineno-4-19" href="#__codelineno-4-19"></a>    <span class="p">&lt;</span><span class="nt">span</span> <span class="na">class</span><span class="o">=</span><span class="s">"learning-card__link"</span><span class="p">&gt;</span>
+<a id="__codelineno-4-20" name="__codelineno-4-20" href="#__codelineno-4-20"></a>      Start tutorial <span class="p">&lt;</span><span class="nt">span</span> <span class="na">aria-hidden</span><span class="o">=</span><span class="s">"true"</span><span class="p">&gt;</span><span class="ni">&amp;rarr;</span><span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
+<a id="__codelineno-4-21" name="__codelineno-4-21" href="#__codelineno-4-21"></a>    <span class="p">&lt;/</span><span class="nt">span</span><span class="p">&gt;</span>
+<a id="__codelineno-4-22" name="__codelineno-4-22" href="#__codelineno-4-22"></a>  <span class="p">&lt;/</span><span class="nt">div</span><span class="p">&gt;</span>
+<a id="__codelineno-4-23" name="__codelineno-4-23" href="#__codelineno-4-23"></a><span class="p">&lt;/</span><span class="nt">a</span><span class="p">&gt;</span>
 </code></pre></div>
 <p>Add the documentation page to the Tutorials navigation in
 <code>website/mkdocs.yml</code>. Keep tutorial numbering sequential and use the same
-slug for the Python file, documentation page, and asset directory,
+slug for the Python file, notebook, documentation page, and asset directory,
 changing underscores to hyphens where required by the website URL.</p>
 <h2 id="validation">Validation</h2>
 <p>Before committing a tutorial:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="n">python</span> <span class="n">examples</span><span class="p">/</span><span class="n">tutorials</span><span class="p">/&lt;</span><span class="n">name</span><span class="p">&gt;.</span><span class="n">py</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="n">python</span> <span class="n">website</span><span class="p">/</span><span class="n">serve_docs</span><span class="p">.</span><span class="n">py</span> <span class="p">-</span><span class="n">-skip-api-reference</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="n">python</span> <span class="n">examples</span><span class="p">/</span><span class="n">tutorials</span><span class="p">/&lt;</span><span class="n">name</span><span class="p">&gt;.</span><span class="n">py</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="n">python</span> <span class="n">scripts</span><span class="p">/</span><span class="n">sync_documentation_notebooks</span><span class="p">.</span><span class="n">py</span> <span class="p">-</span><span class="n">-check</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="n">python</span> <span class="n">website</span><span class="p">/</span><span class="n">serve_docs</span><span class="p">.</span><span class="n">py</span> <span class="p">-</span><span class="n">-skip-api-reference</span>
 </code></pre></div>
-<p>Confirm that the local script assembles without OpenSees, every embedded code
-block renders, and the gallery preview loads in both light and dark site themes.</p>
+<p>Confirm that the local script assembles without OpenSees, the notebook opens
+and runs in Colab, every embedded code block renders, and the gallery preview
+loads in both light and dark site themes.</p>
 
 
 
@@ -19218,7 +19251,7 @@ block renders, and the gallery preview loads in both light and dark site themes.
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 22, 2026 09:37:20 UTC">December 22, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 20, 2026 13:06:19 UTC">December 20, 2026</span>
   </span>
 
     
@@ -19228,7 +19261,7 @@ block renders, and the gallery preview loads in both light and dark site themes.
     <span class="md-icon" title="Created">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14.47 15.08 11 13V7h1.5v5.25l3.08 1.83c-.41.28-.79.62-1.11 1m-1.39 4.84c-.36.05-.71.08-1.08.08-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8c0 .37-.03.72-.08 1.08.69.1 1.33.32 1.92.64.1-.56.16-1.13.16-1.72 0-5.5-4.5-10-10-10S2 6.5 2 12s4.47 10 10 10c.59 0 1.16-.06 1.72-.16-.32-.59-.54-1.23-.64-1.92M18 15v3h-3v2h3v3h2v-3h3v-2h-3v-3z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 22, 2026 09:37:20 UTC">December 22, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 20, 2026 13:06:19 UTC">December 20, 2026</span>
   </span>
 
     

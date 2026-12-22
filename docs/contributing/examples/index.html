@@ -19033,10 +19033,32 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#colab-inputs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Colab Inputs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#post-processing-companions" class="md-nav__link">
     <span class="md-ellipsis">
       
         Post-Processing Companions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#notebook-generation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Notebook Generation
       
     </span>
   </a>
@@ -19093,15 +19115,17 @@ descriptive names rather than numbers.</p>
 <p>Use one lowercase category directory and one descriptive slug:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>examples/site_response/layered_elastic_soil_column.py
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>examples/site_response/layered_elastic_soil_column_postprocess.py
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>website/docs/examples/layered-elastic-soil-column.md
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>website/docs/assets/examples/layered-elastic-soil-column/
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>examples/site_response/layered_elastic_soil_column.ipynb
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>website/docs/examples/layered-elastic-soil-column.md
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>website/docs/assets/examples/layered-elastic-soil-column/
 </code></pre></div>
 <p>The model and optional companion post-processing files own all executable
-behavior. The Markdown page embeds named sections from those sources. Do not
-maintain a separate implementation for the website.</p>
+behavior. The notebook is generated, and the Markdown page embeds named
+sections from those sources. Do not maintain separate implementations for
+local execution, Colab, and the website.</p>
 <h2 id="example-structure">Example Structure</h2>
-<p>Write examples as linear scripts divided into percent-format cells (<code># %%</code>),
-following the same section-marker convention used by tutorials:</p>
+<p>Write examples as linear Jupytext percent-format scripts, following the same
+section-marker convention used by tutorials:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="c1"># %% [markdown]</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="c1"># ## Assemble and constrain the domain</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>
@@ -19120,30 +19144,62 @@ following the same section-marker convention used by tutorials:</p>
 <li>An interactive visualization that can be regenerated from the canonical
   model.</li>
 </ul>
-<h2 id="post-processing-companions">Post-Processing Companions</h2>
-<p>When an example includes documented results, keep its plotting in a companion
-file beside the model, named <code>&lt;slug&gt;_postprocess.py</code>. The companion remains
-independently executable and provides two entry points:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">generate_results</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Path</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">    </span><span class="sd">"""Generate normal plots and other inexpensive outputs."""</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="k">def</span><span class="w"> </span><span class="nf">generate_animations</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Path</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">    </span><span class="sd">"""Generate optional, comparatively expensive animations."""</span>
+<h2 id="colab-inputs">Colab Inputs</h2>
+<p>Colab opens the notebook without cloning the repository. Declare each required
+repository input near the top of the Python source:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># femora-colab-input: examples/inputs/motions/FrequencySweep.acc</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># femora-colab-input: examples/inputs/motions/FrequencySweep.time</span>
 </code></pre></div>
-<p><code>generate_results()</code> runs as part of the normal workflow; <code>generate_animations()</code>
-is run only when the animations are wanted.</p>
+<p>The notebook generator downloads only the declared files. Motion files are
+placed below <code>/content/femora_inputs/motions</code>, and the setup cell configures
+<code>FEMORA_MOTIONS_DIR</code> before the model code executes.</p>
+<h2 id="post-processing-companions">Post-Processing Companions</h2>
+<p>When an example includes documented results, declare its companion near the
+top of the canonical model source:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="c1"># femora-postprocess: examples/site_response/layered_elastic_soil_column_postprocess.py</span>
+</code></pre></div>
+<p>The companion remains independently executable and provides two notebook
+entry points:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">generate_results</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Path</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">    </span><span class="sd">"""Generate normal plots and other inexpensive outputs."""</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="k">def</span><span class="w"> </span><span class="nf">generate_animations</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Path</span><span class="p">,</span> <span class="o">...</span><span class="p">]:</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">    </span><span class="sd">"""Generate optional, comparatively expensive animations."""</span>
+</code></pre></div>
+<p>The generator downloads this file in Colab and adds result cells to the end of
+the model notebook. <code>generate_results()</code> runs as part of the normal workflow;
+<code>generate_animations()</code> is placed in an opt-in cell. Files ending in
+<code>_postprocess.py</code> are companions and do not generate separate notebooks.</p>
+<p>Declare another repository source when a companion imports shared example
+logic that is not part of the installed package:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># femora-colab-source: examples/site_response/shared_postprocessing.py</span>
+</code></pre></div>
+<p>For an example that requires a Colab-only runtime override, declare it in the
+model source. This is useful when the documented local model is partitioned but
+the packaged Colab OpenSees runtime is serial:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># femora-colab-env: FEMORA_EXAMPLE_PARTITIONS=0</span>
+</code></pre></div>
+<h2 id="notebook-generation">Notebook Generation</h2>
+<p>The generator discovers curated sources in the directories listed by
+<code>SOURCE_DIRS</code> in <code>scripts/sync_documentation_notebooks.py</code>.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="n">python</span> <span class="n">scripts</span><span class="p">/</span><span class="n">sync_documentation_notebooks</span><span class="p">.</span><span class="n">py</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="n">python</span> <span class="n">scripts</span><span class="p">/</span><span class="n">sync_documentation_notebooks</span><span class="p">.</span><span class="n">py</span> <span class="p">-</span><span class="n">-check</span>
+</code></pre></div>
+<p>When adding a new example category, add its canonical directory to
+<code>SOURCE_DIRS</code> and to the notebook workflow path filters. Commit the generated
+notebook because the Colab action reads it directly from GitHub.</p>
 <h2 id="website-page">Website Page</h2>
 <p>An example page should contain:</p>
 <ol>
-<li>A <strong>View source</strong> action.</li>
+<li><strong>Open in Colab</strong> and <strong>View source</strong> actions.</li>
 <li>A compact table describing the application, behavior, analysis, output, and
    execution mode.</li>
 <li>An interactive model visualization.</li>
 <li>The engineering inputs required to understand the model.</li>
 <li>A concise explanation of important modeling decisions.</li>
 <li>Embedded source sections rather than duplicated code.</li>
-<li>Local execution instructions.</li>
+<li>Local and Colab execution instructions.</li>
 <li>Expected model size and generated outputs.</li>
 </ol>
 <p>Examples should be concise application references. Move foundational teaching
@@ -19157,10 +19213,12 @@ and detailed API explanations to Concepts or Tutorials and link to them.</p>
 <li>Replace legacy factory and camel-case calls with current APIs.</li>
 <li>Remove working-directory mutation and machine-specific paths.</li>
 <li>Review units, material properties, loading, and analysis staging.</li>
+<li>Declare external Colab inputs.</li>
 <li>Declare and implement a companion post-processing file when results are shown.</li>
-<li>Generate and commit the interactive asset.</li>
+<li>Generate and commit the notebook and interactive asset.</li>
 <li>Add the page to the example gallery and MkDocs navigation.</li>
-<li>Run the Python source and the documentation build.</li>
+<li>Run the Python source, notebook synchronization check, and documentation
+  build.</li>
 </ul>
 
 
@@ -19184,7 +19242,7 @@ and detailed API explanations to Concepts or Tutorials and link to them.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 22, 2026 09:37:20 UTC">December 22, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 20, 2026 13:06:19 UTC">December 20, 2026</span>
   </span>
 
     
@@ -19194,7 +19252,7 @@ and detailed API explanations to Concepts or Tutorials and link to them.</p>
     <span class="md-icon" title="Created">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14.47 15.08 11 13V7h1.5v5.25l3.08 1.83c-.41.28-.79.62-1.11 1m-1.39 4.84c-.36.05-.71.08-1.08.08-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8c0 .37-.03.72-.08 1.08.69.1 1.33.32 1.92.64.1-.56.16-1.13.16-1.72 0-5.5-4.5-10-10-10S2 6.5 2 12s4.47 10 10 10c.59 0 1.16-.06 1.72-.16-.32-.59-.54-1.23-.64-1.92M18 15v3h-3v2h3v3h2v-3h3v-2h-3v-3z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 22, 2026 09:37:20 UTC">December 22, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 20, 2026 13:06:19 UTC">December 20, 2026</span>
   </span>
 
     
