@@ -29,7 +29,9 @@ dependencies = [
     "imageio",
     "imageio-ffmpeg",
     "pykdtree>=1.4.1",
-    "pymetis",
+    # METIS for the "metis" partitioner; pymetis is not built for Windows, where Femora installs
+    # without it (the other partitioners need nothing more).
+    "pymetis; sys_platform != 'win32'",
     "platformdirs",
     "textual",
     "pyvista>=0.45.0",

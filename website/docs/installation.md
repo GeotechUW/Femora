@@ -36,8 +36,14 @@ pip install "femora[jupyter]"
 
 ### METIS / Partitioning Support
 
-METIS partitioning support (`pymetis`) is included in the default installation.
-No additional dependency group is required.
+METIS partitioning support (`pymetis`) is included in the default installation on Linux and
+macOS. `pymetis` is not built for Windows, so there Femora installs without it: the
+`"metis"` partitioner is then unavailable, and the default `"kd-tree"` and the other
+partitioners work as everywhere. To use METIS on Windows, install `pymetis` from conda-forge:
+
+```bash
+conda install -c conda-forge pymetis
+```
 
 ### Extended Local Tooling
 
