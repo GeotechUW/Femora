@@ -590,7 +590,7 @@ class EmbeddedNodeInterface(InterfaceBase, GeneratesMeshMixin):
 
         # 9) create tet elements
         tet_elements = np.zeros((selected_points.shape[0], 4), dtype=int)
-        start = tetrahedra_mesh.offset[original_cells]
+        start = tetrahedra_mesh.cell_offsets[original_cells]
         indices = start[:, None] + np.arange(4)
         tet_elements = tetrahedra_mesh.cell_connectivity[indices]
 

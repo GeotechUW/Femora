@@ -196,7 +196,7 @@ def _write_elements(
     """
     mesh = model.assembled_mesh
     definitions = np.asarray(mesh.cell_data["ElementTag"])
-    offsets = np.asarray(mesh.offset)
+    offsets = np.asarray(mesh.cell_offsets)
     connectivity = np.asarray(mesh.cell_connectivity)
     elements = element_cells(model)
     for index, definition in enumerate(np.unique(definitions[elements])):
@@ -311,7 +311,7 @@ def _write_constraints(
 
     mesh = model.assembled_mesh
     definitions = np.asarray(mesh.cell_data["ElementTag"])
-    offsets = np.asarray(mesh.offset)
+    offsets = np.asarray(mesh.cell_offsets)
     connectivity = np.asarray(mesh.cell_connectivity)
     embedded = []
     for cell, definition in enumerate(definitions):

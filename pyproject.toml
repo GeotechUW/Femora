@@ -34,7 +34,7 @@ dependencies = [
     "pymetis; sys_platform != 'win32'",
     "platformdirs",
     "textual",
-    "pyvista>=0.45.0",
+    "pyvista>=0.49",
     "tapipy>=1.8.2",
     "vtk>=9.5.0",
     "tqdm",
@@ -49,16 +49,16 @@ dependencies = [
 jupyter = ["pyvista[all]"]
 
 # Keep Colab's managed IPython/Jupyter stack untouched while using the
-# PyVista/VTK pair verified against the current Colab Python runtime.
+# VTK verified against the current Colab Python runtime.
 colab = [
-    "pyvista==0.46.3",
+    "pyvista>=0.49",
     "vtk==9.5.2",
 ]
 
 all = [
     "h5py>=3.13.0",
     "pykdtree>=1.4.1",
-    "pyvista>=0.45.0",
+    "pyvista>=0.49",
     "tapipy>=1.8.2",
     "tqdm>=4.67.1",
     "scipy",
@@ -73,7 +73,7 @@ all = [
 simcenter = [
     "h5py>=3.13.0",
     "pykdtree>=1.4.1",
-    "pyvista>=0.45.0",
+    "pyvista>=0.49",
     "tapipy>=1.8.2",
     "vtk>=9.5.0",
     "tqdm",
@@ -94,3 +94,7 @@ femora = "femora.cli:main"
 
 [tool.setuptools.package-data]
 femora = ["py.typed"]
+
+[tool.pytest.ini_options]
+# A deprecation in PyVista fails the tests, so the weekly run reports it before users see it.
+filterwarnings = ["error::pyvista.core.errors.PyVistaDeprecationWarning"]

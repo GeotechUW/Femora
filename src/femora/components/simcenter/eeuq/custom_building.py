@@ -1714,7 +1714,7 @@ def custom_building(structure_info, soil_info, foundation_info, pile_info):
 
         # Get mesh data
         cells = self.assembled_mesh.cell_connectivity
-        offsets = self.assembled_mesh.offset
+        offsets = self.assembled_mesh.cell_offsets
 
         for core_idx, core in enumerate(num_cores):
             # Get elements in current core

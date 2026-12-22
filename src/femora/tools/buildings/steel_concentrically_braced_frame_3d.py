@@ -1743,8 +1743,8 @@ wipeAnalysis
     def _add_member_self_mass(self, grid: pv.UnstructuredGrid, model, material_density: float) -> None:
         """Lumped translational + rotational mass per line member (explicit dynamics), matching steel_frame."""
         for cell_idx in range(grid.n_cells):
-            start = grid.offset[cell_idx]
-            end = grid.offset[cell_idx + 1]
+            start = grid.cell_offsets[cell_idx]
+            end = grid.cell_offsets[cell_idx + 1]
             if end - start != 2:
                 continue
             pid1, pid2 = grid.cell_connectivity[start:end]

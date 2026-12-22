@@ -607,8 +607,8 @@ class FEMA_SAC_SteelFrame(Building):
         # TODO: The Mass calculation is the bottleneck of this code. nedd to be vectorized.
         for i in range(grid.n_cells):
 
-            start = grid.offset[i]
-            end   = grid.offset[i+1]
+            start = grid.cell_offsets[i]
+            end   = grid.cell_offsets[i+1]
 
             if start - end >2:
                 continue

@@ -1691,7 +1691,7 @@ while {[getTime] < $endTime} {
 
         # Get mesh data
         cells = self.assembled_mesh.cell_connectivity
-        offsets = self.assembled_mesh.offset
+        offsets = self.assembled_mesh.cell_offsets
 
         for core_idx, core in enumerate(num_cores):
             # Get elements in current core

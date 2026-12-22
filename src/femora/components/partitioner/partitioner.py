@@ -624,7 +624,7 @@ def _partition_metis(mesh: pv.UnstructuredGrid, num_partitions: int) -> np.ndarr
         return np.zeros((n_cells,), dtype=int)
 
     if hasattr(pymetis, "part_mesh"):
-        offsets = np.asarray(mesh.offset)
+        offsets = np.asarray(mesh.cell_offsets)
         conn = np.asarray(mesh.cell_connectivity)
         connectivity = [
             conn[int(offsets[i]) : int(offsets[i + 1])].tolist() for i in range(n_cells)

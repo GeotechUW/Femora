@@ -117,8 +117,8 @@ class EmbeddedBeamSolidInterface(InterfaceBase, HandlesDecompositionMixin):
             if mesh.celltypes[cell_id] != pv.CellType.LINE:
                 raise ValueError(f"Cell {cell_id} is not a line cell.")
 
-            start = mesh.offset[cell_id]
-            end = mesh.offset[cell_id + 1]
+            start = mesh.cell_offsets[cell_id]
+            end = mesh.cell_offsets[cell_id + 1]
             point_ids = mesh.cell_connectivity[start:end]
             if point_ids.size != 2:
                 raise ValueError(f"Line cell {cell_id} does not have exactly two points.")
@@ -158,8 +158,8 @@ class EmbeddedBeamSolidInterface(InterfaceBase, HandlesDecompositionMixin):
         edge_by_cell: dict[int, tuple[int, int]] = {}
         node_to_cells: dict[int, list[int]] = {}
         for cell_id in line_cell_ids:
-            start = mesh.offset[cell_id]
-            end = mesh.offset[cell_id + 1]
+            start = mesh.cell_offsets[cell_id]
+            end = mesh.cell_offsets[cell_id + 1]
             point_a, point_b = [int(point_id) for point_id in mesh.cell_connectivity[start:end]]
             edge_by_cell[int(cell_id)] = (point_a, point_b)
             node_to_cells.setdefault(point_a, []).append(int(cell_id))
@@ -317,8 +317,8 @@ class EmbeddedBeamSolidInterface(InterfaceBase, HandlesDecompositionMixin):
                 tree=cKDTree(np.empty((1, 3), dtype=float)),
             )
 
-        starts = mesh.offset[solid_cell_ids]
-        sizes = mesh.offset[solid_cell_ids + 1] - starts
+        starts = mesh.cell_offsets[solid_cell_ids]
+        sizes = mesh.cell_offsets[solid_cell_ids + 1] - starts
         if np.all(sizes == sizes[0]):
             local_offsets = starts[:, None] + np.arange(int(sizes[0]))[None, :]
             cell_point_ids = mesh.cell_connectivity[local_offsets]
@@ -329,8 +329,8 @@ class EmbeddedBeamSolidInterface(InterfaceBase, HandlesDecompositionMixin):
             centers = np.zeros((solid_cell_ids.size, 3), dtype=float)
             search_radii = np.zeros(solid_cell_ids.size, dtype=float)
             for local_index, cell_id in enumerate(solid_cell_ids):
-                start = mesh.offset[cell_id]
-                end = mesh.offset[cell_id + 1]
+                start = mesh.cell_offsets[cell_id]
+                end = mesh.cell_offsets[cell_id + 1]
                 ids = np.asarray(mesh.cell_connectivity[start:end], dtype=int)
                 if ids.size:
                     points = mesh.points[ids]

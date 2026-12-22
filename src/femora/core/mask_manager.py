@@ -142,7 +142,7 @@ class MaskManager:
             else np.arange(ncells, dtype=int)
         )
 
-        offsets = np.asarray(grid.offset)
+        offsets = np.asarray(grid.cell_offsets)
         connectivity = np.asarray(grid.cell_connectivity)
         conn_list: List[np.ndarray] = []
         for i, start in enumerate(offsets):

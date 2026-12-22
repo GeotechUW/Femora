@@ -398,7 +398,7 @@ class _RegionMassHelper:
         cell_ids = np.where(asm.cell_data["Region"] == region_tag)[0]
         if cell_ids.size == 0:
             raise KeyError(f"Region tag {region_tag} not present in assembled mesh")
-        offsets = asm.offset
+        offsets = asm.cell_offsets
         connectivity = asm.cell_connectivity
         point_set: set[int] = set()
         for cid in cell_ids:

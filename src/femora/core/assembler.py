@@ -1243,8 +1243,8 @@ class AssemblySection:
                     # Update points belonging to these cells
                     cell_indices = np.where(element_tags == tag)[0]
                     for cell_idx in cell_indices:
-                        start = mesh.offset[cell_idx]
-                        end = mesh.offset[cell_idx + 1]
+                        start = mesh.cell_offsets[cell_idx]
+                        end = mesh.cell_offsets[cell_idx + 1]
                         pids = mesh.cell_connectivity[start:end]
                         ndf_values[pids] = ele_ndof
 

@@ -254,8 +254,8 @@ class StructuredLineMesh(LineMeshPart):
 
             translations = self._translation_count()
             for cell_idx in range(self.mesh.n_cells):
-                start = self.mesh.offset[cell_idx]
-                end = self.mesh.offset[cell_idx + 1]
+                start = self.mesh.cell_offsets[cell_idx]
+                end = self.mesh.cell_offsets[cell_idx + 1]
                 point_ids = self.mesh.cell_connectivity[start:end]
                 if len(point_ids) != 2:
                     continue

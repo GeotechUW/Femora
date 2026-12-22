@@ -359,7 +359,7 @@ def export_to_tcl(model, filename=None, progress_callback=None, decimals=5):
 
             # Get mesh data
             cells = model.assembled_mesh.cell_connectivity
-            offsets = model.assembled_mesh.offset
+            offsets = model.assembled_mesh.cell_offsets
 
             for core_idx, core in enumerate(num_cores):
                 # Get elements in current core
