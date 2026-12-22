@@ -481,6 +481,84 @@ def setup(
     return _setup_colab(executable, install_dir, release_url, force, timeout)
 
 
+# Solver lines shown even when ordinary output is hidden.
+_DIAGNOSTIC = re.compile(r"\b(warning|error|failed|failure|singular|invalid)\b", re.IGNORECASE)
+
+# Progress bars by unit: simulated seconds with four significant digits, the percent
+# of a balance (dynamic relaxation) without a count; load steps as tqdm counts them.
+_BAR_FORMATS = {
+    "s": "{l_bar}{bar}| {n:.4g}/{total:.4g} s [{elapsed}<{remaining}]",
+    "%": "{l_bar}{bar}| [{elapsed}<{remaining}]",
+}
+
+
+class _ProgressBars:
+    """Show ``FEMORA_PROGRESS`` records as ``tqdm`` progress bars.
+
+    The records are the lines Femora's OpenSees scripts and ``femorax run
+    --progress`` print: ``START`` opens a bar and closes the previous one,
+    ``UPDATE`` moves the bar forward, ``END`` closes it, and ``ERROR`` keeps a
+    failed analysis' message in ``error``.
+
+    Args:
+        describe: Optional function of the stage name and the process step
+            named by the record (``None`` when it names none) that returns the
+            bar's description. Defaults to the stage name.
+    """
+
+    def __init__(self, describe=None):
+        self.error: Optional[str] = None
+        self._bar = None
+        self._describe = describe
+
+    def handle(self, line: str) -> bool:
+        """Apply one output line, without its line break.
+
+        Args:
+            line (str): A line of solver output.
+
+        Returns:
+            handled (bool): True when the line was a progress record.
+        """
+        fields = line.split("|")
+        if len(fields) < 4 or fields[0] != "FEMORA_PROGRESS":
+            return False
+        event, name = fields[1], fields[2]
+        if event == "START":
+            self.close()
+            unit = fields[4] if len(fields) > 4 else "step"
+            parse_value = float if unit == "s" else int
+            initial = parse_value(fields[5]) if len(fields) > 5 else 0
+            step = fields[6] if len(fields) > 6 else None
+            self._bar = tqdm(
+                total=parse_value(fields[3]),
+                initial=initial,
+                desc=self._describe(name, step) if self._describe else name,
+                unit=unit,
+                dynamic_ncols=True,
+                bar_format=_BAR_FORMATS.get(unit),
+            )
+        elif event in ("UPDATE", "END") and self._bar is not None:
+            unit = fields[5] if len(fields) > 5 else "step"
+            current = float(fields[3]) if unit == "s" else int(fields[3])
+            self._bar.update(max(0, current - self._bar.n))
+            if event == "END":
+                self.close()
+        elif event == "ERROR":
+            self.error = (
+                f"Analysis '{name}' failed at step {fields[3]} "
+                f"with OpenSees code {fields[4] if len(fields) > 4 else 'unknown'}"
+            )
+            tqdm.write(self.error)
+        return True
+
+    def close(self) -> None:
+        """Close the open bar, if there is one."""
+        if self._bar is not None:
+            self._bar.close()
+            self._bar = None
+
+
 def run(
     tcl_file: Union[str, Path],
     *,
@@ -556,12 +634,8 @@ def run(
 
     working_directory = Path(cwd).expanduser().resolve() if cwd else script.parent
     command = [str(solver), str(script)]
-    progress_bar = None
+    progress = _ProgressBars()
     output_lines: list[str] = []
-    analysis_error: Optional[str] = None
-    diagnostic_pattern = re.compile(
-        r"\b(warning|error|failed|failure|singular|invalid)\b", re.IGNORECASE
-    )
 
     try:
         process = subprocess.Popen(
@@ -582,41 +656,14 @@ def run(
     for raw_line in process.stdout:
         output_lines.append(raw_line)
         line = raw_line.rstrip("\r\n")
-        fields = line.split("|")
-
-        if len(fields) >= 4 and fields[0] == "FEMORA_PROGRESS":
-            event, name = fields[1], fields[2]
-            if event == "START":
-                if progress_bar is not None:
-                    progress_bar.close()
-                unit = fields[4] if len(fields) > 4 else "step"
-                parse_value = float if unit == "s" else int
-                initial = parse_value(fields[5]) if len(fields) > 5 else 0
-                progress_bar = tqdm(
-                    total=parse_value(fields[3]),
-                    initial=initial,
-                    desc=name,
-                    unit=unit,
-                    dynamic_ncols=True,
-                )
-            elif event == "UPDATE" and progress_bar is not None:
-                unit = fields[5] if len(fields) > 5 else "step"
-                current = float(fields[3]) if unit == "s" else int(fields[3])
-                progress_bar.update(max(0, current - progress_bar.n))
-            elif event == "ERROR":
-                analysis_error = (
-                    f"Analysis '{name}' failed at step {fields[3]} "
-                    f"with OpenSees code {fields[4] if len(fields) > 4 else 'unknown'}"
-                )
-                tqdm.write(analysis_error)
+        if progress.handle(line):
             continue
-
-        if show_output or diagnostic_pattern.search(line):
+        if show_output or _DIAGNOSTIC.search(line):
             tqdm.write(line)
 
     return_code = process.wait()
-    if progress_bar is not None:
-        progress_bar.close()
+    progress.close()
+    analysis_error = progress.error
 
     output = "".join(output_lines)
     completed = subprocess.CompletedProcess(command, return_code, output, None)

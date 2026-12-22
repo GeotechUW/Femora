@@ -301,9 +301,13 @@ class Model:
 
     def run(
         self, *, threads: int | None = None, output_dir: str | Path | None = None,
-        show_output: bool = False,
+        show_output: bool = True,
     ) -> RunResults:
         """Run the current process locally with FemoraX.
+
+        The run shows its process as a tree, numbering the analysis stages, and
+        a progress bar for each stage while the solver works on it. The solver's
+        complete output is kept in the run's ``run.log``.
 
         Args:
             threads: CPU threads for this run. Defaults to the solver environment.
@@ -311,7 +315,9 @@ class Model:
             output_dir: Parent for a new, independent run directory. Defaults
                 to model_path or the current directory. Use relative recorder
                 paths and results folders within the run.
-            show_output: Stream solver output to the console as well as run.log.
+            show_output: Show the process tree, the solver's messages and the
+                progress bars. False shows the progress bars, warnings and errors
+                only.
 
         Returns:
             RunResults: Execution metadata and lazy descriptions of the
@@ -321,6 +327,7 @@ class Model:
             ValueError: The thread count is not a positive integer.
             RuntimeSetupError: FemoraX is missing or cannot use the requested threads.
             RuntimeExecutionError: Execution failed or an expected output is missing.
+                The message ends with the solver's last messages.
             NotImplementedError: A component cannot be exported to FemoraX.
 
         Example:

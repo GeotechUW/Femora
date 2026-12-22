@@ -2,19 +2,23 @@
 
 from __future__ import annotations
 
+from collections import deque
 import json
 import os
 from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
+import weakref
 
 import h5py
+from tqdm.auto import tqdm
 
 from femora.results.run import RunResults, load
-from femora.runtime import RuntimeExecutionError, RuntimeSetupError
+from femora.runtime import _DIAGNOSTIC, RuntimeExecutionError, RuntimeSetupError, _ProgressBars
 
 
 def _package_executable() -> Path | None:
@@ -133,14 +137,83 @@ def _thread_environment(solver, threads):
     return env
 
 
-def run_model(model, *, threads=None, output_dir=None, show_output=False) -> RunResults:
+def _step_kind(component) -> tuple[str, bool]:
+    """Return a short description of a process step's component and whether it is an analysis."""
+    from femora.components.analysis.analysis import Analysis
+    from femora.components.analysis.stages import DynamicStage, GravityStage, StaticStage
+    from femora.core.action_base import Action
+    from femora.core.pattern_base import Pattern
+    from femora.core.recorder_base import Recorder
+
+    if isinstance(component, GravityStage):
+        return ("gravity, elastic then plastic" if component.plastic else "gravity, elastic"), True
+    if isinstance(component, StaticStage):
+        solution = ", dynamic relaxation" if component.solution == "relaxation" else ""
+        return f"static, {component.steps} load steps{solution}", True
+    if isinstance(component, DynamicStage):
+        return f"dynamic, {component.scheme}, to {component.final_time:g} s", True
+    if isinstance(component, Analysis):
+        span = (f"to {component.final_time:g} s" if component.final_time is not None
+                else f"{component.num_steps} steps")
+        return f"{component.analysis_type.lower()}, {span}", True
+    if isinstance(component, Pattern):
+        return "load pattern", False
+    if isinstance(component, Recorder):
+        return "recorder", False
+    name = type(component).__name__
+    if isinstance(component, Action):
+        name = name.removesuffix("Action")
+    return re.sub(r"(?<!^)(?=[A-Z])", " ", name).lower(), False
+
+
+def _process_tree(model) -> tuple[list[str], dict[int, int]]:
+    """Return the process as the lines of a tree and the stage number of each analysis step.
+
+    Args:
+        model: Model whose process is shown.
+
+    Returns:
+        tuple[list[str], dict[int, int]]: The tree's lines, and the stage number
+        (from 1) of each step that runs an analysis, keyed by the step's position
+        in the process (the process step the solver's progress records name).
+    """
+    steps = []
+    for step in model.process:
+        component = step["component"]
+        component = component() if isinstance(component, weakref.ref) else component
+        kind, analysis = _step_kind(component)
+        steps.append((step["description"] or "", kind, analysis))
+    total = sum(analysis for _, _, analysis in steps)
+    numbers, names = {}, []
+    for index, (description, kind, analysis) in enumerate(steps):
+        if analysis:
+            numbers[index] = len(numbers) + 1
+        prefix = f"[{numbers[index]}/{total}] " if analysis else ""
+        names.append((prefix + (description or kind), kind if description else ""))
+    encoding = getattr(sys.stdout, "encoding", None) or "ascii"
+    try:
+        "\u251c\u2500\u2514".encode(encoding)
+        middle, last = "\u251c\u2500 ", "\u2514\u2500 "
+    except (LookupError, UnicodeEncodeError):
+        middle, last = "|- ", "`- "
+    width = min(max((len(name) for name, _ in names), default=0), 48)
+    lines = ["Process"]
+    for index, (name, kind) in enumerate(names):
+        branch = last if index == len(names) - 1 else middle
+        lines.append(f"{branch}{name:<{width}}  {kind}".rstrip())
+    return lines, numbers
+
+
+def run_model(model, *, threads=None, output_dir=None, show_output=True) -> RunResults:
     """Export and run in a fresh directory, publishing metadata only on success.
 
     Args:
         threads: Optional CPU thread count for this run only.
         model: Assembled model with a process.
         output_dir: Optional parent folder for the run.
-        show_output: Echo the solver log to stdout.
+        show_output: Show the run's process, the solver's messages and a progress
+            bar for each stage. False shows the progress bars, warnings and
+            errors only.
 
     Returns:
         RunResults: A lightweight index of the completed run.
@@ -152,27 +225,46 @@ def run_model(model, *, threads=None, output_dir=None, show_output=False) -> Run
     root = Path(tempfile.mkdtemp(prefix="femora-", dir=parent))
     model_file = root / "model.femorax.h5"
     log = root / "run.log"
+    tree, stage_numbers = _process_tree(model)
+    if show_output:
+        print(f"Femora run: {model.model_name}" if model.model_name else "Femora run")
+        print(f"Folder: {root}")
+        print(f"Solver: {solver}")
+        print("\n".join(tree), flush=True)
     model.export(str(model_file))
     outputs, names = _prepare(model, model_file)
+
+    def describe(name, step):
+        number = stage_numbers.get(int(step)) if step and step.isdigit() else None
+        return f"[{number}/{len(stage_numbers)}] {name}" if number else name
+
+    progress = _ProgressBars(describe)
+    tail = deque(maxlen=20)  # the solver's last messages, for an error
     start = time.monotonic()
-    error = False
     with log.open("w", encoding="utf-8", buffering=1) as stream:
         try:
             with subprocess.Popen(
-                [str(solver), "run", model_file.name], cwd=root, env=env,
+                [str(solver), "run", model_file.name, "--progress"], cwd=root, env=env,
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                 text=True, encoding="utf-8", errors="replace",
             ) as process:
                 for line in process.stdout:
                     stream.write(line)
-                    error |= "FEMORA_PROGRESS|ERROR" in line
-                    if show_output:
-                        print(line, end="", flush=True)
+                    text = line.rstrip("\r\n")
+                    if progress.handle(text):
+                        continue
+                    tail.append(text)
+                    if show_output or _DIAGNOSTIC.search(text):
+                        tqdm.write(text)
         except OSError as exc:
             raise RuntimeExecutionError(f"Could not run {solver}: {exc}. See {log}") from exc
+        finally:
+            progress.close()
     elapsed = time.monotonic() - start
-    if process.returncode or error:
-        raise RuntimeExecutionError(f"FemoraX failed (exit {process.returncode}). See {log}")
+    if process.returncode or progress.error:
+        summary = progress.error or f"FemoraX failed (exit {process.returncode})"
+        messages = "\n".join(tail)
+        raise RuntimeExecutionError(f"{summary}. See {log}" + (f"\n{messages}" if messages else ""))
     for name, entry in outputs.items():
         if not (root / entry["path"]).is_file():
             raise RuntimeExecutionError(f"No output for recorder {name!r}. See {log}")
@@ -190,4 +282,6 @@ def run_model(model, *, threads=None, output_dir=None, show_output=False) -> Run
     manifest.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     result = load(manifest)
     result._names.update(names)
+    if show_output:
+        print(f"Femora run finished in {elapsed:.1f} s: {root}", flush=True)
     return result

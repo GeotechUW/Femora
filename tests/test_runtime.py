@@ -155,3 +155,20 @@ def test_run_raises_when_analysis_reports_failure(tmp_path, monkeypatch):
         runtime.run(script, executable=executable)
 
     assert "failed at step 3" in _FakeTqdm.messages[0]
+
+
+def test_progress_bars_close_at_end_and_name_the_process_step(monkeypatch):
+    monkeypatch.setattr(runtime, "tqdm", _FakeTqdm)
+    bars = runtime._ProgressBars(lambda name, step: f"{step}: {name}")
+
+    assert not bars.handle("femorax: 25 elements, 75 equations")
+    assert bars.handle("FEMORA_PROGRESS|START|Gravity (elastic)|100|%|0|000003")
+    assert bars.handle("FEMORA_PROGRESS|UPDATE|Gravity (elastic)|37|100|%")
+    assert bars.handle("FEMORA_PROGRESS|END|Gravity (elastic)|100|100|%")
+
+    (bar,) = _FakeTqdm.instances
+    assert bar.desc == "000003: Gravity (elastic)"
+    assert bar.unit == "%"
+    assert bar.n == 100
+    assert bar.closed
+    assert bars.error is None

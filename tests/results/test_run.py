@@ -169,6 +169,55 @@ def test_missing_output_never_reuses_previous_run(tmp_path, monkeypatch):
     assert not list(tmp_path.rglob("results.json"))
 
 
+def test_process_tree_numbers_the_analysis_stages(tmp_path):
+    from femora.io.run_model import _process_tree
+
+    model = cantilever(tmp_path)
+    model.process.add_step(model.recorder.vtkhdf(name="beam", resp_types=["disp"]), "Record the beam")
+    model.process.add_step(model.analysis.static(steps=10), "Push the tip")
+    model.process.add_step(model.actions.load_const())
+    model.process.add_step(model.analysis.dynamic(final_time=2.0), "Let it swing")
+    lines, numbers = _process_tree(model)
+    assert numbers == {2: 1, 4: 2}
+    assert lines[0] == "Process"
+    assert len(lines) == 6
+    assert "[1/2] Push the tip" in lines[3] and lines[3].endswith("static, 10 load steps")
+    assert "load const" in lines[4]
+    assert "[2/2] Let it swing" in lines[5] and lines[5].endswith("dynamic, explicit, to 2 s")
+
+
+def test_failure_shows_the_solvers_last_messages(tmp_path, monkeypatch, capsys):
+    from femora.io import run_model
+
+    model = cantilever(tmp_path)
+    model.process.add_step(model.analysis.static(steps=10), "Push the tip")
+    monkeypatch.setattr(run_model, "_executable", lambda: Path(sys.executable))
+    commands = []
+    from subprocess import Popen
+
+    def failing_solver(command, **kwargs):
+        commands.append(command)
+        lines = [
+            "femorax: 4 elements, 24 equations",
+            "FEMORA_PROGRESS|START|Push the tip|10|step|0|000001",
+            "FEMORA_PROGRESS|UPDATE|Push the tip|3|10|step",
+            "model.femorax.h5: stage Push the tip: step 4 did not converge",
+        ]
+        script = f"print({chr(10).join(lines)!r}); raise SystemExit(4)"
+        return Popen([sys.executable, "-c", script], **kwargs)
+
+    monkeypatch.setattr(run_model.subprocess, "Popen", failing_solver)
+    with pytest.raises(RuntimeExecutionError, match="exit 4") as failure:
+        model.run()
+    assert commands[0][-1] == "--progress"
+    assert "step 4 did not converge" in str(failure.value)
+    assert "FEMORA_PROGRESS" not in str(failure.value)
+    shown = capsys.readouterr().out
+    assert "[1/1] Push the tip" in shown
+    assert "step 4 did not converge" in shown
+    assert not list(tmp_path.rglob("results.json"))
+
+
 def test_named_external_reader_and_partition_selection(tmp_path):
     from femora.results.registry import ResultReaderRegistry
 
