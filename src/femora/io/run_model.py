@@ -19,6 +19,7 @@ from tqdm.auto import tqdm
 
 from femora.results.run import RunResults, load
 from femora.runtime import _DIAGNOSTIC, RuntimeExecutionError, RuntimeSetupError, _ProgressBars
+from femora.utils.banner import show_logo
 
 
 def _package_executable() -> Path | None:
@@ -227,6 +228,7 @@ def run_model(model, *, threads=None, output_dir=None, show_output=True) -> RunR
     log = root / "run.log"
     tree, stage_numbers = _process_tree(model)
     if show_output:
+        show_logo(model)
         print(f"Femora run: {model.model_name}" if model.model_name else "Femora run")
         print(f"Folder: {root}")
         print(f"Solver: {solver}")

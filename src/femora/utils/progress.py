@@ -19,7 +19,7 @@ duplicating the progress-bar code in many classes (e.g. Model).
 """
 
 from typing import Callable, Optional
-import tqdm
+from tqdm.auto import tqdm
 
 __all__ = ["Progress", "get_progress_callback"]
 
@@ -33,14 +33,21 @@ class Progress:
     and closing it.
 
     Attributes:
-        _bar (Optional[tqdm.tqdm]): The internal `tqdm` progress bar instance,
+        _bar (Optional[tqdm]): The internal `tqdm` progress bar instance,
             or `None` if the bar has not been initialized or has been closed.
         _last_value (int): The last integer progress value reported (0-100).
 
-    Example:`r`n        ```python`r`n        from femora.utils.progress import Progress`r`n`r`n        Progress.callback(value=0, desc="Loading Data")`r`n        Progress.callback(value=50, message="Processing chunk 1")`r`n        Progress.callback(value=100)`r`n        ``` 100%|██████████| 100/100 [...]
+    Example:
+        ```python
+        from femora.utils.progress import Progress
+
+        Progress.callback(value=0, desc="Loading Data")
+        Progress.callback(value=50, message="Processing chunk 1")
+        Progress.callback(value=100)
+        ```
     """
 
-    _bar: Optional[tqdm.tqdm] = None
+    _bar: Optional[tqdm] = None
     _last_value: int = 0
     _base_desc: str = "Processing"
     _leave: bool = True
@@ -51,13 +58,14 @@ class Progress:
             # Lazily create the bar when the first update happens
             cls._base_desc = desc
             cls._leave = not desc.startswith("Assembly Section")
-            cls._bar = tqdm.tqdm(
+            # tqdm.auto: notebook bars in Jupyter and Colab, as model.run() shows; the
+            # width follows the window.
+            cls._bar = tqdm(
                 total=100,
                 desc=desc,
                 leave=cls._leave,
-                ncols=110,
-                dynamic_ncols=False,
-                bar_format="{desc}: {percentage:3.0f}%|{bar}| {n_fmt}/{total_fmt} [{elapsed}<{remaining}]",
+                dynamic_ncols=True,
+                bar_format="{l_bar}{bar}| [{elapsed}<{remaining}]",
             )
             cls._last_value = 0
 
@@ -81,7 +89,15 @@ class Progress:
                 when the bar is created for the first time. Defaults to
                 "Processing".
 
-        Example:`r`n            ```python`r`n            from femora.utils.progress import Progress`r`n`r`n            Progress.callback(value=0, desc="File Transfer")`r`n            Progress.callback(value=25, message="Downloading part A")`r`n            Progress.callback(value=75, message="Verifying checksum")`r`n            Progress.callback(value=100, message="Complete")`r`n            ``` 100%|██████████| 100/100 [...] Complete
+        Example:
+            ```python
+            from femora.utils.progress import Progress
+
+            Progress.callback(value=0, desc="File Transfer")
+            Progress.callback(value=25, message="Downloading part A")
+            Progress.callback(value=75, message="Verifying checksum")
+            Progress.callback(value=100, message="Complete")
+            ```
         """
         value_int = int(value)
         cls._ensure_bar(desc)
@@ -109,7 +125,13 @@ class Progress:
         aborted or finishes without `value` reaching 100 (which automatically
         closes the bar). It ensures that no lingering `tqdm` bar remains open.
 
-        Example:`r`n            ```python`r`n            from femora.utils.progress import Progress`r`n`r`n            Progress.callback(value=0, desc="Long Operation")`r`n            Progress.close()`r`n            ```
+        Example:
+            ```python
+            from femora.utils.progress import Progress
+
+            Progress.callback(value=0, desc="Long Operation")
+            Progress.close()
+            ```
         """
         if cls._bar is not None:
             cls._bar.close()
@@ -137,7 +159,15 @@ def get_progress_callback(desc: str = "Processing") -> Callable[[float, str], No
         A callable function `(value: float, message: str) -> None` that can
         be used to update the global progress bar.
 
-    Example:`r`n        ```python`r`n        from femora.utils.progress import get_progress_callback`r`n`r`n        export_progress = get_progress_callback(desc="Exporting Data")`r`n        export_progress(value=0, message="Starting export...")`r`n        export_progress(value=50, message="Writing chunks...")`r`n        export_progress(value=100, message="Export complete.")`r`n        ``` 100%|██████████| 100/100 [...] Export complete.
+    Example:
+        ```python
+        from femora.utils.progress import get_progress_callback
+
+        export_progress = get_progress_callback(desc="Exporting Data")
+        export_progress(value=0, message="Starting export...")
+        export_progress(value=50, message="Writing chunks...")
+        export_progress(value=100, message="Export complete.")
+        ```
     """
 
     def _cb(value: float, message: str = "") -> None:  # noqa: D401
