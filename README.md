@@ -162,3 +162,21 @@ If you use Femora in your research, please cite it as:
 
 **Amin Pakzad**, [amnp95@uw.edu](mailto:amnp95@uw.edu), University of Washington<br>
 **Pedro Arduino**, [parduino@uw.edu](mailto:parduino@uw.edu), University of Washington
+
+## Acknowledgments
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/GeotechUW/Femora/main/website/docs/assets/logos/partners.svg" alt="University of Washington, NSF NHERI SimCenter, NSF NHERI DesignSafe and TACC" width="760">
+</p>
+
+Femora was developed at the University of Washington by Amin Pakzad and Pedro Arduino, as part
+of Amin Pakzad's doctoral research. It began as a tool for the NHERI SimCenter's
+[EE-UQ](https://simcenter.designsafe-ci.org/research-tools/ee-uq-application/) application,
+which uses Femora to build and run large soil-structure interaction models in its uncertainty
+quantification workflows. Femora is released as open-source software for the research community.
+
+The NHERI SimCenter is supported by the U.S. National Science Foundation under awards 1612843 and
+2131111. Femora was developed and verified on the Texas Advanced Computing Center's (TACC) CPU and
+GPU systems through the computing allocations of NHERI DesignSafe and the SimCenter. Any opinions,
+findings and conclusions are those of the authors and do not necessarily reflect the views of the
+National Science Foundation.

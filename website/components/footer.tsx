@@ -110,6 +110,39 @@ export function Footer() {
           </div>
         </div>
 
+        <div className="mb-8 space-y-4 border-t border-border/50 pt-8">
+          <h4 className="font-semibold">Supported by</h4>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            {"Developed at the University of Washington. Supported by the NSF NHERI SimCenter and NHERI DesignSafe. Computing resources from TACC."}
+          </p>
+          <div className="flex flex-wrap items-center gap-x-10 gap-y-6">
+            <a href="https://www.washington.edu/" target="_blank" rel="noopener noreferrer">
+              <img src="/logos/uw.png" alt="University of Washington" className="h-12 w-auto dark:hidden" />
+              <img src="/logos/uw-white.png" alt="University of Washington" className="hidden h-12 w-auto dark:block" />
+            </a>
+            <a
+              href="https://simcenter.designsafe-ci.org/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-lg px-3 py-2 dark:bg-white"
+            >
+              <img src="/logos/simcenter.png" alt="NSF NHERI SimCenter" className="h-10 w-auto" />
+            </a>
+            <a
+              href="https://www.designsafe-ci.org/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-lg px-3 py-2 dark:bg-white"
+            >
+              <img src="/logos/designsafe.png" alt="NSF NHERI DesignSafe" className="h-10 w-auto" />
+            </a>
+            <a href="https://tacc.utexas.edu/" target="_blank" rel="noopener noreferrer">
+              <img src="/logos/tacc.svg" alt="TACC" className="h-12 w-auto dark:hidden" />
+              <img src="/logos/tacc-white.svg" alt="TACC" className="hidden h-12 w-auto dark:block" />
+            </a>
+          </div>
+        </div>
+
         <div className="flex flex-col items-center justify-between gap-4 border-t border-border/50 pt-8 text-sm text-muted-foreground md:flex-row">
           <p>{"Copyright 2025 Femora. Open-source platform developed by Amin Pakzad and Pedro Arduino"}</p>
           <div className="flex gap-6">
