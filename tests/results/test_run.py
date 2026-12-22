@@ -218,6 +218,74 @@ def test_failure_shows_the_solvers_last_messages(tmp_path, monkeypatch, capsys):
     assert not list(tmp_path.rglob("results.json"))
 
 
+def test_run_shows_the_solvers_output_as_a_tree(tmp_path, monkeypatch, capsys):
+    from femora.io import run_model
+
+    model = cantilever(tmp_path)
+    model.process.add_step(model.analysis.static(steps=10), "Push the tip")
+    monkeypatch.setattr(run_model, "_executable", lambda: Path(sys.executable))
+    from subprocess import Popen
+
+    def solver(command, **kwargs):
+        lines = [
+            "femorax: Pile interface piles: 8 points tie 2 pile nodes to 8 soil nodes",
+            "femorax: warning: pile interface piles: 3 beam DOFs are fixed",
+            "FEMORA_PROGRESS|MODEL|elements=4|equations=24|memory=98152|free=0|device=OpenMP|threads=2",
+            "FEMORA_PROGRESS|LOG|femorax: 4 elements, 24 equations, force kernel flat (saved)",
+            "FEMORA_PROGRESS|START|Push the tip|10|step|0|000001",
+            "femorax: stage Push the tip: a message during the stage",
+            "femorax-event|RETRY|Push the tip|1|3|0.05|0.35",
+            "FEMORA_PROGRESS|UPDATE|Push the tip|3|10|step",
+            "FEMORA_PROGRESS|END|Push the tip|10|10|step|method=implicit|scheme=LoadControl"
+            "|algorithm=Newton|steps=10|newton=2.5|krylov=30|solver=cg|retries=1|substepped=0"
+            "|seconds=0.5",
+            "FEMORA_PROGRESS|LOG|femorax: stage Push the tip: LoadControl, Newton, 10 steps",
+            "FEMORA_PROGRESS|DONE|seconds=0.6|records=12",
+        ]
+        script = f"print({chr(10).join(lines)!r})"
+        return Popen([sys.executable, "-c", script], **kwargs)
+
+    monkeypatch.setattr(run_model.subprocess, "Popen", solver)
+    result = model.run()
+    middle, last, pipe = run_model._branches()
+    shown = capsys.readouterr().out.splitlines()
+    start = shown.index("Run: 4 elements, 24 equations, 0.0982 MB of memory, CPU with 2 threads")
+    assert shown[start + 1:start + 7] == [
+        middle + "Pile interface piles: 8 points tie 2 pile nodes to 8 soil nodes",
+        pipe + last + "warning: pile interface piles: 3 beam DOFs are fixed",
+        middle + "[1/1] Push the tip",
+        pipe + middle + "a message during the stage",
+        pipe + last + "10 load steps, 2.5 Newton iterations a step, 50 ms each; 1 retry, 0 steps in substeps",
+        last + f"Done in {result.elapsed_time:.1f} s: 12 records in {result.output_dir}",
+    ]
+    log = (result.output_dir / "run.log").read_text(encoding="utf-8")
+    assert "FEMORA_PROGRESS" not in log
+    assert "femorax: 4 elements, 24 equations" in log
+    assert "femorax-event|RETRY" in log
+
+
+@pytest.mark.parametrize("fields, summary", [
+    (dict(method="explicit", scheme="ExplicitDifference", steps="1894", dt="0.000105597",
+          stable="0.000117343", smallest="0.000117343", shortened="0", min_dt="0", seconds="7.88"),
+     "1,894 explicit steps of 0.106 ms (stable 0.117 ms), 4.16 ms each"),
+    (dict(method="explicit", scheme="ExplicitDifference", steps="1", dt="0.0001", stable="0.0002",
+          smallest="0.0001", shortened="1", min_dt="0.0001", seconds="2.5"),
+     "1 explicit step of 0.1 ms (stable 0.2 ms), 2.5 s each; the step was shortened 1 time as "
+     "the stable step fell, to 0.1 ms"),
+    (dict(method="implicit", scheme="Newmark", algorithm="Linear", steps="200", newton="1",
+          krylov="12", solver="cg", retries="0", substepped="0", seconds="3"),
+     "200 Newmark steps, 15 ms each"),
+    (dict(method="relaxation", steps="1", pseudo_steps="15130", pieces="8", ratio="8.1e-06",
+          tolerance="1e-05", seconds="34"),
+     "1 load step by dynamic relaxation, 15,130 pseudo steps in 8 pieces; unbalanced force "
+     "8.1e-06 of the load (tolerance 1e-05), 34 s"),
+])
+def test_stage_summaries(fields, summary):
+    from femora.io.run_model import _stage_summary
+
+    assert _stage_summary(fields) == summary
+
+
 def test_named_external_reader_and_partition_selection(tmp_path):
     from femora.results.registry import ResultReaderRegistry
 

@@ -305,9 +305,11 @@ class Model:
     ) -> RunResults:
         """Run the current process locally with FemoraX.
 
-        The run shows its process as a tree, numbering the analysis stages, and
-        a progress bar for each stage while the solver works on it. The solver's
-        complete output is kept in the run's ``run.log``.
+        The run shows its process as a tree, numbering the analysis stages, then
+        the run itself as a tree: the model's size, the solver's setup messages,
+        and for each stage its progress bar while the solver works on it and its
+        summary when it ends. The solver's complete messages are kept in the
+        run's ``run.log``.
 
         Args:
             threads: CPU threads for this run. Defaults to the solver environment.
@@ -315,9 +317,8 @@ class Model:
             output_dir: Parent for a new, independent run directory. Defaults
                 to model_path or the current directory. Use relative recorder
                 paths and results folders within the run.
-            show_output: Show the process tree, the solver's messages and the
-                progress bars. False shows the progress bars, warnings and errors
-                only.
+            show_output: Show the process and the run as trees. False shows a
+                progress bar for each stage, warnings and errors only.
 
         Returns:
             RunResults: Execution metadata and lazy descriptions of the

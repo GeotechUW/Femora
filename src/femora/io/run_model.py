@@ -18,7 +18,7 @@ import h5py
 from tqdm.auto import tqdm
 
 from femora.results.run import RunResults, load
-from femora.runtime import _DIAGNOSTIC, RuntimeExecutionError, RuntimeSetupError, _ProgressBars
+from femora.runtime import _BAR_FORMATS, _DIAGNOSTIC, RuntimeExecutionError, RuntimeSetupError
 from femora.utils.banner import show_logo
 
 
@@ -167,6 +167,16 @@ def _step_kind(component) -> tuple[str, bool]:
     return re.sub(r"(?<!^)(?=[A-Z])", " ", name).lower(), False
 
 
+def _branches() -> tuple[str, str, str]:
+    """Return a tree's branch, last branch and continuation, in characters standard output can show."""
+    encoding = getattr(sys.stdout, "encoding", None) or "ascii"
+    try:
+        "\u251c\u2500\u2514\u2502".encode(encoding)
+    except (LookupError, UnicodeEncodeError):
+        return "|- ", "`- ", "|  "
+    return "\u251c\u2500 ", "\u2514\u2500 ", "\u2502  "
+
+
 def _process_tree(model) -> tuple[list[str], dict[int, int]]:
     """Return the process as the lines of a tree and the stage number of each analysis step.
 
@@ -191,18 +201,240 @@ def _process_tree(model) -> tuple[list[str], dict[int, int]]:
             numbers[index] = len(numbers) + 1
         prefix = f"[{numbers[index]}/{total}] " if analysis else ""
         names.append((prefix + (description or kind), kind if description else ""))
-    encoding = getattr(sys.stdout, "encoding", None) or "ascii"
-    try:
-        "\u251c\u2500\u2514".encode(encoding)
-        middle, last = "\u251c\u2500 ", "\u2514\u2500 "
-    except (LookupError, UnicodeEncodeError):
-        middle, last = "|- ", "`- "
+    middle, last, _ = _branches()
     width = min(max((len(name) for name, _ in names), default=0), 48)
     lines = ["Process"]
     for index, (name, kind) in enumerate(names):
         branch = last if index == len(names) - 1 else middle
         lines.append(f"{branch}{name:<{width}}  {kind}".rstrip())
     return lines, numbers
+
+
+# Stage bars by unit, after the tree's prefix: simulated seconds, a balance's percent
+# (dynamic relaxation) and load steps.
+_STAGE_BARS = {
+    "s": "{percentage:3.0f}%|{bar}| {n:.4g}/{total:.4g} s [{elapsed}<{remaining}]",
+    "%": "{percentage:3.0f}%|{bar}| [{elapsed}<{remaining}]",
+    "step": "{percentage:3.0f}%|{bar}| {n_fmt}/{total_fmt} steps [{elapsed}<{remaining}]",
+}
+
+
+def _record_fields(items) -> dict[str, str]:
+    """Return a progress record's ``key=value`` fields as a dictionary."""
+    return dict(item.split("=", 1) for item in items if "=" in item)
+
+
+def _count(number: int, word: str) -> str:
+    """Return a count with its noun, singular or plural."""
+    return f"{number:,} {word}{'' if number == 1 else 's'}"
+
+
+def _wall_time(seconds: float) -> str:
+    """Return a wall time in milliseconds below one second, in seconds above."""
+    return f"{seconds * 1e3:.3g} ms" if seconds < 1.0 else f"{seconds:.3g} s"
+
+
+def _run_summary(fields: dict[str, str]) -> str:
+    """Return the run tree's first line from the solver's ``MODEL`` record."""
+    if not fields:
+        return "Run"
+    memory = float(fields.get("memory", 0))
+    size = f"{memory / 1e9:.3g} GB" if memory >= 1e9 else f"{memory / 1e6:.3g} MB"
+    threads = int(fields.get("threads", 0))
+    device = (f"CPU with {_count(threads, 'thread')}"
+              if fields.get("device") in ("OpenMP", "Threads", "Serial") else "GPU")
+    return (f"Run: {_count(int(fields.get('elements', 0)), 'element')}, "
+            f"{_count(int(fields.get('equations', 0)), 'equation')}, {size} of memory, {device}")
+
+
+def _stage_summary(fields: dict[str, str]) -> str:
+    """Return a stage's summary line from the numbers of its ``END`` record."""
+    method = fields.get("method")
+    steps = int(fields.get("steps", 0))
+    seconds = float(fields.get("seconds", 0))
+    each = f", {_wall_time(seconds / steps)} each" if steps else ""
+    if method == "explicit":
+        text = (f"{_count(steps, 'explicit step')} of {float(fields['dt']) * 1e3:.3g} ms "
+                f"(stable {float(fields['stable']) * 1e3:.3g} ms){each}")
+        shortened = int(fields.get("shortened", 0))
+        if shortened:
+            text += (f"; the step was shortened {_count(shortened, 'time')} as the stable step "
+                     f"fell, to {float(fields['min_dt']) * 1e3:.3g} ms")
+        return text
+    if method == "implicit":
+        scheme = fields.get("scheme", "")
+        text = _count(steps, "load step" if scheme == "LoadControl" else f"{scheme} step")
+        if fields.get("algorithm") != "Linear":
+            text += f", {float(fields['newton']):.3g} {fields['algorithm']} iterations a step"
+        text += each
+        retries, substepped = int(fields.get("retries", 0)), int(fields.get("substepped", 0))
+        if retries or substepped:
+            text += (f"; {retries:,} {'retry' if retries == 1 else 'retries'}, "
+                     f"{_count(substepped, 'step')} in substeps")
+        return text
+    if method == "relaxation":
+        text = (f"{_count(steps, 'load step')} by dynamic relaxation, "
+                f"{_count(int(fields['pseudo_steps']), 'pseudo step')}")
+        pieces = int(fields.get("pieces", steps))
+        if pieces > steps:
+            text += f" in {pieces:,} pieces"
+        return (text + f"; unbalanced force {float(fields['ratio']):.2g} of the load "
+                f"(tolerance {float(fields['tolerance']):.2g}), {_wall_time(seconds)}")
+    return ""
+
+
+class _RunTree:
+    """Show the solver's output as a tree: the run, its setup messages and one branch per stage.
+
+    Reads the lines ``femorax run --progress`` prints: its progress records
+    (``MODEL``, ``START``, ``UPDATE``, ``END``, ``DONE``, ``LOG``) and its own
+    messages. ``MODEL`` opens the tree, and messages printed before it are held
+    until then. Each stage is a branch with its progress bar and its summary
+    under it; messages printed during a stage go under that stage, and a
+    warning between stages goes under the message before it. ``LOG`` records
+    stand for the solver's summary lines, which the tree replaces: they are
+    kept for the log only, as are the solver's machine events.
+
+    Args:
+        describe: Function of a stage name and the process step its record
+            names (``None`` when it names none) that returns the stage's label.
+        tree: Draw the tree. False shows a progress bar for each stage,
+            warnings and errors only.
+    """
+
+    def __init__(self, describe, tree: bool = True):
+        self.done: dict[str, str] = {}
+        self._describe = describe
+        self._tree = tree
+        self._middle, self._last, self._pipe = _branches()
+        # Notebook bars are widgets that show their own text: no tree prefix there.
+        from tqdm.notebook import tqdm as notebook_tqdm
+        self._bar_prefix = "" if issubclass(tqdm, notebook_tqdm) else self._pipe + self._middle
+        self._opened = False
+        self._held: list[str] = []
+        self._group: tuple[str, list[str]] | None = None
+        self._bar = None
+        self._stage = ""
+
+    def handle(self, line: str) -> str | None:
+        """Apply one output line, without its line break.
+
+        Args:
+            line (str): A line of solver output.
+
+        Returns:
+            logged (str | None): The text the run's log keeps for the line:
+            the line itself, the solver's line a ``LOG`` record carries, or
+            None for the other progress records.
+        """
+        if not line.startswith("FEMORA_PROGRESS|"):
+            self._message(line)
+            return line
+        fields = line.split("|")
+        event = fields[1]
+        if event == "LOG":
+            return line.split("|", 2)[2] if len(fields) > 2 else ""
+        if event == "MODEL":
+            self._open(_record_fields(fields[2:]))
+        elif event == "START" and len(fields) > 3:
+            self._start(fields)
+        elif event in ("UPDATE", "END") and self._bar is not None and len(fields) > 5:
+            self._bar.update(max(0, (float if fields[5] == "s" else int)(fields[3]) - self._bar.n))
+            if event == "END":
+                self._end(_record_fields(fields[6:]))
+        elif event == "DONE":
+            self.done = _record_fields(fields[2:])
+        return None
+
+    def close(self) -> None:
+        """Close an open bar and show the messages still held."""
+        if self._bar is not None:
+            self._bar.close()
+            self._bar = None
+        self._flush()
+        if self._tree and not self._opened and self._held:
+            self._open({})
+
+    def finish(self, text: str) -> None:
+        """End the tree with its last branch.
+
+        Args:
+            text (str): The run's outcome.
+        """
+        if self._tree:
+            if not self._opened:
+                self._open({})
+            tqdm.write(self._last + text)
+
+    def _message(self, line: str) -> None:
+        if line.startswith(("femorax-event|", "femorax-trace:")):
+            return
+        text = line.removeprefix("femorax: ")
+        if not self._tree:
+            if _DIAGNOSTIC.search(text):
+                tqdm.write(text)
+        elif self._bar is not None:
+            text = text.removeprefix(f"stage {self._stage}: ").removeprefix(f"{self._stage} | ")
+            tqdm.write(self._pipe + self._middle + text)
+        elif text.startswith("warning:") and self._group is not None:
+            self._group[1].append(text)
+        else:
+            self._flush()
+            self._group = (text, [])
+
+    def _flush(self) -> None:
+        """Show the message waiting for its warnings, with them under it."""
+        if self._group is None:
+            return
+        text, warnings = self._group
+        self._group = None
+        lines = [self._middle + text] + [
+            self._pipe + (self._last if index == len(warnings) - 1 else self._middle) + warning
+            for index, warning in enumerate(warnings)
+        ]
+        if self._opened:
+            for line in lines:
+                tqdm.write(line)
+        else:
+            self._held.extend(lines)
+
+    def _open(self, fields: dict[str, str]) -> None:
+        if not self._tree or self._opened:
+            return
+        self._flush()
+        tqdm.write(_run_summary(fields))
+        for line in self._held:
+            tqdm.write(line)
+        self._held.clear()
+        self._opened = True
+
+    def _start(self, fields: list[str]) -> None:
+        if self._bar is not None:
+            self._bar.close()
+        self._flush()
+        self._stage = fields[2]
+        unit = fields[4] if len(fields) > 4 else "step"
+        value = float if unit == "s" else int
+        label = self._describe(self._stage, fields[6] if len(fields) > 6 else None)
+        if self._tree:
+            self._open({})
+            tqdm.write(self._middle + label)
+            options = dict(bar_format=self._bar_prefix + _STAGE_BARS.get(unit, _STAGE_BARS["step"]))
+        else:
+            options = dict(desc=label, unit=unit, bar_format=_BAR_FORMATS.get(unit))
+        self._bar = tqdm(
+            total=value(fields[3]),
+            initial=value(fields[5]) if len(fields) > 5 else 0,
+            dynamic_ncols=True,
+            **options,
+        )
+
+    def _end(self, fields: dict[str, str]) -> None:
+        self._bar.close()
+        self._bar = None
+        summary = _stage_summary(fields)
+        if self._tree and summary:
+            tqdm.write(self._pipe + self._last + summary)
 
 
 def run_model(model, *, threads=None, output_dir=None, show_output=True) -> RunResults:
@@ -212,9 +444,8 @@ def run_model(model, *, threads=None, output_dir=None, show_output=True) -> RunR
         threads: Optional CPU thread count for this run only.
         model: Assembled model with a process.
         output_dir: Optional parent folder for the run.
-        show_output: Show the run's process, the solver's messages and a progress
-            bar for each stage. False shows the progress bars, warnings and
-            errors only.
+        show_output: Show the process and the run as trees (``_RunTree``).
+            False shows a progress bar for each stage, warnings and errors only.
 
     Returns:
         RunResults: A lightweight index of the completed run.
@@ -240,7 +471,7 @@ def run_model(model, *, threads=None, output_dir=None, show_output=True) -> RunR
         number = stage_numbers.get(int(step)) if step and step.isdigit() else None
         return f"[{number}/{len(stage_numbers)}] {name}" if number else name
 
-    progress = _ProgressBars(describe)
+    view = _RunTree(describe, tree=show_output)
     tail = deque(maxlen=20)  # the solver's last messages, for an error
     start = time.monotonic()
     with log.open("w", encoding="utf-8", buffering=1) as stream:
@@ -251,20 +482,18 @@ def run_model(model, *, threads=None, output_dir=None, show_output=True) -> RunR
                 text=True, encoding="utf-8", errors="replace",
             ) as process:
                 for line in process.stdout:
-                    stream.write(line)
-                    text = line.rstrip("\r\n")
-                    if progress.handle(text):
-                        continue
-                    tail.append(text)
-                    if show_output or _DIAGNOSTIC.search(text):
-                        tqdm.write(text)
+                    logged = view.handle(line.rstrip("\r\n"))
+                    if logged is not None:
+                        stream.write(logged + "\n")
+                        tail.append(logged)
         except OSError as exc:
             raise RuntimeExecutionError(f"Could not run {solver}: {exc}. See {log}") from exc
         finally:
-            progress.close()
+            view.close()
     elapsed = time.monotonic() - start
-    if process.returncode or progress.error:
-        summary = progress.error or f"FemoraX failed (exit {process.returncode})"
+    if process.returncode:
+        view.finish(f"Failed after {elapsed:.1f} s")
+        summary = f"FemoraX failed (exit {process.returncode})"
         messages = "\n".join(tail)
         raise RuntimeExecutionError(f"{summary}. See {log}" + (f"\n{messages}" if messages else ""))
     for name, entry in outputs.items():
@@ -284,6 +513,6 @@ def run_model(model, *, threads=None, output_dir=None, show_output=True) -> RunR
     manifest.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     result = load(manifest)
     result._names.update(names)
-    if show_output:
-        print(f"Femora run finished in {elapsed:.1f} s: {root}", flush=True)
+    records = int(view.done.get("records", 0))
+    view.finish(f"Done in {elapsed:.1f} s: {_count(records, 'record')} in {root}")
     return result
