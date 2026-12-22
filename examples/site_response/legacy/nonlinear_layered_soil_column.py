@@ -5,9 +5,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # =============================================================================
 
-# femora-colab-input: examples/inputs/motions/FrequencySweep.acc
-# femora-colab-input: examples/inputs/motions/FrequencySweep.time
-# femora-postprocess: examples/site_response/nonlinear_layered_soil_column_postprocess.py
 
 # %% [markdown]
 # # Nonlinear Layered Soil Column

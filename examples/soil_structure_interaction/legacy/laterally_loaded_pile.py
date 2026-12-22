@@ -5,7 +5,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # =============================================================================
 
-# femora-postprocess: examples/soil_structure_interaction/laterally_loaded_pile_postprocess.py
 
 # %% [markdown]
 # # Laterally Loaded Pile

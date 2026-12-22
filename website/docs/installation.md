@@ -55,15 +55,6 @@ pip install "femora[all]"
 
 Use this only when you actually want the larger optional stack.
 
-### Documentation Development
-
-Contributors who regenerate tutorial notebooks should install the documentation
-tooling:
-
-```bash
-pip install -e ".[docs]"
-```
-
 ## Install From Source
 
 If you are developing Femora itself, testing local changes, or working from the repository:

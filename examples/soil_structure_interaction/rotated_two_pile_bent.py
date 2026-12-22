@@ -5,8 +5,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # =============================================================================
 
-# femora-colab-input: examples/inputs/motions/CFG2_ax_base_02g_avg.acc
-# femora-colab-input: examples/inputs/validation/rotated_two_pile_bent/selected_experiment_processed.h5
 
 # %% [markdown]
 # # Rotated Two-Pile Bent under Uniform Excitation

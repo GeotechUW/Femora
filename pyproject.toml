@@ -55,11 +55,6 @@ colab = [
     "vtk==9.5.2",
 ]
 
-docs = [
-    "jupytext>=1.17",
-    "nbformat>=5.10",
-]
-
 all = [
     "h5py>=3.13.0",
     "pykdtree>=1.4.1",

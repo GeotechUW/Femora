@@ -5,8 +5,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # =============================================================================
 
-# femora-colab-input: examples/inputs/motions/FrequencySweep.acc
-# femora-colab-input: examples/inputs/motions/FrequencySweep.time
 
 # %% [markdown]
 # # Partitioned layered soil domain

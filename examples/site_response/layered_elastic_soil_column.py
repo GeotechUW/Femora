@@ -5,8 +5,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # =============================================================================
 
-# femora-colab-input: examples/inputs/motions/FrequencySweep.acc
-# femora-colab-input: examples/inputs/motions/FrequencySweep.time
 # %% [markdown]
 # # Layered elastic soil column
 # Shake an 18 m column and find which frequencies the soil amplifies.

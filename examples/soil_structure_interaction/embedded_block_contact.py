@@ -5,7 +5,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # =============================================================================
 
-# femora-postprocess: examples/soil_structure_interaction/embedded_block_contact_postprocess.py
 
 # %% [markdown]
 # # Foundation Contact and Separation

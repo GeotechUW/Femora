@@ -5,8 +5,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # =============================================================================
 
-# femora-colab-input: examples/inputs/motions/ricker_surface.acc
-# femora-colab-input: examples/inputs/motions/ricker_surface.time
 # %% [markdown]
 # # Deconvolved Ricker-wave site response
 # Find the base motion that produces a prescribed pulse at the surface.

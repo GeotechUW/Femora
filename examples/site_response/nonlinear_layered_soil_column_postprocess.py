@@ -5,7 +5,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # =============================================================================
 
-# femora-colab-source: examples/site_response/layered_elastic_soil_column_postprocess.py
 
 """Plot and animate the nonlinear layered soil-column response."""
 

@@ -5,8 +5,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # =============================================================================
 
-# femora-colab-input: examples/inputs/motions/ricker_surface.acc
-# femora-colab-input: examples/inputs/motions/ricker_surface.time
 
 # %% [markdown]
 # # Two-Pile Bent under DRM Loading

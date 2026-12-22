@@ -5,22 +5,21 @@ content and website presentation in their natural formats.
 
 ## File Set
 
-Each tutorial consists of three coordinated files:
+Each tutorial consists of two coordinated files:
 
 | File | Responsibility | Maintenance |
 |---|---|---|
-| `examples/tutorials/<name>.py` | Executable model and notebook Markdown cells | Edit directly |
-| `examples/tutorials/<name>.ipynb` | Colab notebook with runtime bootstrap | Generate and commit |
+| `examples/tutorials/<name>.py` | Executable model | Edit directly |
 | `website/docs/tutorials/<name>.md` | Explanations, figures, equations, and page layout | Edit directly |
 
 The Python file is the source of truth for executable code. Do not manually
-copy model code into the notebook or documentation.
+copy model code into the documentation.
 
 ## Canonical Python Script
 
-Write the example as linear, top-to-bottom code. Use Jupytext percent cells to
-define the notebook narrative and named snippet markers around code that the
-documentation will display:
+Write the example as linear, top-to-bottom code. Use percent-format cells
+(`# %%`) to divide it into stages, and named snippet markers around code that
+the documentation will display:
 
 ```python
 # %% [markdown]
@@ -44,31 +43,7 @@ Follow these rules:
   obscure the main workflow if written inline.
 - Read the local OpenSees executable from `FEMORA_OPENSEES`.
 - Write generated results below `example_outputs/`.
-- Prefix utility Python files with `_`; automatic notebook discovery ignores
-  them.
-
-## Generated Colab Notebook
-
-Generate all tutorial notebooks from their Python sources:
-
-```powershell
-python scripts/sync_documentation_notebooks.py
-```
-
-The generator discovers every non-underscore `.py` file in
-`examples/tutorials/`. It converts Jupytext cells, injects the Colab-only
-Femora and OpenSees setup, removes outputs, and writes deterministic notebook
-cell IDs.
-
-Never edit the generated notebook directly. Verify synchronization before
-committing:
-
-```powershell
-python scripts/sync_documentation_notebooks.py --check
-```
-
-The generated `.ipynb` file must be committed because the **Open in Colab**
-link reads it directly from GitHub.
+- Prefix utility Python files with `_`.
 
 ## Documentation Page
 
@@ -85,7 +60,7 @@ the Python source with `pymdownx.snippets`:
 A tutorial page should normally contain:
 
 1. Frontmatter with a title and Material icon.
-2. **Open in Colab** and **View source** actions.
+2. A **View source** action.
 3. A compact metadata table.
 4. A visual summary of the completed model.
 5. A guided walkthrough that embeds named Python sections.
@@ -129,7 +104,7 @@ Add one card to `website/docs/tutorials/index.md`:
 
 Add the documentation page to the Tutorials navigation in
 `website/mkdocs.yml`. Keep tutorial numbering sequential and use the same
-slug for the Python file, notebook, documentation page, and asset directory,
+slug for the Python file, documentation page, and asset directory,
 changing underscores to hyphens where required by the website URL.
 
 ## Validation
@@ -138,10 +113,8 @@ Before committing a tutorial:
 
 ```powershell
 python examples/tutorials/<name>.py
-python scripts/sync_documentation_notebooks.py --check
 python website/serve_docs.py --skip-api-reference
 ```
 
-Confirm that the local script assembles without OpenSees, the notebook opens
-and runs in Colab, every embedded code block renders, and the gallery preview
-loads in both light and dark site themes.
+Confirm that the local script assembles without OpenSees, every embedded code
+block renders, and the gallery preview loads in both light and dark site themes.
