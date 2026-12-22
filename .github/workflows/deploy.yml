@@ -1,20 +1,41 @@
 name: Deploy Website
 
+# femora.io has two documentation sites: /docs/, the documentation of the released version (what
+# `pip install femora` gives), and /docs/dev/, the documentation of the code on main. A version tag
+# (vX.Y.Z) rebuilds the landing page and the released documentation and keeps /docs/dev/ as it is; a
+# push to main rebuilds only /docs/dev/. The manual button does the first on a tag and the second on a
+# branch. website/overrides/main.html shows each site's version bar.
 on:
   push:
     branches:
       - main
+    tags:
+      - "v*"
   workflow_dispatch:
 
 permissions:
   contents: write
 
+# One deployment at a time: both write the gh-pages branch.
+concurrency:
+  group: gh-pages
+  cancel-in-progress: false
+
 jobs:
-  deploy:
+  release:
+    name: Landing page and released documentation
+    if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Keep the development documentation already online
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: current-site
+          sparse-checkout: docs/dev
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -51,18 +72,27 @@ jobs:
             mkdocs-material \
             mkdocs-git-revision-date-localized-plugin \
             mkdocs-git-committers-plugin-2 \
-            mkdocstrings[python] \
             mkdocs-autorefs \
             mkdocs-gen-files \
             mkdocs-literate-nav \
-            mkdocs-section-index
+            mkdocs-section-index \
+            "mkdocstrings[python]"
 
-      - name: Build API documentation
+      - name: Build the released documentation
         working-directory: website
         env:
           MKDOCS_GIT_COMMITTERS_APIKEY: ${{ secrets.GITHUB_TOKEN }}
+          FEMORA_DOCS_CHANNEL: release
         run: |
+          export FEMORA_VERSION="${GITHUB_REF_NAME#v}"
           mkdocs build --site-dir ../public/docs
+
+      - name: Add the development documentation
+        run: |
+          if [ -d current-site/docs/dev ]; then
+            mkdir -p public/docs/dev
+            cp -R current-site/docs/dev/. public/docs/dev/
+          fi
 
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v3
@@ -70,3 +100,48 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./public
           cname: femora.io
+
+  development:
+    name: Development documentation
+    if: github.ref_type == 'branch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install documentation dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+          pip install \
+            mkdocs \
+            mkdocs-material \
+            mkdocs-git-revision-date-localized-plugin \
+            mkdocs-git-committers-plugin-2 \
+            mkdocs-autorefs \
+            mkdocs-gen-files \
+            mkdocs-literate-nav \
+            mkdocs-section-index \
+            "mkdocstrings[python]"
+
+      - name: Build the development documentation
+        working-directory: website
+        env:
+          MKDOCS_GIT_COMMITTERS_APIKEY: ${{ secrets.GITHUB_TOKEN }}
+          FEMORA_DOCS_CHANNEL: dev
+          FEMORA_DOCS_URL: https://femora.io/docs/dev/
+        run: mkdocs build --site-dir ../dev-site
+
+      # Replaces docs/dev/ only; the landing page and the released documentation stay as they are.
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dev-site
+          destination_dir: docs/dev

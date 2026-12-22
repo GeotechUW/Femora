@@ -1,5 +1,5 @@
 site_name: Femora
-site_url: https://femora.io/docs/
+site_url: !ENV [FEMORA_DOCS_URL, "https://femora.io/docs/"]
 repo_url: https://github.com/GeotechUW/Femora
 repo_name: GeotechUW/Femora
 
@@ -12,6 +12,7 @@ exclude_docs: |
 
 theme:
   name: material
+  custom_dir: overrides
   logo: assets/femora-logo.svg
   favicon: assets/femora-logo.svg
   icon:
@@ -80,6 +81,12 @@ extra_javascript:
   - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
 
 # --- END Math Config ---
+
+# Which of the two documentation sites is built (overrides/main.html): set by the deploy workflow,
+# empty in a local build.
+extra:
+  docs_channel: !ENV [FEMORA_DOCS_CHANNEL, ""]
+  femora_version: !ENV [FEMORA_VERSION, ""]
 
 extra_css:
   - stylesheets/results-api.css

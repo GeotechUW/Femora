@@ -1,0 +1,23 @@
+{#-
+  The documentation's two sites (.github/workflows/deploy.yml): the released version at /docs/ and
+  the code on GitHub's main branch at /docs/dev/. The workflow sets FEMORA_DOCS_CHANNEL ("release" or
+  "dev") and FEMORA_VERSION; a local build sets neither and shows no bar.
+-#}
+{% extends "base.html" %}
+
+{% block extrahead %}
+  {{ super() }}
+  {%- if config.extra.docs_channel == "dev" %}
+  <meta name="robots" content="noindex">
+  {%- endif %}
+{% endblock %}
+
+{% block announce -%}
+  {%- if config.extra.docs_channel == "dev" -%}
+    Development version: the code on GitHub's main branch.
+    <a href="/docs/">Documentation of the released version &rarr;</a>
+  {%- elif config.extra.docs_channel == "release" -%}
+    Femora {{ config.extra.femora_version }} &middot;
+    <a href="/docs/dev/">Development version &rarr;</a>
+  {%- endif -%}
+{%- endblock %}
