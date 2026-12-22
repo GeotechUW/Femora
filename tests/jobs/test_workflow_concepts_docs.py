@@ -4,6 +4,8 @@ from pathlib import Path
 import re
 from textwrap import dedent
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[2]
 DOCS = ROOT / "website/docs"
 PAGES = [DOCS / "concepts/workflows.md", DOCS / "concepts/jobs.md"]
@@ -19,7 +21,7 @@ def expand_snippet(match):
 
 
 def test_workflow_concepts_use_valid_examples_and_existing_icons():
-    import material
+    material = pytest.importorskip("material")
 
     icons = Path(material.__file__).parent / "templates/.icons"
     assert len(PAGES) == 2

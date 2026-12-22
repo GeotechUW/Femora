@@ -399,7 +399,7 @@ def test_structured_line_post_assemble_uses_explicit_attributes(mesh_maker, monk
     fork_calls = []
     monkeypatch.setattr(
         iface,
-        "_fork_solid_for_single_beam",
+        "_collect_embedded_info_for_beam_path",
         lambda assembled_mesh, beam_cells_idx: fork_calls.append(len(beam_cells_idx)),
     )
 
@@ -468,6 +468,8 @@ def test_node_interface_post_assemble_uses_owner_bound_context(mesh_maker, monke
     base_mesh.cell_data["ElementTag"] = np.zeros(base_mesh.n_cells, dtype=np.uint16)
     base_mesh.cell_data["MaterialTag"] = np.zeros(base_mesh.n_cells, dtype=np.uint16)
     base_mesh.cell_data["Region"] = np.zeros(base_mesh.n_cells, dtype=np.uint16)
+    base_mesh.cell_data["FemoraPartTag"] = np.zeros(base_mesh.n_cells, dtype=np.int32)
+    base_mesh.cell_data["FemoraPartKind"] = np.zeros(base_mesh.n_cells, dtype=np.int16)
     owner_mesh_maker.assembled_mesh = base_mesh
 
     owner_context = {"tag": False, "element": False}

@@ -40,7 +40,7 @@ exported as an OpenSees Tcl script.
 pip install femora
 ```
 
-Femora needs Python 3.9 or newer. On Linux (x86-64 and ARM) and on macOS with Apple Silicon,
+Femora needs Python 3.10 or newer. On Linux (x86-64 and ARM) and on macOS with Apple Silicon,
 this also installs the solver used by `model.run()`. On other systems Femora builds models
 and exports them for OpenSees.
 

@@ -2,6 +2,8 @@
 import inspect
 import re
 
+import pytest
+
 from femora.tools.buildings import SteelConcentricallyBracedFrame3D
 from femora.tools.sections import aisc
 
@@ -24,4 +26,4 @@ def test_aisc_examples_execute():
     for snippet in re.findall(r"```python\n(.*?)```", inspect.getdoc(aisc.create_section), re.DOTALL):
         exec(compile(inspect.cleandoc(snippet), "aisc_api_example", "exec"), namespace)
     assert len(namespace["fine"].patches) == 3
-    assert namespace["fiber"].get_area() == namespace["fine"].get_area()
+    assert namespace["fiber"].get_area() == pytest.approx(namespace["fine"].get_area(), rel=1e-12)

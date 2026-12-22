@@ -6,7 +6,7 @@ Femora is released to **PyPI** and can also be installed directly from source fo
 
 Before installing Femora, make sure you have:
 
-- **Python 3.9 or newer**
+- **Python 3.10 or newer**
 - `pip`
 - a normal scientific Python environment with permission to install packages
 

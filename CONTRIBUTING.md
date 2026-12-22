@@ -5,7 +5,7 @@ for code changes, documentation updates, and pull requests.
 
 ## Development Setup
 
-Create a Python environment with Python 3.9 or newer, then install Femora in
+Create a Python environment with Python 3.10 or newer, then install Femora in
 editable mode:
 
 ```bash
