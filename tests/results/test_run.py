@@ -330,3 +330,99 @@ def test_tag_history_and_cell_blocks(tmp_path):
         assert np.concatenate(list(blocks)).tolist() == [17, 23]
         with pytest.raises(KeyError):
             result.point_history("displacement", node_tag=456)
+
+
+class _GpuChoice:
+    """A stand-in for the GPU solver's choice (femorax_cuda.Selection)."""
+
+    def __init__(self, program=None, reason=None):
+        self.program = program
+        self.reason = reason
+
+    def describe(self):
+        return "NVIDIA L4 (compute capability 8.9): the program for 8.0" if self.program else self.reason
+
+
+def _gpu_solver(monkeypatch, choice):
+    """Install a stand-in GPU solver whose select() returns choice (None: not installed)."""
+    import types
+
+    if choice is None:
+        monkeypatch.setitem(sys.modules, "femorax_cuda", None)  # import raises ImportError
+        return
+    module = types.ModuleType("femorax_cuda")
+    module.Selection = _GpuChoice
+    module.select = lambda: choice
+    monkeypatch.setitem(sys.modules, "femorax_cuda", module)
+
+
+def test_solver_without_the_gpu_solver(monkeypatch):
+    from femora.io import run_model
+
+    monkeypatch.delenv("FEMORA_FEMORAX", raising=False)
+    monkeypatch.setattr(run_model, "_executable", lambda: Path("cpu-solver"))
+    _gpu_solver(monkeypatch, None)
+    assert run_model._gpu_choice() is None
+    assert run_model._solver() == (Path("cpu-solver"), None, False)
+    with pytest.raises(RuntimeSetupError, match=r'femora\[cuda\]'):
+        run_model._solver("gpu")
+    with pytest.raises(ValueError, match="device"):
+        run_model._solver("cuda")
+
+
+def test_solver_uses_the_gpu_program_for_the_card(monkeypatch, tmp_path):
+    from femora.io import run_model
+
+    monkeypatch.delenv("FEMORA_FEMORAX", raising=False)
+    monkeypatch.setattr(run_model, "_executable", lambda: Path("cpu-solver"))
+    program = tmp_path / "sm_80" / "femorax"
+    _gpu_solver(monkeypatch, _GpuChoice(program=str(program)))
+    path, note, on_gpu = run_model._solver()
+    assert (path, on_gpu) == (program, True)
+    assert note == "GPU: NVIDIA L4 (compute capability 8.9): the program for 8.0"
+    assert run_model._solver("gpu")[0] == program
+    assert run_model._solver("cpu") == (Path("cpu-solver"), None, False)
+    monkeypatch.setenv("FEMORA_FEMORAX", sys.executable)  # an explicit solver (_executable's) wins
+    assert run_model._solver() == (Path("cpu-solver"), None, False)
+
+
+def test_solver_falls_back_to_the_cpu_and_says_why(monkeypatch):
+    from femora.io import run_model
+
+    monkeypatch.delenv("FEMORA_FEMORAX", raising=False)
+    monkeypatch.setattr(run_model, "_executable", lambda: Path("cpu-solver"))
+    _gpu_solver(monkeypatch, _GpuChoice(reason="no NVIDIA driver found (nvidia-smi is not on the PATH)"))
+    path, note, on_gpu = run_model._solver()
+    assert (path, on_gpu) == (Path("cpu-solver"), False)
+    assert note == ("GPU solver not used: no NVIDIA driver found (nvidia-smi is not on the PATH). "
+                    "Running on the CPU.")
+    with pytest.raises(RuntimeSetupError, match="cannot run here: no NVIDIA driver"):
+        run_model._solver("gpu")
+
+
+def test_run_on_the_gpu(tmp_path, monkeypatch, capsys):
+    from femora.io import run_model
+
+    model = cantilever(tmp_path)
+    model.process.add_step(model.analysis.static(steps=10), "Push the tip")
+    monkeypatch.delenv("FEMORA_FEMORAX", raising=False)
+    monkeypatch.setattr(run_model, "_executable", lambda: pytest.fail("the CPU solver was asked for"))
+    _gpu_solver(monkeypatch, _GpuChoice(program=sys.executable))
+    calls = []
+    from subprocess import Popen
+
+    def solver(command, **kwargs):
+        calls.append((command, kwargs["env"]))
+        lines = [
+            "FEMORA_PROGRESS|MODEL|elements=4|equations=24|memory=98152|free=0|device=Cuda|threads=1",
+            "FEMORA_PROGRESS|DONE|seconds=0.1|records=0",
+        ]
+        return Popen([sys.executable, "-c", f"print({chr(10).join(lines)!r})"], **kwargs)
+
+    monkeypatch.setattr(run_model.subprocess, "Popen", solver)
+    model.run(threads=4)  # the thread count does not apply on the GPU: no CPU check, no error
+    shown = capsys.readouterr().out.splitlines()
+    assert calls[0][0][0] == sys.executable and calls[0][1] is None
+    assert "GPU: NVIDIA L4 (compute capability 8.9): the program for 8.0" in shown
+    assert "threads=4 applies to CPU runs; this run uses the GPU." in shown
+    assert "Run: 4 elements, 24 equations, 0.0982 MB of memory, GPU" in shown

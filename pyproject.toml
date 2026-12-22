@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "femora"
-version = "0.2.1"
+version = "0.3.0"
 description = "Fast Efficient Meta-modeling for OpenSees-based Resilience Analysis"
 readme = "README.md"
 authors = [
@@ -23,7 +23,7 @@ requires-python = ">=3.10"
 dependencies = [
     # The solver, at Femora's own version, on the platforms it is built for; elsewhere
     # Femora installs without it and still writes OpenSees models.
-    "femorax==0.2.1; (sys_platform == 'linux' and (platform_machine == 'x86_64' or platform_machine == 'aarch64')) or (sys_platform == 'darwin' and platform_machine == 'arm64') or (sys_platform == 'win32' and platform_machine == 'AMD64')",
+    "femorax==0.3.0; (sys_platform == 'linux' and (platform_machine == 'x86_64' or platform_machine == 'aarch64')) or (sys_platform == 'darwin' and platform_machine == 'arm64') or (sys_platform == 'win32' and platform_machine == 'AMD64')",
     "numpy",
     "matplotlib",
     "pandas>=1.5",
@@ -46,6 +46,12 @@ dependencies = [
 
 [project.optional-dependencies]
 jupyter = ["pyvista[all]"]
+
+# The GPU solver for NVIDIA cards (Linux x86-64 and ARM, Windows x86-64). Its wheels are too large
+# for PyPI and come from Femora's index: pip install "femora[cuda]" --extra-index-url https://femora.io/whl/
+cuda = [
+    "femorax-cuda==0.3.0; (sys_platform == 'linux' and (platform_machine == 'x86_64' or platform_machine == 'aarch64')) or (sys_platform == 'win32' and platform_machine == 'AMD64')",
+]
 
 # Keep Colab's managed IPython/Jupyter stack untouched while using the
 # VTK verified against the current Colab Python runtime.

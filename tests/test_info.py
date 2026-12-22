@@ -1,8 +1,10 @@
 """Check the public hardware report without requiring a solver installation."""
 
 import io
+import os
 import subprocess
 import unittest
+from types import SimpleNamespace
 from contextlib import redirect_stdout
 from unittest.mock import patch
 
@@ -79,3 +81,31 @@ class InfoTests(unittest.TestCase):
                 with redirect_stdout(io.StringIO()) as out:
                     fm.info()
         self.assertIn("did not respond", out.getvalue())
+
+    @patch("femora._info._query", return_value="")
+    def test_gpu_solver(self, query):
+        choice = SimpleNamespace(program="gpu-program",
+                                 describe=lambda: "NVIDIA L4 (compute capability 8.9): the program for 8.0")
+        report = subprocess.CompletedProcess(
+            ["gpu-program", "info"], 0,
+            "FemoraX 0.3.0\nexecution spaces: Serial Cuda\n"
+            "default space: Cuda (concurrency 1, SIMD width 32)\nMPI: disabled\n", "")
+        with patch.dict(os.environ), patch("femora._info._gpu_choice", return_value=choice), \
+                patch("femora._info._executable", side_effect=AssertionError("the CPU solver")), \
+                patch("subprocess.run", return_value=report) as run:
+            os.environ.pop("FEMORA_FEMORAX", None)
+            with redirect_stdout(io.StringIO()) as out:
+                fm.info()
+        self.assertEqual(run.call_args[0][0], ["gpu-program", "info"])
+        self.assertIn("model.run()    Cuda", out.getvalue())
+        self.assertIn("GPU solver     NVIDIA L4 (compute capability 8.9): the program for 8.0", out.getvalue())
+
+    @patch("femora._info._query", return_value="")
+    def test_gpu_solver_not_used(self, query):
+        choice = SimpleNamespace(program=None, reason="no NVIDIA driver found (nvidia-smi is not on the PATH)")
+        with patch.dict(os.environ), patch("femora._info._gpu_choice", return_value=choice), \
+                patch("femora._info._executable", side_effect=RuntimeSetupError("missing")):
+            os.environ.pop("FEMORA_FEMORAX", None)
+            with redirect_stdout(io.StringIO()) as out:
+                fm.info()
+        self.assertIn("GPU solver     not used: no NVIDIA driver found", out.getvalue())

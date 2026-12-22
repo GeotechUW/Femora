@@ -34,6 +34,33 @@ If you plan to use Femora heavily in notebooks:
 pip install "femora[jupyter]"
 ```
 
+### NVIDIA GPUs
+
+Femora can run analyses on NVIDIA GPUs, on Linux (x86-64 and ARM) and Windows (x86-64).
+The GPU solver is too large for PyPI, so it comes from Femora's own package index:
+
+```bash
+pip install "femora[cuda]" --extra-index-url https://femora.io/whl/
+```
+
+With `uv`, the same command is `uv pip install "femora[cuda]" --extra-index-url https://femora.io/whl/`.
+You need the NVIDIA driver 580 or newer (`nvidia-smi` shows its version); CUDA itself does not
+need to be installed. On a cluster, install on a login node: the compute nodes use the same
+installation.
+
+`model.run()` then uses the GPU when the card is supported, and the CPU otherwise, with a line
+saying why. `model.run(device="cpu")` keeps a run on the CPU, and `model.run(device="gpu")` stops
+with the reason when the GPU cannot be used. `fm.info()` shows which program a run will use.
+
+| Platform | Cards |
+|---|---|
+| Linux x86-64 | T4, RTX 20 · A100, A10, A40, L4, L40, RTX 30, RTX 40 · H100, H200 · B200, B300 · RTX 50, RTX PRO 6000 |
+| Linux ARM | GH200 · GB200 · DGX Spark |
+| Windows x86-64 | RTX 20 · RTX 30, RTX 40 and their workstation cards · RTX 50, RTX PRO 6000 |
+
+A card newer than all of these runs too: the driver prepares the solver for it on the first run,
+which can take several minutes; later runs reuse it.
+
 ### NHERI SimCenter (EE-UQ) Components
 
 The components under `femora.components.simcenter.eeuq` need `meshlib` to build their
@@ -157,7 +184,9 @@ Here one process can use four CPU threads. With OpenMP enabled, choose the
 thread count for a single analysis with `model.run(threads=4)`. To set a
 default for the session, set `OMP_NUM_THREADS` before starting Python.
 A serial solver uses one thread. Detecting a GPU alone does not enable GPU execution.
-Check the selected backend on the `model.run()` line.
+Check the selected backend on the `model.run()` line. With the GPU solver installed
+([NVIDIA GPUs](#nvidia-gpus)), a `GPU solver` line names the program chosen for the card, or
+says why the GPU is not used.
 
 **Thread pinning** keeps each thread on one CPU core. It is off by default,
 which suits laptops, workstations and computers that run several analyses at

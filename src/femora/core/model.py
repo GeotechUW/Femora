@@ -300,8 +300,8 @@ class Model:
         return _export_to_json(self, filename=filename, indent=indent)
 
     def run(
-        self, *, threads: int | None = None, output_dir: str | Path | None = None,
-        show_output: bool = True,
+        self, *, threads: int | None = None, device: str = "auto",
+        output_dir: str | Path | None = None, show_output: bool = True,
     ) -> RunResults:
         """Run the current process locally with FemoraX.
 
@@ -311,9 +311,18 @@ class Model:
         summary when it ends. The solver's complete messages are kept in the
         run's ``run.log``.
 
+        With the GPU solver installed (``pip install "femora[cuda]"
+        --extra-index-url https://femora.io/whl/``), a run on a machine with a
+        supported NVIDIA card uses the card. Otherwise it runs on the CPU and
+        says why the GPU was not used.
+
         Args:
             threads: CPU threads for this run. Defaults to the solver environment.
                 More than one requires a multithreaded solver, as the installed one is.
+                A run on the GPU ignores it.
+            device: ``"auto"`` uses the GPU when the GPU solver is installed and
+                supports the card, and the CPU otherwise. ``"gpu"`` requires the
+                GPU; ``"cpu"`` runs on the CPU even when a GPU could be used.
             output_dir: Parent for a new, independent run directory. Defaults
                 to model_path or the current directory. Use relative recorder
                 paths and results folders within the run.
@@ -325,8 +334,10 @@ class Model:
             recorders in the process. No recorder is added automatically.
 
         Raises:
-            ValueError: The thread count is not a positive integer.
-            RuntimeSetupError: FemoraX is missing or cannot use the requested threads.
+            ValueError: The thread count is not a positive integer, or the device is
+                not ``"auto"``, ``"gpu"`` or ``"cpu"``.
+            RuntimeSetupError: FemoraX is missing or cannot use the requested threads,
+                or ``device="gpu"`` and no GPU program runs on this machine.
             RuntimeExecutionError: Execution failed or an expected output is missing.
                 The message ends with the solver's last messages.
             NotImplementedError: A component cannot be exported to FemoraX.
@@ -341,7 +352,8 @@ class Model:
         """
         from femora.io.run_model import run_model
 
-        return run_model(self, threads=threads, output_dir=output_dir, show_output=show_output)
+        return run_model(self, threads=threads, device=device, output_dir=output_dir,
+                         show_output=show_output)
 
     def export(self, filename: str | None = None) -> bool:
         """Export the model as a FemoraX model file.

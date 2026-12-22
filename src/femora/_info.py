@@ -5,7 +5,7 @@ import platform
 import re
 import subprocess
 
-from .io.run_model import _executable
+from .io.run_model import _executable, _gpu_choice
 from .runtime import RuntimeSetupError
 
 
@@ -71,6 +71,9 @@ def info() -> None:
 
     Queries the selected FemoraX executable without building or running a model.
     Hardware counts describe the host and may exceed a job's CPU allocation.
+    With the GPU solver installed (``femora[cuda]``), the report is that of the
+    GPU program chosen for the card, and a ``GPU solver`` line says which one,
+    or why the GPU is not used.
 
     Returns:
         None. The report is printed to standard output.
@@ -89,8 +92,9 @@ def info() -> None:
         devices = _query("nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader")
         print(f"  NVIDIA GPU     {', '.join(devices.splitlines()) or 'Not detected or driver query unavailable'}")
     print()
+    gpu = None if os.environ.get("FEMORA_FEMORAX") else _gpu_choice()
     try:
-        solver = _executable()
+        solver = gpu.program if gpu is not None and gpu.program else _executable()
         result = subprocess.run(
             [str(solver), "info"], capture_output=True, text=True, errors="replace",
             timeout=15, check=True,
@@ -108,3 +112,5 @@ def info() -> None:
         print(f"FemoraX could not start. {error}")
     else:
         print(_solver_summary(result.stdout))
+    if gpu is not None:
+        print(f"  GPU solver     {gpu.describe() if gpu.program else 'not used: ' + gpu.reason}")

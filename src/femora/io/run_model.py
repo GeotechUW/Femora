@@ -68,6 +68,62 @@ def _executable() -> Path:
     )
 
 
+GPU_INSTALL = 'pip install "femora[cuda]" --extra-index-url https://femora.io/whl/'
+
+
+def _gpu_choice():
+    """Return the GPU solver's program choice for this machine's card.
+
+    The GPU solver is installed with ``femora[cuda]``. It holds one program per NVIDIA GPU
+    generation and asks the driver which card the machine has.
+
+    Returns:
+        The choice (its ``program``, or the ``reason`` none runs here), or None when the
+        GPU solver is not installed.
+    """
+    try:
+        import femorax_cuda
+    except ImportError:
+        return None
+    try:
+        return femorax_cuda.select()
+    except (OSError, ValueError, KeyError) as exc:  # an incomplete installation
+        return femorax_cuda.Selection(None, None, reason=f"the GPU solver's installation is incomplete ({exc})")
+
+
+def _solver(device: str = "auto") -> tuple[Path, str | None, bool]:
+    """Choose the program that runs a model: the GPU program for the card, or the CPU one.
+
+    Args:
+        device: ``"auto"`` runs on the GPU when the GPU solver is installed and supports the
+            card, otherwise on the CPU. ``"gpu"`` requires the GPU, ``"cpu"`` the CPU.
+            ``FEMORA_FEMORAX`` overrides all three.
+
+    Returns:
+        The program, a line on the choice for the run's output (None when there is nothing
+        to say), and whether the program runs on the GPU.
+
+    Raises:
+        ValueError: device is not ``"auto"``, ``"gpu"`` or ``"cpu"``.
+        RuntimeSetupError: No program is installed, or device is ``"gpu"`` and no GPU
+            program runs on this machine.
+    """
+    if device not in ("auto", "gpu", "cpu"):
+        raise ValueError(f"device must be 'auto', 'gpu' or 'cpu', not {device!r}")
+    if os.environ.get("FEMORA_FEMORAX") or device == "cpu":
+        return _executable(), None, False
+    choice = _gpu_choice()
+    if choice is None:
+        if device == "gpu":
+            raise RuntimeSetupError(f"The GPU solver is not installed. Install it with: {GPU_INSTALL}")
+        return _executable(), None, False
+    if choice.program is not None:
+        return Path(choice.program), f"GPU: {choice.describe()}", True
+    if device == "gpu":
+        raise RuntimeSetupError(f"The GPU solver cannot run here: {choice.reason}.")
+    return _executable(), f"GPU solver not used: {choice.reason}. Running on the CPU.", False
+
+
 def _prepare(model, model_file: Path):
     """Read only exported recorder attributes and resolve external motion paths."""
     outputs = {}
@@ -437,11 +493,12 @@ class _RunTree:
             tqdm.write(self._pipe + self._last + summary)
 
 
-def run_model(model, *, threads=None, output_dir=None, show_output=True) -> RunResults:
+def run_model(model, *, threads=None, device="auto", output_dir=None, show_output=True) -> RunResults:
     """Export and run in a fresh directory, publishing metadata only on success.
 
     Args:
-        threads: Optional CPU thread count for this run only.
+        threads: Optional CPU thread count for this run only. A run on the GPU ignores it.
+        device: ``"auto"``, ``"gpu"`` or ``"cpu"`` (``_solver``).
         model: Assembled model with a process.
         output_dir: Optional parent folder for the run.
         show_output: Show the process and the run as trees (``_RunTree``).
@@ -450,8 +507,16 @@ def run_model(model, *, threads=None, output_dir=None, show_output=True) -> RunR
     Returns:
         RunResults: A lightweight index of the completed run.
     """
-    solver = _executable()
-    env = _thread_environment(solver, threads)
+    solver, choice, on_gpu = _solver(device)
+    if on_gpu:
+        if threads is not None and (type(threads) is not int or threads < 1):
+            raise ValueError("threads must be a positive integer")
+        env = None
+    else:
+        env = _thread_environment(solver, threads)
+    notes = [choice] if choice else []
+    if on_gpu and threads is not None:
+        notes.append(f"threads={threads} applies to CPU runs; this run uses the GPU.")
     parent = Path(output_dir or model.model_path or ".").resolve()
     parent.mkdir(parents=True, exist_ok=True)
     root = Path(tempfile.mkdtemp(prefix="femora-", dir=parent))
@@ -463,7 +528,13 @@ def run_model(model, *, threads=None, output_dir=None, show_output=True) -> RunR
         print(f"Femora run: {model.model_name}" if model.model_name else "Femora run")
         print(f"Folder: {root}")
         print(f"Solver: {solver}")
+        for note in notes:
+            print(note)
         print("\n".join(tree), flush=True)
+    else:
+        for note in notes:
+            if not note.startswith("GPU: "):
+                print(note, flush=True)
     model.export(str(model_file))
     outputs, names = _prepare(model, model_file)
 
