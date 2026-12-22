@@ -694,3 +694,30 @@
     }
 }
 
+
+/* Partner logos on the home page: separate images side by side, each in its version for the
+   light or the dark scheme (#only-light, #only-dark). The wide NHERI logos are a little lower. */
+.md-typeset .femora-partners {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem 2.5rem;
+    margin: 1.5rem 0 2rem;
+}
+
+.md-typeset .femora-partners a {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 0.4rem;
+}
+
+.md-typeset .femora-partners img {
+    height: 64px;
+    width: auto;
+    max-width: 100%;
+}
+
+.md-typeset .femora-partners__wide img {
+    height: 52px;
+}

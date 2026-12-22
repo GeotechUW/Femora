@@ -166,7 +166,25 @@ If you use Femora in your research, please cite it as:
 ## Acknowledgments
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/GeotechUW/Femora/main/website/docs/assets/logos/partners.svg" alt="University of Washington, NSF NHERI SimCenter, NSF NHERI DesignSafe and TACC" width="760">
+  <a href="https://www.washington.edu/"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/GeotechUW/Femora/main/website/public/logos/uw-white.png">
+    <img src="https://raw.githubusercontent.com/GeotechUW/Femora/main/website/public/logos/uw.png" alt="University of Washington" height="60">
+  </picture></a>
+  &nbsp;&nbsp;&nbsp;
+  <a href="https://simcenter.designsafe-ci.org/"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/GeotechUW/Femora/main/website/public/logos/simcenter-dark.png">
+    <img src="https://raw.githubusercontent.com/GeotechUW/Femora/main/website/public/logos/simcenter.png" alt="NSF NHERI SimCenter" height="48">
+  </picture></a>
+  &nbsp;&nbsp;&nbsp;
+  <a href="https://www.designsafe-ci.org/"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/GeotechUW/Femora/main/website/public/logos/designsafe-dark.png">
+    <img src="https://raw.githubusercontent.com/GeotechUW/Femora/main/website/public/logos/designsafe.png" alt="NSF NHERI DesignSafe" height="48">
+  </picture></a>
+  &nbsp;&nbsp;&nbsp;
+  <a href="https://tacc.utexas.edu/"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/GeotechUW/Femora/main/website/public/logos/tacc-white.svg">
+    <img src="https://raw.githubusercontent.com/GeotechUW/Femora/main/website/public/logos/tacc.svg" alt="TACC" height="60">
+  </picture></a>
 </p>
 
 Femora was developed at the University of Washington by Amin Pakzad and Pedro Arduino, as part

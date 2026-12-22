@@ -68,9 +68,24 @@ With Femora you can:
 
 ## Acknowledgments
 
-<p align="center">
-  <img src="assets/logos/partners.svg" alt="University of Washington, NSF NHERI SimCenter, NSF NHERI DesignSafe and TACC" width="760">
-</p>
+<div class="femora-partners">
+  <a href="https://www.washington.edu/">
+    <img src="assets/logos/uw.png#only-light" alt="University of Washington">
+    <img src="assets/logos/uw-white.png#only-dark" alt="University of Washington">
+  </a>
+  <a class="femora-partners__wide" href="https://simcenter.designsafe-ci.org/">
+    <img src="assets/logos/simcenter.png#only-light" alt="NSF NHERI SimCenter">
+    <img src="assets/logos/simcenter-dark.png#only-dark" alt="NSF NHERI SimCenter">
+  </a>
+  <a class="femora-partners__wide" href="https://www.designsafe-ci.org/">
+    <img src="assets/logos/designsafe.png#only-light" alt="NSF NHERI DesignSafe">
+    <img src="assets/logos/designsafe-dark.png#only-dark" alt="NSF NHERI DesignSafe">
+  </a>
+  <a href="https://tacc.utexas.edu/">
+    <img src="assets/logos/tacc.svg#only-light" alt="TACC">
+    <img src="assets/logos/tacc-white.svg#only-dark" alt="TACC">
+  </a>
+</div>
 
 Femora was developed at the University of Washington by Amin Pakzad and Pedro Arduino, as part
 of Amin Pakzad's doctoral research. It began as a tool for the NHERI SimCenter's

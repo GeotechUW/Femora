@@ -117,28 +117,20 @@ export function Footer() {
           </p>
           <div className="flex flex-wrap items-center gap-x-10 gap-y-6">
             <a href="https://www.washington.edu/" target="_blank" rel="noopener noreferrer">
-              <img src="/logos/uw.png" alt="University of Washington" className="h-12 w-auto dark:hidden" />
-              <img src="/logos/uw-white.png" alt="University of Washington" className="hidden h-12 w-auto dark:block" />
+              <img src="/logos/uw.png" alt="University of Washington" className="h-14 w-auto dark:hidden" />
+              <img src="/logos/uw-white.png" alt="University of Washington" className="hidden h-14 w-auto dark:block" />
             </a>
-            <a
-              href="https://simcenter.designsafe-ci.org/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-lg px-3 py-2 dark:bg-white"
-            >
-              <img src="/logos/simcenter.png" alt="NSF NHERI SimCenter" className="h-10 w-auto" />
+            <a href="https://simcenter.designsafe-ci.org/" target="_blank" rel="noopener noreferrer">
+              <img src="/logos/simcenter.png" alt="NSF NHERI SimCenter" className="h-12 w-auto dark:hidden" />
+              <img src="/logos/simcenter-dark.png" alt="NSF NHERI SimCenter" className="hidden h-12 w-auto dark:block" />
             </a>
-            <a
-              href="https://www.designsafe-ci.org/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-lg px-3 py-2 dark:bg-white"
-            >
-              <img src="/logos/designsafe.png" alt="NSF NHERI DesignSafe" className="h-10 w-auto" />
+            <a href="https://www.designsafe-ci.org/" target="_blank" rel="noopener noreferrer">
+              <img src="/logos/designsafe.png" alt="NSF NHERI DesignSafe" className="h-12 w-auto dark:hidden" />
+              <img src="/logos/designsafe-dark.png" alt="NSF NHERI DesignSafe" className="hidden h-12 w-auto dark:block" />
             </a>
             <a href="https://tacc.utexas.edu/" target="_blank" rel="noopener noreferrer">
-              <img src="/logos/tacc.svg" alt="TACC" className="h-12 w-auto dark:hidden" />
-              <img src="/logos/tacc-white.svg" alt="TACC" className="hidden h-12 w-auto dark:block" />
+              <img src="/logos/tacc.svg" alt="TACC" className="h-14 w-auto dark:hidden" />
+              <img src="/logos/tacc-white.svg" alt="TACC" className="hidden h-14 w-auto dark:block" />
             </a>
           </div>
         </div>
