@@ -21325,7 +21325,7 @@ and closing it.</p>
           <tr class="doc-section-item">
             <td><code><span title="femora.io.export_tcl.Progress._bar">_bar</span></code></td>
             <td>
-                  <code><span title="typing.Optional">Optional</span>[<span title="tqdm.tqdm">tqdm</span>]</code>
+                  <code><span title="typing.Optional">Optional</span>[<span title="tqdm.auto.tqdm">tqdm</span>]</code>
             </td>
             <td>
               <div class="doc-md-description">
@@ -21347,8 +21347,17 @@ or <code>None</code> if the bar has not been initialized or has been closed.</p>
           </tr>
       </tbody>
     </table>
-        <p>Example:<code>r</code>n        <code>python`r`n        from femora.utils.progress import Progress`r`n`r`n        Progress.callback(value=0, desc="Loading Data")`r`n        Progress.callback(value=50, message="Processing chunk 1")`r`n        Progress.callback(value=100)`r`n</code> 100%|██████████| 100/100 [...]</p>
 
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><a id="femora.io.export_tcl.Progress--__codelineno-0-1" name="femora.io.export_tcl.Progress--__codelineno-0-1" href="#femora.io.export_tcl.Progress--__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">femora.utils.progress</span><span class="w"> </span><span class="kn">import</span> <span class="n">Progress</span>
+<a id="femora.io.export_tcl.Progress--__codelineno-0-2" name="femora.io.export_tcl.Progress--__codelineno-0-2" href="#femora.io.export_tcl.Progress--__codelineno-0-2"></a>
+<a id="femora.io.export_tcl.Progress--__codelineno-0-3" name="femora.io.export_tcl.Progress--__codelineno-0-3" href="#femora.io.export_tcl.Progress--__codelineno-0-3"></a><span class="n">Progress</span><span class="o">.</span><span class="n">callback</span><span class="p">(</span><span class="n">value</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">desc</span><span class="o">=</span><span class="s2">"Loading Data"</span><span class="p">)</span>
+<a id="femora.io.export_tcl.Progress--__codelineno-0-4" name="femora.io.export_tcl.Progress--__codelineno-0-4" href="#femora.io.export_tcl.Progress--__codelineno-0-4"></a><span class="n">Progress</span><span class="o">.</span><span class="n">callback</span><span class="p">(</span><span class="n">value</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span> <span class="n">message</span><span class="o">=</span><span class="s2">"Processing chunk 1"</span><span class="p">)</span>
+<a id="femora.io.export_tcl.Progress--__codelineno-0-5" name="femora.io.export_tcl.Progress--__codelineno-0-5" href="#femora.io.export_tcl.Progress--__codelineno-0-5"></a><span class="n">Progress</span><span class="o">.</span><span class="n">callback</span><span class="p">(</span><span class="n">value</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
+</code></pre></div>
+</details>
 
 
 
@@ -21458,8 +21467,18 @@ when the bar is created for the first time. Defaults to
           </tr>
       </tbody>
     </table>
-        <p>Example:<code>r</code>n            <code>python`r`n            from femora.utils.progress import Progress`r`n`r`n            Progress.callback(value=0, desc="File Transfer")`r`n            Progress.callback(value=25, message="Downloading part A")`r`n            Progress.callback(value=75, message="Verifying checksum")`r`n            Progress.callback(value=100, message="Complete")`r`n</code> 100%|██████████| 100/100 [...] Complete</p>
 
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><a id="femora.io.export_tcl.Progress.callback--__codelineno-0-1" name="femora.io.export_tcl.Progress.callback--__codelineno-0-1" href="#femora.io.export_tcl.Progress.callback--__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">femora.utils.progress</span><span class="w"> </span><span class="kn">import</span> <span class="n">Progress</span>
+<a id="femora.io.export_tcl.Progress.callback--__codelineno-0-2" name="femora.io.export_tcl.Progress.callback--__codelineno-0-2" href="#femora.io.export_tcl.Progress.callback--__codelineno-0-2"></a>
+<a id="femora.io.export_tcl.Progress.callback--__codelineno-0-3" name="femora.io.export_tcl.Progress.callback--__codelineno-0-3" href="#femora.io.export_tcl.Progress.callback--__codelineno-0-3"></a><span class="n">Progress</span><span class="o">.</span><span class="n">callback</span><span class="p">(</span><span class="n">value</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">desc</span><span class="o">=</span><span class="s2">"File Transfer"</span><span class="p">)</span>
+<a id="femora.io.export_tcl.Progress.callback--__codelineno-0-4" name="femora.io.export_tcl.Progress.callback--__codelineno-0-4" href="#femora.io.export_tcl.Progress.callback--__codelineno-0-4"></a><span class="n">Progress</span><span class="o">.</span><span class="n">callback</span><span class="p">(</span><span class="n">value</span><span class="o">=</span><span class="mi">25</span><span class="p">,</span> <span class="n">message</span><span class="o">=</span><span class="s2">"Downloading part A"</span><span class="p">)</span>
+<a id="femora.io.export_tcl.Progress.callback--__codelineno-0-5" name="femora.io.export_tcl.Progress.callback--__codelineno-0-5" href="#femora.io.export_tcl.Progress.callback--__codelineno-0-5"></a><span class="n">Progress</span><span class="o">.</span><span class="n">callback</span><span class="p">(</span><span class="n">value</span><span class="o">=</span><span class="mi">75</span><span class="p">,</span> <span class="n">message</span><span class="o">=</span><span class="s2">"Verifying checksum"</span><span class="p">)</span>
+<a id="femora.io.export_tcl.Progress.callback--__codelineno-0-6" name="femora.io.export_tcl.Progress.callback--__codelineno-0-6" href="#femora.io.export_tcl.Progress.callback--__codelineno-0-6"></a><span class="n">Progress</span><span class="o">.</span><span class="n">callback</span><span class="p">(</span><span class="n">value</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">message</span><span class="o">=</span><span class="s2">"Complete"</span><span class="p">)</span>
+</code></pre></div>
+</details>
 
     </div>
 
@@ -21486,8 +21505,16 @@ when the bar is created for the first time. Defaults to
 <p>This method should be called explicitly if a progress operation is
 aborted or finishes without <code>value</code> reaching 100 (which automatically
 closes the bar). It ensures that no lingering <code>tqdm</code> bar remains open.</p>
-<p>Example:<code>r</code>n            <code>python`r`n            from femora.utils.progress import Progress`r`n`r`n            Progress.callback(value=0, desc="Long Operation")`r`n            Progress.close()`r`n</code></p>
 
+
+<details class="example" open>
+  <summary>Example</summary>
+  <div class="highlight"><pre><span></span><code><a id="femora.io.export_tcl.Progress.close--__codelineno-0-1" name="femora.io.export_tcl.Progress.close--__codelineno-0-1" href="#femora.io.export_tcl.Progress.close--__codelineno-0-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">femora.utils.progress</span><span class="w"> </span><span class="kn">import</span> <span class="n">Progress</span>
+<a id="femora.io.export_tcl.Progress.close--__codelineno-0-2" name="femora.io.export_tcl.Progress.close--__codelineno-0-2" href="#femora.io.export_tcl.Progress.close--__codelineno-0-2"></a>
+<a id="femora.io.export_tcl.Progress.close--__codelineno-0-3" name="femora.io.export_tcl.Progress.close--__codelineno-0-3" href="#femora.io.export_tcl.Progress.close--__codelineno-0-3"></a><span class="n">Progress</span><span class="o">.</span><span class="n">callback</span><span class="p">(</span><span class="n">value</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span> <span class="n">desc</span><span class="o">=</span><span class="s2">"Long Operation"</span><span class="p">)</span>
+<a id="femora.io.export_tcl.Progress.close--__codelineno-0-4" name="femora.io.export_tcl.Progress.close--__codelineno-0-4" href="#femora.io.export_tcl.Progress.close--__codelineno-0-4"></a><span class="n">Progress</span><span class="o">.</span><span class="n">close</span><span class="p">()</span>
+</code></pre></div>
+</details>
 
     </div>
 
@@ -21743,7 +21770,7 @@ the package more professional and self-contained.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 22, 2026 11:57:56 UTC">December 22, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 22, 2026 15:50:04 UTC">December 22, 2026</span>
   </span>
 
     
@@ -21753,7 +21780,7 @@ the package more professional and self-contained.</p>
     <span class="md-icon" title="Created">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14.47 15.08 11 13V7h1.5v5.25l3.08 1.83c-.41.28-.79.62-1.11 1m-1.39 4.84c-.36.05-.71.08-1.08.08-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8c0 .37-.03.72-.08 1.08.69.1 1.33.32 1.92.64.1-.56.16-1.13.16-1.72 0-5.5-4.5-10-10-10S2 6.5 2 12s4.47 10 10 10c.59 0 1.16-.06 1.72-.16-.32-.59-.54-1.23-.64-1.92M18 15v3h-3v2h3v3h2v-3h3v-2h-3v-3z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 22, 2026 11:57:56 UTC">December 22, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 22, 2026 15:50:04 UTC">December 22, 2026</span>
   </span>
 
     
