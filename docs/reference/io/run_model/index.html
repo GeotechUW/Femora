@@ -15602,6 +15602,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#femora.io.run_model.GPU_INSTALL" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GPU_INSTALL
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#femora.io.run_model._STAGE_BARS" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -15857,6 +15868,28 @@
     <span class="md-ellipsis">
       
         _executable
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#femora.io.run_model._gpu_choice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        _gpu_choice
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#femora.io.run_model._solver" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        _solver
       
     </span>
   </a>
@@ -19552,6 +19585,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#femora.io.run_model.GPU_INSTALL" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GPU_INSTALL
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#femora.io.run_model._STAGE_BARS" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -19814,6 +19858,28 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#femora.io.run_model._gpu_choice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        _gpu_choice
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#femora.io.run_model._solver" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        _solver
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#femora.io.run_model._prepare" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -20033,6 +20099,28 @@
 
 </h4>
 <div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">_DIAGNOSTIC</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="s1">'</span><span class="se">\\</span><span class="s1">b(warning|error|failed|failure|singular|invalid)</span><span class="se">\\</span><span class="s1">b'</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">IGNORECASE</span><span class="p">)</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-attribute">
+
+
+
+<h4 id="femora.io.run_model.GPU_INSTALL" class="doc doc-heading">
+            <span class="doc doc-object-name doc-attribute-name">GPU_INSTALL</span>
+
+
+  <span class="doc doc-labels">
+      <small class="doc doc-label doc-label-module-attribute"><code>module-attribute</code></small>
+  </span>
+
+</h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">GPU_INSTALL</span> <span class="o">=</span> <span class="s1">'pip install "femora[cuda]" --extra-index-url https://femora.io/whl/'</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -20880,6 +20968,179 @@ same model print nothing.</p>
 <div class="doc doc-object doc-function">
 
 
+<h4 id="femora.io.run_model._gpu_choice" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">_gpu_choice</span>
+
+
+</h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">_gpu_choice</span><span class="p">()</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Return the GPU solver's program choice for this machine's card.</p>
+<p>The GPU solver is installed with <code>femora[cuda]</code>. It holds one program per NVIDIA GPU
+generation and asks the driver which card the machine has.</p>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The choice (its <code>program</code>, or the <code>reason</code> none runs here), or None when the</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>GPU solver is not installed.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
+<h4 id="femora.io.run_model._solver" class="doc doc-heading">
+            <span class="doc doc-object-name doc-function-name">_solver</span>
+
+
+</h4>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">_solver</span><span class="p">(</span><span class="n">device</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'auto'</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Path</span><span class="p">,</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="nb">bool</span><span class="p">]</span>
+</code></pre></div>
+
+    <div class="doc doc-contents ">
+
+        <p>Choose the program that runs a model: the GPU program for the card, or the CPU one.</p>
+
+
+<p><span class="doc-section-title">Parameters:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Description</th>
+          <th>Default</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                <code>device</code>
+            </td>
+            <td>
+                  <code><span title="str">str</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>"auto"</code> runs on the GPU when the GPU solver is installed and supports the
+card, otherwise on the CPU. <code>"gpu"</code> requires the GPU, <code>"cpu"</code> the CPU.
+<code>FEMORA_FEMORAX</code> overrides all three.</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;auto&#39;</code>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    <p><span class="doc-section-title">Returns:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="pathlib.Path">Path</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>The program, a line on the choice for the run's output (None when there is nothing</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="str">str</span> | None</code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>to say), and whether the program runs on the GPU.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+<p><span class="doc-section-title">Raises:</span></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="doc-section-item">
+            <td>
+                  <code><span title="ValueError">ValueError</span></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>device is not <code>"auto"</code>, <code>"gpu"</code> or <code>"cpu"</code>.</p>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                  <code><a class="autorefs autorefs-internal" title="RuntimeSetupError (femora.runtime.RuntimeSetupError)" href="../../runtime/RuntimeSetupError/#femora.runtime.RuntimeSetupError">RuntimeSetupError</a></code>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p>No program is installed, or device is <code>"gpu"</code> and no GPU
+program runs on this machine.</p>
+              </div>
+            </td>
+          </tr>
+      </tbody>
+    </table>
+
+
+    </div>
+
+</div>
+
+<div class="doc doc-object doc-function">
+
+
 <h4 id="femora.io.run_model._prepare" class="doc doc-heading">
             <span class="doc doc-object-name doc-function-name">_prepare</span>
 
@@ -21156,7 +21417,7 @@ same model print nothing.</p>
 
 
 </h4>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">run_model</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">threads</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">output_dir</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">show_output</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RunResults</span>
+<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">run_model</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">threads</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s1">'auto'</span><span class="p">,</span> <span class="n">output_dir</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">show_output</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RunResults</span>
 </code></pre></div>
 
     <div class="doc doc-contents ">
@@ -21183,11 +21444,26 @@ same model print nothing.</p>
             </td>
             <td>
               <div class="doc-md-description">
-                <p>Optional CPU thread count for this run only.</p>
+                <p>Optional CPU thread count for this run only. A run on the GPU ignores it.</p>
               </div>
             </td>
             <td>
                   <code>None</code>
+            </td>
+          </tr>
+          <tr class="doc-section-item">
+            <td>
+                <code>device</code>
+            </td>
+            <td>
+            </td>
+            <td>
+              <div class="doc-md-description">
+                <p><code>"auto"</code>, <code>"gpu"</code> or <code>"cpu"</code> (<code>_solver</code>).</p>
+              </div>
+            </td>
+            <td>
+                  <code>&#39;auto&#39;</code>
             </td>
           </tr>
           <tr class="doc-section-item">
@@ -21301,7 +21577,7 @@ False shows a progress bar for each stage, warnings and errors only.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 22, 2026 15:52:29 UTC">December 22, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 22, 2026 21:33:55 UTC">December 22, 2026</span>
   </span>
 
     
@@ -21311,7 +21587,7 @@ False shows a progress bar for each stage, warnings and errors only.</p>
     <span class="md-icon" title="Created">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14.47 15.08 11 13V7h1.5v5.25l3.08 1.83c-.41.28-.79.62-1.11 1m-1.39 4.84c-.36.05-.71.08-1.08.08-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8c0 .37-.03.72-.08 1.08.69.1 1.33.32 1.92.64.1-.56.16-1.13.16-1.72 0-5.5-4.5-10-10-10S2 6.5 2 12s4.47 10 10 10c.59 0 1.16-.06 1.72-.16-.32-.59-.54-1.23-.64-1.92M18 15v3h-3v2h3v3h2v-3h3v-2h-3v-3z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 22, 2026 15:52:29 UTC">December 22, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 22, 2026 21:33:55 UTC">December 22, 2026</span>
   </span>
 
     
@@ -21417,10 +21693,10 @@ False shows a progress bar for each stage, warnings and errors only.</p>
     
   <template id="femora-version-menu">
     <div class="md-version">
-      <button class="md-version__current" aria-label="Select version">v0.2.1</button>
+      <button class="md-version__current" aria-label="Select version">v0.3.0</button>
       <ul class="md-version__list">
         <li class="md-version__item">
-          <a class="md-version__link" href="/docs/" data-femora-root="/docs/" data-femora-release="0.2.1">Latest release (v0.2.1)</a>
+          <a class="md-version__link" href="/docs/" data-femora-root="/docs/" data-femora-release="0.3.0">Latest release (v0.3.0)</a>
         </li>
         <li class="md-version__item">
           <a class="md-version__link" href="/docs/dev/" data-femora-root="/docs/dev/">Development (main)</a>
