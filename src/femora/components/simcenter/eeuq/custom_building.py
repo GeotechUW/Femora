@@ -1290,7 +1290,7 @@ def custom_building(structure_info, soil_info, foundation_info, pile_info):
         connection_core = np.unique(connection_core)[0]
 
         tcl_command += f"""if {{$pid == {connection_core}}} """ + "{\n"
-        tcl_command += f"node {col_tag} {" ".join([str(coord) for coord in col_coord])} -ndf 6\n"
+        tcl_command += f"node {col_tag} {' '.join([str(coord) for coord in col_coord])} -ndf 6\n"
         tcl_command += f"equalDOF {z_max_index} {col_tag} 1 2 3 4 5 6\n"
         tcl_command += "}\n"
         
@@ -1298,7 +1298,7 @@ def custom_building(structure_info, soil_info, foundation_info, pile_info):
         tcl_command += f"set tmpnodetags [getNodeTags]\n"
         # check if the column node tag is in the tmpnodetags
         tcl_command += f"if {{[lsearch -exact $tmpnodetags {col_tag}] >= 0}} {{\n"
-        tcl_command += f"    node {z_max_index} {" ".join([str(coord) for coord in z_max_point])} -ndf 6\n"
+        tcl_command += f"    node {z_max_index} {' '.join([str(coord) for coord in z_max_point])} -ndf 6\n"
         tcl_command += f"    equalDOF {z_max_index} {col_tag} 1 2 3 4 5 6\n"
         tcl_command += "}\n"
 
@@ -1485,7 +1485,7 @@ def custom_building(structure_info, soil_info, foundation_info, pile_info):
         connection_core = np.unique(connection_core)[0]
 
         tcl_command += f"""if {{$pid == {connection_core}}} """ + "{\n"
-        tcl_command += f"node {col_tag} {" ".join([str(coord) for coord in col_coord])} -ndf 6\n"
+        tcl_command += f"node {col_tag} {' '.join([str(coord) for coord in col_coord])} -ndf 6\n"
         tcl_command += f"equalDOF {z_max_index} {col_tag} 1 2 3 4 5 6\n"
         tcl_command += "}\n"
         
@@ -1493,7 +1493,7 @@ def custom_building(structure_info, soil_info, foundation_info, pile_info):
         tcl_command += f"set tmpnodetags [getNodeTags]\n"
         # check if the column node tag is in the tmpnodetags
         tcl_command += f"if {{[lsearch -exact $tmpnodetags {col_tag}] >= 0}} {{\n"
-        tcl_command += f"    node {z_max_index} {" ".join([str(coord) for coord in z_max_point])} -ndf 6\n"
+        tcl_command += f"    node {z_max_index} {' '.join([str(coord) for coord in z_max_point])} -ndf 6\n"
         tcl_command += f"    equalDOF {z_max_index} {col_tag} 1 2 3 4 5 6\n"
         tcl_command += "}\n"
 
