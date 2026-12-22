@@ -1,11 +1,14 @@
 name: Deploy Website
 
 # femora.io has two documentation sites: /docs/, the documentation of the released version (what
-# `pip install femora` gives), and /docs/dev/, the documentation of the code on main. A version tag
-# (vX.Y.Z) rebuilds the landing page and the released documentation and keeps /docs/dev/ as it is; a
-# push to main rebuilds only /docs/dev/. The manual button does the first on a tag and the second on a
-# branch. website/overrides/main.html puts a version menu beside the site name; the development
-# site reads the released version from /docs/release.json, written here.
+# `pip install femora` gives), and /docs/dev/, the documentation of the code on main.
+# - A version tag (vX.Y.Z) rebuilds the landing page and /docs/ from that tag, and keeps /docs/dev/.
+# - A push to main rebuilds only /docs/dev/.
+# - The manual button rebuilds /docs/dev/ from the chosen branch or, given a version tag, /docs/ from
+#   that tag. Run it from main: a tag's own copy of this workflow may be an older one.
+# The released documentation is the tag's own pages with the version menu of the commit this workflow
+# runs on (website/overrides/main.html), so a tag made before the menu existed gets it too. The
+# development site reads the released version from /docs/release.json, written here.
 on:
   push:
     branches:
@@ -13,6 +16,11 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Version tag to rebuild the released documentation from (for example v0.2.0); empty: rebuild the development documentation"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -25,11 +33,19 @@ concurrency:
 jobs:
   release:
     name: Landing page and released documentation
-    if: github.ref_type == 'tag'
+    if: github.ref_type == 'tag' || inputs.release_tag
     runs-on: ubuntu-latest
+    env:
+      RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
     steps:
-      - name: Checkout
+      - name: Checkout the landing page and the version menu
         uses: actions/checkout@v4
+
+      - name: Checkout the release
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+          path: release
 
       - name: Keep the development documentation already online
         uses: actions/checkout@v4
@@ -67,7 +83,7 @@ jobs:
       - name: Install documentation dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -e .
+          pip install -e ./release
           pip install \
             mkdocs \
             mkdocs-material \
@@ -80,14 +96,24 @@ jobs:
             "mkdocstrings[python]"
 
       - name: Build the released documentation
-        working-directory: website
+        working-directory: release/website
         env:
           MKDOCS_GIT_COMMITTERS_APIKEY: ${{ secrets.GITHUB_TOKEN }}
-          FEMORA_DOCS_CHANNEL: release
         run: |
-          export FEMORA_VERSION="${GITHUB_REF_NAME#v}"
-          mkdocs build --site-dir ../public/docs
-          printf '{"version": "%s"}\n' "$FEMORA_VERSION" > ../public/docs/release.json
+          version="${RELEASE_TAG#v}"
+          mkdir -p overrides
+          cp ../../website/overrides/main.html overrides/main.html
+          {
+            echo "INHERIT: mkdocs.yml"
+            echo "site_url: https://femora.io/docs/"
+            echo "theme:"
+            echo "  custom_dir: overrides"
+            echo "extra:"
+            echo "  docs_channel: release"
+            echo "  femora_version: \"$version\""
+          } > mkdocs.release.yml
+          mkdocs build -f mkdocs.release.yml --site-dir ../../public/docs
+          printf '{"version": "%s"}\n' "$version" > ../../public/docs/release.json
 
       - name: Add the development documentation
         run: |
@@ -105,7 +131,7 @@ jobs:
 
   development:
     name: Development documentation
-    if: github.ref_type == 'branch'
+    if: github.ref_type == 'branch' && !inputs.release_tag
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
