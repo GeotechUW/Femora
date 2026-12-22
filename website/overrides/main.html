@@ -1,7 +1,14 @@
 {#-
   The documentation's two sites (.github/workflows/deploy.yml): the released version at /docs/ and
   the code on GitHub's main branch at /docs/dev/. The workflow sets FEMORA_DOCS_CHANNEL ("release" or
-  "dev") and FEMORA_VERSION; a local build sets neither and shows no bar.
+  "dev") and, for the released site, FEMORA_VERSION; a local build sets neither and shows no menu.
+
+  The version menu sits beside the site name, where Material places its own version selector, and
+  uses that selector's classes, so it looks and behaves the same in both color schemes. Material's
+  selector expects every version in a sibling folder, which /docs/ and /docs/dev/ are not, so the
+  menu is written here. Choosing a version opens the same page there, or that site's home page when
+  the page does not exist in it. The development site reads the released version from
+  /docs/release.json, which the release job writes.
 -#}
 {% extends "base.html" %}
 
@@ -12,12 +19,60 @@
   {%- endif %}
 {% endblock %}
 
-{% block announce -%}
-  {%- if config.extra.docs_channel == "dev" -%}
-    Development version: the code on GitHub's main branch.
-    <a href="/docs/">Documentation of the released version &rarr;</a>
-  {%- elif config.extra.docs_channel == "release" -%}
-    Femora {{ config.extra.femora_version }} &middot;
-    <a href="/docs/dev/">Development version &rarr;</a>
-  {%- endif -%}
-{%- endblock %}
+{% block scripts %}
+  {{ super() }}
+  {%- if config.extra.docs_channel in ["release", "dev"] %}
+  {%- set channel = config.extra.docs_channel %}
+  {%- set release = config.extra.femora_version %}
+  <template id="femora-version-menu">
+    <div class="md-version">
+      <button class="md-version__current" aria-label="{{ lang.t('select.version') }}">
+        {%- if channel == "release" %}v{{ release }}{% else %}dev{% endif -%}
+      </button>
+      <ul class="md-version__list">
+        <li class="md-version__item">
+          <a class="md-version__link" href="/docs/" data-femora-root="/docs/" data-femora-release="{{ release }}">
+            {%- if release %}Latest release (v{{ release }}){% else %}Latest release{% endif -%}
+          </a>
+        </li>
+        <li class="md-version__item">
+          <a class="md-version__link" href="/docs/dev/" data-femora-root="/docs/dev/">Development (main)</a>
+        </li>
+      </ul>
+    </div>
+  </template>
+  <script>
+    (function () {
+      var template = document.getElementById("femora-version-menu");
+      var topic = document.querySelector(".md-header__topic");
+      if (!template || !topic) return;
+      var menu = template.content.firstElementChild.cloneNode(true);
+      topic.appendChild(menu);
+
+      var here = "{{ '/docs/dev/' if channel == 'dev' else '/docs/' }}";
+      var release = menu.querySelector("[data-femora-release]");
+      if (!release.dataset.femoraRelease) {
+        fetch("/docs/release.json")
+          .then(function (response) { return response.ok ? response.json() : null; })
+          .then(function (data) {
+            if (data && data.version) release.textContent = "Latest release (v" + data.version + ")";
+          })
+          .catch(function () {});
+      }
+
+      menu.addEventListener("click", function (event) {
+        var link = event.target.closest("a[data-femora-root]");
+        if (!link || event.metaKey || event.ctrlKey || event.shiftKey) return;
+        event.preventDefault();
+        var root = link.dataset.femoraRoot;
+        var path = window.location.pathname;
+        var target = root + (path.indexOf(here) === 0 ? path.slice(here.length) : "");
+        fetch(target, { method: "HEAD" }).then(
+          function (response) { window.location.href = response.ok ? target + window.location.hash : root; },
+          function () { window.location.href = root; }
+        );
+      });
+    })();
+  </script>
+  {%- endif %}
+{% endblock %}

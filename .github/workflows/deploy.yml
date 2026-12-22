@@ -4,7 +4,8 @@ name: Deploy Website
 # `pip install femora` gives), and /docs/dev/, the documentation of the code on main. A version tag
 # (vX.Y.Z) rebuilds the landing page and the released documentation and keeps /docs/dev/ as it is; a
 # push to main rebuilds only /docs/dev/. The manual button does the first on a tag and the second on a
-# branch. website/overrides/main.html shows each site's version bar.
+# branch. website/overrides/main.html puts a version menu beside the site name; the development
+# site reads the released version from /docs/release.json, written here.
 on:
   push:
     branches:
@@ -86,6 +87,7 @@ jobs:
         run: |
           export FEMORA_VERSION="${GITHUB_REF_NAME#v}"
           mkdocs build --site-dir ../public/docs
+          printf '{"version": "%s"}\n' "$FEMORA_VERSION" > ../public/docs/release.json
 
       - name: Add the development documentation
         run: |
