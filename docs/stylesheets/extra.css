@@ -425,10 +425,6 @@
     margin: 0;
 }
 
-.tutorial-action--colab .twemoji {
-    color: #e89a00;
-}
-
 .tutorial-action--source .twemoji {
     color: #246f78;
 }
@@ -444,10 +440,6 @@
     border-color: #8aa0a5;
     color: #ffffff !important;
     background: #26373e;
-}
-
-[data-md-color-scheme="slate"] .tutorial-action--colab .twemoji {
-    color: #f9ab00;
 }
 
 [data-md-color-scheme="slate"] .tutorial-action--source .twemoji {
