@@ -11,6 +11,10 @@ version, and `fm.info()` shows the installed one.
   `pip install femora`, in Google Colab and in TACC's Jupyter. `fm.examples.list()` lists them,
   `fm.examples.copy(name)` copies an example with the files it needs, and
   `fm.examples.input(path)` gives the path of an installed input file.
+- Five more soil materials run with `model.run()`: `DruckerPrager`, `J2CyclicBoundingSurface`,
+  `PressureDependMultiYield02`, `PressureDependMultiYield03` and `ManzariDafalias`, with errors of
+  their OpenSees versions corrected. `model.material.nd.pressure_depend_multi_yield02`,
+  `pressure_depend_multi_yield03` and `manzari_dafalias` create the last three.
 
 ### Changed
 
