@@ -17,7 +17,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 from scipy.signal import hilbert
 
-from femora.utils.paths import motions_dir
 
 if __package__:
     from .layered_elastic_soil_column_postprocess import (
@@ -46,7 +45,7 @@ def compute_sweep_amplification(
     relative_surface_acceleration: np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Estimate the fundamental response locally along the frequency sweep."""
-    motion_directory = motions_dir()
+    motion_directory = fm.examples.input("motions")
     input_time = np.loadtxt(motion_directory / "FrequencySweep.time")
     input_acceleration = (
         np.loadtxt(motion_directory / "FrequencySweep.acc") * GRAVITY

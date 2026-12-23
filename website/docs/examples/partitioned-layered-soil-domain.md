@@ -58,7 +58,7 @@ Select a soil in the legend to highlight its layers in the mesh.
 === "4. Loading"
 
     Apply the acceleration from the frequency sweep along the $x$ axis.
-    The motion files are in `examples/inputs/motions`.
+    The motion files are installed with Femora's examples (`examples.input`).
 
     ```python
     --8<-- "examples/site_response/partitioned_layered_soil_domain.py:loading"

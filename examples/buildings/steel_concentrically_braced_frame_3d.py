@@ -3,10 +3,8 @@
 # Define the building in metres, kN, tonnes and seconds.
 
 # --8<-- [start:geometry]
-from pathlib import Path
-
 import numpy as np
-from femora import Model
+from femora import Model, examples
 from femora.tools.buildings import SteelConcentricallyBracedFrame3D
 
 model = Model(model_name="steel_frame")
@@ -74,7 +72,7 @@ analysis_type = "earthquake"  # "earthquake" or "pushover"
 # --8<-- [end:case]
 
 if analysis_type == "earthquake":
-    motion_folder = Path(__file__).resolve().parents[1] / "inputs/motions"
+    motion_folder = examples.input("motions")
     # --8<-- [start:earthquake-load]
     dt = 0.01
     final_time = 42.01

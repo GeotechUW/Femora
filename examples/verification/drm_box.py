@@ -37,7 +37,6 @@ import h5py
 import numpy as np
 import pyvista as pv
 from femora.tools.transferFunction import TimeHistory, TransferFunction
-from femora.utils.paths import motions_dir
 
 from backends import export_both, run_both, save_overlay
 
@@ -60,8 +59,9 @@ def write_free_field(path: Path) -> Path:
     nx, ny, nz = DIVISIONS
     box = pv.RectilinearGrid(np.linspace(x0, x1, nx + 1), np.linspace(y0, y1, ny + 1),
                              np.linspace(z0, z1, nz + 1)).cast_to_unstructured_grid()
-    surface = TimeHistory.load(acc_file=str(motions_dir() / "ricker_surface.acc"),
-                               time_file=str(motions_dir() / "ricker_surface.time"), unit_in_g=True, gravity=9.81)
+    surface = TimeHistory.load(acc_file=str(fm.examples.input("motions/ricker_surface.acc")),
+                               time_file=str(fm.examples.input("motions/ricker_surface.time")),
+                               unit_in_g=True, gravity=9.81)
     vs = math.sqrt(SOIL_E / (2.0 * (1.0 + SOIL_NU)) / SOIL_RHO)
     transfer = TransferFunction(soil_profile=[{"h": z1 - z0, "vs": vs, "rho": SOIL_RHO, "damping": 0.0}],
                                 rock={"vs": 8000.0, "rho": 2000.0, "damping": 0.0}, f_max=180.0)

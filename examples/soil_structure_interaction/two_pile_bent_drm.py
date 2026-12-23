@@ -23,7 +23,6 @@ import femora as fm
 import numpy as np
 import pyvista as pv
 from femora.tools.transferFunction import TimeHistory, TransferFunction
-from femora.utils.paths import motions_dir
 
 FINAL_TIME = 4.0  # Simulated time in seconds.
 GRAVITY = 9.81
@@ -149,8 +148,8 @@ if __name__ == "__main__":
         np.linspace(-8.0, 8.0, 33), np.linspace(-3.0, 3.0, 13), np.linspace(-8.0, 0.0, 17),
     ).cast_to_unstructured_grid()
     surface_motion = TimeHistory.load(
-        acc_file=str(motions_dir() / "ricker_surface.acc"),
-        time_file=str(motions_dir() / "ricker_surface.time"),
+        acc_file=str(fm.examples.input("motions/ricker_surface.acc")),
+        time_file=str(fm.examples.input("motions/ricker_surface.time")),
         unit_in_g=True, gravity=GRAVITY,
     )
     shear_wave_velocity = math.sqrt(2.0e8 / (2.0 * 1.4) / 2100.0)

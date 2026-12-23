@@ -83,9 +83,8 @@ largest acceleration at the surface.
     --8<-- "examples/tutorials/drm_box.py:motion"
     ```
 
-    The two input files are in `examples/inputs/motions` in the Femora
-    repository. For a separate installation, set `FEMORA_MOTIONS_DIR`
-    to the folder containing those files.
+    The two input files are installed with Femora; `fm.examples.input`
+    finds them in any installation.
 
 === "5. DRM loading"
 

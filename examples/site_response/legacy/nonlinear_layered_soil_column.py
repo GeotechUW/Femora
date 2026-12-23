@@ -25,8 +25,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from femora import Model, runtime
-from femora.utils.paths import motions_dir
+from femora import Model, examples, runtime
 
 
 # --8<-- [start:configuration]
@@ -222,7 +221,7 @@ model.constraint.sp.fix_macro_z_min(dofs=[1, 1, 1], tol=1.0e-6)
 
 # %%
 # --8<-- [start:loading-and-output]
-motion_directory = motions_dir()
+motion_directory = examples.input("motions")
 excitation_series = model.time_series.path(
     filePath=(motion_directory / "FrequencySweep.acc").resolve().as_posix(),
     fileTime=(motion_directory / "FrequencySweep.time").resolve().as_posix(),

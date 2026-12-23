@@ -15,7 +15,6 @@
 import femora as fm
 import numpy as np
 from femora.tools.transferFunction import TimeHistory, TransferFunction
-from femora.utils.paths import motions_dir
 
 model = fm.Model(model_name="ricker")
 g = 9.81
@@ -43,7 +42,7 @@ layers = [
 
 # %%
 # --8<-- [start:motion]
-motions = motions_dir()
+motions = fm.examples.input("motions")
 pulse = TimeHistory.load(
     acc_file=str(motions / "ricker_surface.acc"),
     time_file=str(motions / "ricker_surface.time"),

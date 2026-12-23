@@ -146,12 +146,12 @@ Choose the lateral load in step 2. Both cases start from the same gravity equili
 
     === "Earthquake"
 
-        Read the Kobe record from the repository root, convert acceleration
-        from g to m/s² and excite the frame along the global X axis.
+        Read the Kobe record installed with Femora's examples, convert
+        acceleration from g to m/s² and excite the frame along the global X axis.
 
         ```python
         analysis_type = "earthquake"
-        motion_folder = Path("examples/inputs/motions")
+        motion_folder = examples.input("motions")
         --8<-- "examples/buildings/steel_concentrically_braced_frame_3d.py:earthquake-load"
         ```
 
@@ -417,9 +417,7 @@ The time plots keep the high and low values in short windows.
     ```
 
 ??? example "Complete code"
-    Save the script in `examples/buildings/` so it can find the Kobe record
-    in `examples/inputs/motions/`. Set `analysis_type = "pushover"` to run
-    the lateral load case instead.
+    Set `analysis_type = "pushover"` to run the lateral load case instead.
 
     ```python
     --8<-- "examples/buildings/steel_concentrically_braced_frame_3d.py"

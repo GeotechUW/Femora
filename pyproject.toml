@@ -86,8 +86,20 @@ Repository = "https://github.com/GeotechUW/Femora"
 [project.scripts]
 femora = "femora.cli:main"
 
+[tool.setuptools]
+# The repository's examples folder is installed as femora/_example_files, which
+# femora.examples reads, so the examples and their inputs come with every installation.
+# setup.py lists the packages: this mapping turns off automatic package discovery.
+package-dir = {"" = "src", "femora._example_files" = "examples"}
+
 [tool.setuptools.package-data]
 femora = ["py.typed"]
+"femora._example_files" = ["**/*.py", "**/*.md", "inputs/**/*"]
+
+[tool.setuptools.exclude-package-data]
+# Archived examples and drafts stay in the repository (femora.examples._SKIPPED).
+# setuptools matches these with fnmatch, whose * also crosses folders.
+"femora._example_files" = ["PMLVerification/*", "EEUQ/*", "*/experimental/*"]
 
 [tool.pytest.ini_options]
 # A deprecation in PyVista fails the tests, so the weekly run reports it before users see it.

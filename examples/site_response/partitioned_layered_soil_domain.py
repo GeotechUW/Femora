@@ -20,8 +20,7 @@ from femora import runtime
 # --8<-- [start:imports]
 import numpy as np
 
-from femora import Model
-from femora.utils.paths import motions_dir
+from femora import Model, examples
 # --8<-- [end:imports]
 
 # The optional OpenSees export uses the requested number of partitions.
@@ -136,7 +135,7 @@ model.constraint.sp.fix_macro_z_min(dofs=[1, 1, 1], tol=1.0e-6)
 
 # %%
 # --8<-- [start:loading]
-motion_directory = motions_dir()
+motion_directory = examples.input("motions")
 excitation = model.time_series.path(
     filePath=(motion_directory / "FrequencySweep.acc").resolve().as_posix(),
     fileTime=(motion_directory / "FrequencySweep.time").resolve().as_posix(),

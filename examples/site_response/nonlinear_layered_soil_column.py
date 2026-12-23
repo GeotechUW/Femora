@@ -13,7 +13,6 @@
 # --8<-- [start:configuration]
 import femora as fm
 import numpy as np
-from femora.utils.paths import motions_dir
 
 COLUMN_WIDTH = 1.0
 COLUMN_DEPTH = 18.0
@@ -151,7 +150,7 @@ model.constraint.sp.fix_macro_z_min(dofs=[1, 1, 1], tol=1e-6)
 
 # %%
 # --8<-- [start:loading]
-motion = motions_dir()
+motion = fm.examples.input("motions")
 motion_factor = GRAVITY
 sweep = model.time_series.path(
     filePath=(motion / "FrequencySweep.acc").as_posix(),

@@ -521,7 +521,11 @@ MANUAL_PACKAGE_PAGES["femora.jobs"]["modules"] = {
 MANUAL_PACKAGE_PAGES["femora"] = {
     "modules": {"runtime": {"nav": ("runtime", "overview"),
         "slug_parts": ("runtime", "index.md"), "title": "Runtime", "order": 0,
-        "options": {"members": ["setup", "run"], "summary": True, "show_root_heading": False}}},
+        "options": {"members": ["setup", "run"], "summary": True, "show_root_heading": False}},
+                "examples": {"nav": ("examples",),
+        "slug_parts": ("examples", "index.md"), "title": "Examples", "order": 1,
+        "options": {"members": ["list", "copy", "input", "datasets", "download"],
+                    "summary": True, "show_root_heading": False}}},
     "classes": {name: {"nav": ("runtime", "errors", name) if name.endswith("Error")
                        else ("runtime", name),
         "slug_parts": ("runtime", name, "index.md"), "title": name, "order": 1}

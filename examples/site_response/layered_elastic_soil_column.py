@@ -11,8 +11,6 @@
 
 # %%
 # --8<-- [start:configuration]
-from pathlib import Path
-
 import femora as fm
 import numpy as np
 
@@ -86,11 +84,7 @@ model.constraint.sp.fix_macro_z_min(dofs=[1, 1, 1], tol=1e-6)
 
 # %%
 # --8<-- [start:loading]
-# The script and notebook use the same input files in examples/inputs.
-folder = Path(__file__).resolve().parent if "__file__" in globals() else Path.cwd()
-motion = folder.parent / "inputs" / "motions"
-if not motion.is_dir():  # Notebook launched from the repository root
-    motion = folder / "examples" / "inputs" / "motions"
+motion = fm.examples.input("motions")
 
 sweep = model.time_series.path(
     filePath=(motion / "FrequencySweep.acc").as_posix(),

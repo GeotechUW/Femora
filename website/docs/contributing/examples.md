@@ -42,6 +42,8 @@ An application example should normally include:
 - Descriptive engineering data rather than unexplained constants.
 - Current `Model` manager APIs only.
 - Controlled output below `example_outputs/`.
+- Input files kept in `examples/inputs/` and read with
+  `fm.examples.input("...")`, so the script runs in any installation.
 - Optional solver execution through `FEMORA_OPENSEES`.
 - An interactive visualization that can be regenerated from the canonical
   model.

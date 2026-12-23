@@ -25,7 +25,6 @@ import femora as fm
 import numpy as np
 import pyvista as pv
 from femora.tools.transferFunction import TimeHistory, TransferFunction
-from femora.utils.paths import motions_dir
 
 BOUNDARY = "PML"  # Outer boundary: "Fixed", "PML" or "Rayleigh".
 FINAL_TIME = 12.0  # Simulated time in seconds.
@@ -157,8 +156,8 @@ if __name__ == "__main__":
         np.linspace(-8.0, 8.0, 25), np.linspace(-3.0, 3.0, 11), np.linspace(-8.0, 0.0, 13),
     ).cast_to_unstructured_grid()
     surface_motion = TimeHistory.load(
-        acc_file=str(motions_dir() / "ricker_surface.acc"),
-        time_file=str(motions_dir() / "ricker_surface.time"),
+        acc_file=str(fm.examples.input("motions/ricker_surface.acc")),
+        time_file=str(fm.examples.input("motions/ricker_surface.time")),
         unit_in_g=True, gravity=GRAVITY,
     )
     transfer_function = TransferFunction(

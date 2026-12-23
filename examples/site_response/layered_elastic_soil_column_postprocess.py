@@ -17,7 +17,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from femora.tools.transferFunction import TransferFunction
-from femora.utils.paths import motions_dir
 
 
 OUTPUT_DIR = Path("example_outputs") / "layered_elastic_soil_column"
@@ -37,9 +36,7 @@ def compute_numerical_transfer_function(
     relative_surface_acceleration: np.ndarray,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Calculate the absolute surface-to-base transfer function."""
-    motion_directory = Path(__file__).resolve().parents[1] / "inputs" / "motions"
-    if not motion_directory.is_dir():
-        motion_directory = motions_dir()
+    motion_directory = fm.examples.input("motions")
     input_time = np.loadtxt(motion_directory / "FrequencySweep.time")
     input_acceleration = (
         np.loadtxt(motion_directory / "FrequencySweep.acc") * GRAVITY

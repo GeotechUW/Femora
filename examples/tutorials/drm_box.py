@@ -17,7 +17,6 @@ from pathlib import Path
 import femora as fm
 import numpy as np
 from femora.tools.transferFunction import TimeHistory, TransferFunction
-from femora.utils.paths import motions_dir
 
 model = fm.Model(model_name="drm_box")
 E = 200e6  # Pa
@@ -63,7 +62,7 @@ supports.fix_macro_z_min(dofs=fixed, tol=1e-6)
 
 # %%
 # --8<-- [start:motion]
-motions = motions_dir()
+motions = fm.examples.input("motions")
 time = np.loadtxt(motions / "ricker_surface.time")
 pulse = np.loadtxt(motions / "ricker_surface.acc")
 surface = TimeHistory(time, pulse, unit_in_g=True)

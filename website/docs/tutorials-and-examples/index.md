@@ -5,7 +5,9 @@ icon: material/school-outline
 
 # Tutorials & Examples
 
-Browse guided tutorials and complete modeling examples.
+Browse guided tutorials and complete modeling examples. Every script and its
+input files are installed with Femora; [Running the Examples](running-examples.md)
+shows how to run them on your computer, in Google Colab and on TACC.
 
 <div class="collection-grid">
   <a class="collection-card" href="../tutorials/">

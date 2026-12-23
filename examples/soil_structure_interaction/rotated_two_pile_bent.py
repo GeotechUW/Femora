@@ -26,16 +26,15 @@ import femora as fm
 import h5py
 import numpy as np
 import pyvista as pv
-from femora.utils.paths import motions_dir
 
 # The motion record is in g; the model below uses m, N, kg, and s.
 ANGLE = 0  # Bent orientation in degrees: 0, 30, 60 or 90.
 FINAL_TIME = 50.0  # Duration of the recorded motion to simulate in seconds.
 GRAVITY = 9.81
-MOTION_FILE = motions_dir() / "CFG2_ax_base_02g_avg.acc"
+MOTION_FILE = fm.examples.input("motions/CFG2_ax_base_02g_avg.acc")
 MOTION_DT = 0.0127
-EXPERIMENT_FILE = (
-    motions_dir().parent / "validation/rotated_two_pile_bent/selected_experiment_processed.h5"
+EXPERIMENT_FILE = fm.examples.input(
+    "validation/rotated_two_pile_bent/selected_experiment_processed.h5"
 )
 OUTPUT = Path("example_outputs/rotated_two_pile_bent") / f"angle_{ANGLE:03d}"
 if ANGLE not in (0, 30, 60, 90):

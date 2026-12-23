@@ -68,8 +68,8 @@ column. The largest relative displacement is about 4.3 mm.
 
 === "2. Deconvolution"
 
-    Read the target pulse from `examples/inputs/motions`. If you keep the
-    two Ricker files elsewhere, set `FEMORA_MOTIONS_DIR` to their folder.
+    Read the target pulse, a Ricker record installed with Femora's examples
+    (`fm.examples.input`).
 
     The transfer function reads the layers from the surface down. Calculate
     $V_s=\sqrt{G/\rho}$ for each layer and convert the density to kg/m³
