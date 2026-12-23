@@ -30,7 +30,25 @@ def _physical_cores():
     return "unknown"
 
 
-def _solver_summary(output):
+def _solver_summary(output: str, details: bool = False, card: str | None = None) -> str:
+    """Summarize the solver's configuration from the output of its ``info`` command.
+
+    The summary names where an analysis runs: the CPU with its thread count, or
+    the GPU. It also gives the thread pinning, and on Windows how the thread
+    count is chosen, since both can be changed by the user. With ``details``,
+    it adds how the solver was built: its CPU and GPU backends, MPI support and
+    the backend and process count of a run.
+
+    Args:
+        output: Text printed by the solver's ``info`` command.
+        details: Whether to add how the solver was built.
+        card: Name of the NVIDIA card the GPU program runs on, shown on the
+            ``Runs on`` line, or None when it is not known.
+
+    Returns:
+        str: The solver section of the report, or one line saying the output
+        was not recognized.
+    """
     version = re.search(r"^FemoraX (\S+)", output, re.M)
     spaces = re.search(r"^execution spaces: (.+)$", output, re.M)
     current = re.search(r"^default space: (\S+) \(concurrency (\d+)", output, re.M)
@@ -50,37 +68,50 @@ def _solver_summary(output):
     elif "Threads" in enabled:
         cpu = "Threads enabled"
     if backend in ("Serial", "OpenMP", "Threads"):
-        default = f"CPU · {count} thread{'s' if count != '1' else ''} ({backend})"
+        runs_on = f"CPU · {count} thread{'s' if count != '1' else ''}"
     else:
-        default = backend
-    lines = [f"FemoraX {version[1]}", f"  CPU threads    {cpu}"]
+        runs_on = f"GPU · {card}" if card else "GPU"
+    if details:
+        runs_on += f" ({backend}) · 1 process"
+    lines = [f"FemoraX {version[1]}", f"  Runs on        {runs_on}"]
     if pinning:
         lines.append(f"  Thread pinning {pinning[1]}")
     if threads:
         lines.append(f"  Thread count   {threads[1]}")
-    lines += [
-        f"  GPU backend    {', '.join(gpu) or 'None in this build'}",
-        f"  MPI support    {mpi[1] if mpi else 'unknown'}",
-        f"  model.run()    {default} · 1 process",
-    ]
+    if details:
+        lines += [
+            f"  CPU threads    {cpu}",
+            f"  GPU backend    {', '.join(gpu) or 'None in this build'}",
+            f"  MPI support    {mpi[1] if mpi else 'unknown'}",
+        ]
     return "\n".join(lines)
 
 
-def info() -> None:
-    """Print local hardware and the solver configuration used by model.run().
+def info(details: bool = False) -> None:
+    """Print this computer's hardware and where Femora's solver runs analyses.
 
-    Queries the selected FemoraX executable without building or running a model.
-    Hardware counts describe the host and may exceed a job's CPU allocation.
-    With the GPU solver installed (``femora[cuda]``), the report is that of the
-    GPU program chosen for the card, and a ``GPU solver`` line says which one,
-    or why the GPU is not used.
+    The first section gives the CPU cores and any NVIDIA GPU. The second asks
+    the installed solver, without building or running a model, and gives where
+    analyses run: the CPU with its thread count, or the GPU and its card. It
+    also gives the thread pinning, and why the GPU is not used when the GPU
+    solver is installed (``femora[cuda]``) but cannot run on this computer.
+    Hardware counts describe the computer and may exceed a job's CPU
+    allocation.
+
+    Args:
+        details: Whether to add how the solver was built: its CPU and GPU
+            backends, MPI support, and the GPU program chosen for the card.
 
     Returns:
         None. The report is printed to standard output.
 
     Example:
-        >>> import femora as fm
-        >>> fm.info()  # doctest: +SKIP
+        ```python
+        import femora as fm
+
+        fm.info()
+        fm.info(details=True)
+        ```
     """
     system = platform.system()
     print(f"Femora · {'macOS' if system == 'Darwin' else system} {platform.machine()}")
@@ -111,6 +142,14 @@ def info() -> None:
     except OSError as error:
         print(f"FemoraX could not start. {error}")
     else:
-        print(_solver_summary(result.stdout))
-    if gpu is not None:
-        print(f"  GPU solver     {gpu.describe() if gpu.program else 'not used: ' + gpu.reason}")
+        card = gpu.card.name if gpu is not None and gpu.program and gpu.card else None
+        print(_solver_summary(result.stdout, details=details, card=card))
+    if gpu is None:
+        return
+    if not gpu.program:
+        print(f"  GPU            not used: {gpu.reason}")
+    elif details:
+        print(f"  GPU solver     {gpu.describe()}")
+    elif gpu.ptx:
+        print("  First run      the driver prepares the solver for this card, "
+              "which can take several minutes")
