@@ -225,8 +225,9 @@ experiment, not exact agreement or complete validation.
 
 === "GPU"
 
-    With a GPU build of the solver, `fm.info()` names the GPU backend on its
-    `model.run()` line, and step 6 runs on the GPU unchanged. To use a build
+    With the GPU solver installed ([NVIDIA GPUs](../installation.md#nvidia-gpus)),
+    `fm.info()` shows `GPU` on its `Runs on` line, and step 6 runs on the GPU
+    unchanged. To use a build
     that is not installed with Femora, set `FEMORA_FEMORAX` to its executable
     before starting Python.
 

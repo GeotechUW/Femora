@@ -17,7 +17,7 @@
 library for dynamic soil-structure interaction (SSI) analysis: large 3D models of soil,
 foundations and structures under earthquake loading. You build a model from reusable parts
 (soil layers, piles, foundations, buildings and the interfaces between them), run it on your
-own computer with `model.run()`, and read the results in Python. The same model can also be
+own computer, and read the results in Python. The same model can also be
 exported as an OpenSees Tcl script.
 
 ## Features
@@ -30,7 +30,7 @@ exported as an OpenSees Tcl script.
   boundaries (PML and damping layers).
 - **Staged analyses.** Gravity, construction in stages, pushovers and dynamic shaking, written
   as an ordered process.
-- **Built-in solver.** `model.run()` runs the analysis on your CPU cores; results are written as
+- **Built-in solver.** Analyses run on your CPU cores or an NVIDIA GPU; results are written as
   VTKHDF files and read with `femora.results`.
 - **High-performance computing.** Partitioned models and job scripts for clusters.
 
@@ -40,11 +40,18 @@ exported as an OpenSees Tcl script.
 pip install femora
 ```
 
-Femora needs Python 3.10 or newer. On Linux (x86-64 and ARM) and on macOS with Apple Silicon,
-this also installs the solver used by `model.run()`. On other systems Femora builds models
-and exports them for OpenSees.
+Femora needs Python 3.10 or newer. On Linux (x86-64 and ARM), macOS with Apple silicon and
+Windows (x86-64), this also installs Femora's solver. On other systems Femora
+builds models and can export them for OpenSees, with the limits the installation page
+describes. With an NVIDIA GPU (Linux and Windows):
 
-Check what a local run will use:
+```bash
+pip install "femora[cuda]" --extra-index-url https://femora.io/whl/
+```
+
+Add `-U` to upgrade an installed Femora.
+
+Check where analyses will run:
 
 ```python
 import femora as fm

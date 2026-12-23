@@ -25,21 +25,14 @@ Femora changes that workflow by letting you:
 
 ## Installation
 
-If you are using the package directly:
-
 ```bash
 pip install femora
 ```
 
-If you are working from the Femora source repository:
-
-```bash
-git clone https://github.com/GeotechUW/Femora.git
-cd Femora
-pip install -e .
-```
-
-For a more detailed environment setup, see the [Installation](installation.md) page.
+On Linux, macOS with Apple silicon and Windows, this also installs Femora's
+solver, which runs analyses on your computer. The [Installation](installation.md) page covers NVIDIA
+GPUs, Google Colab, TACC, upgrades, the optional extras and installing from
+source.
 
 ## The Core Idea
 
@@ -146,7 +139,7 @@ If you are new to Femora, the best order is:
 
     Browse managers, public classes, and generated API documentation.
 
-    [Open API reference](reference/)
+    [Open API reference](reference/index.md)
 
 -   :material-home-outline: **Documentation Home**
 

@@ -63,6 +63,24 @@ Executable documentation has an additional single-source workflow. Follow
 `website/docs/contributing/tutorials.md` for guided tutorials and
 `website/docs/contributing/examples.md` for application examples.
 
+## Building the Documentation
+
+The website and the documentation are built with the helper in `website/`. For
+fast editing of the landing pages:
+
+```bash
+cd website
+python run_local.py --mode website
+```
+
+For the full site (the website, the documentation and the generated API
+reference, merged as they are published):
+
+```bash
+cd website
+python run_local.py --mode full
+```
+
 ## Pull Requests
 
 Pull requests should be focused and easy to review.

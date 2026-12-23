@@ -32,6 +32,7 @@ nav:
       - 'Workflows and Remote Jobs': concepts/workflows.md
   - 'Tutorials & Examples':
       - Overview: tutorials-and-examples/index.md
+      - 'Running the Examples': tutorials-and-examples/running-examples.md
       - Tutorials:
           - Gallery: tutorials/index.md
           - 'Elastic Cantilever': tutorials/elastic-cantilever.md
