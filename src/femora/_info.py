@@ -47,7 +47,7 @@ def _solver_summary(output: str, details: bool = False, card: str | None = None)
 
     Returns:
         str: The solver section of the report, or one line saying the output
-        was not recognized.
+            was not recognized.
     """
     version = re.search(r"^FemoraX (\S+)", output, re.M)
     spaces = re.search(r"^execution spaces: (.+)$", output, re.M)
