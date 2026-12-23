@@ -106,7 +106,6 @@ def test_successful_probe_can_have_no_version(files, monkeypatch):
                         subprocess.CompletedProcess(argv, 0, "FEMORA_OPENSEES_RUNTIME_OK\n", ""))
     info = runtime.setup("local", executable=executable)
     assert info.version is None
-    assert info.installed is False
 
 
 def test_failed_run_contains_tail_without_jobs_result(files, monkeypatch):

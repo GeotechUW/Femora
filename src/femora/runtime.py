@@ -104,25 +104,10 @@ expanded function documentation below for complete parameters.
     ``run()`` can resolve the same choices, but does not perform setup's validation
     probe. Pass ``info.executable`` when you want the choice to be explicit.
 
-??? example "Prepare the bundled Google Colab runtime"
-    In a supported Colab environment with Femora already installed:
-
-    ```python
-    info = runtime.setup("colab")
-    print(info.executable, info.tcl_library, info.installed)
-    ```
-
-    Colab setup can download and install a bundled runtime, verifies its published
-    checksum, checks the Tcl library, and probes the launcher. A valid existing
-    launcher is reused unless ``force=True``. Use a dedicated ``install_dir``:
-    installation/reinstallation can replace that directory and its contents.
-    Network, filesystem, and archive errors can propagate in addition to the
-    runtime-specific validation errors. This is not a generic cloud deployment API.
-
 ## Where To Go Next
 
 - [RuntimeInfo][femora.runtime.RuntimeInfo]: resolved paths and configuration fields.
-- [RuntimeSetupError][femora.runtime.RuntimeSetupError]: executable preparation and validation failures.
+- [RuntimeSetupError][femora.runtime.RuntimeSetupError]: executable resolution and validation failures.
 - [RuntimeExecutionError][femora.runtime.RuntimeExecutionError]: launch, process, and managed-analysis failures.
 - [Jobs](../jobs/index.md): ordered tasks, execution manifests, and remote job management.
 """
@@ -130,35 +115,25 @@ expanded function documentation below for complete parameters.
 from __future__ import annotations
 
 from dataclasses import dataclass
-import hashlib
-import importlib.util
 import os
 from pathlib import Path
 import re
 import shutil
 import subprocess
-import tarfile
 import tempfile
 from typing import Optional, Union
-from urllib.request import urlopen
 
 from tqdm.auto import tqdm
 
 
-DEFAULT_COLAB_RELEASE_URL = (
-    "https://github.com/amnp95/OpenSees/releases/download/opensees-colab-latest"
-)
-DEFAULT_COLAB_ARCHIVE = "OpenSees-Colab-linux-x86_64.tar.gz"
 _RUNTIME_MARKER = "FEMORA_OPENSEES_RUNTIME_OK"
 
 
 class RuntimeSetupError(RuntimeError):
-    """The solver could not be resolved, prepared, or validated.
+    """The solver could not be resolved or validated.
 
-    Examples include a missing executable, an unsuccessful validation probe,
-    checksum mismatch, or an invalid bundled runtime layout. Unsupported
-    environment names raise ValueError instead. Network/archive/filesystem
-    operations can also raise their underlying exceptions rather than this type.
+    Examples include a missing executable or an unsuccessful validation probe.
+    Unsupported environment names raise ValueError instead.
 
     Example:
         ```python
@@ -217,15 +192,10 @@ class RuntimeInfo:
     """Configuration returned by setup(), not a running solver or saved settings file.
 
     Attributes:
-        environment (str): Normalized environment name, either ``"colab"`` or
-            ``"local"``.
-        executable (Path): Absolute path to the OpenSees launcher or executable.
+        environment (str): Normalized environment name, ``"local"``.
+        executable (Path): Absolute path to the OpenSees executable.
         version (str | None): Version parsed from the startup banner, or None
             if the probe succeeded without a recognizable version string.
-        tcl_library (Path | None): Bundled Tcl library path for the Colab runtime, otherwise
-            ``None``.
-        installed (bool): Whether this call installed/replaced the bundled runtime,
-            not whether any compatible executable already exists. False for local setup.
 
     Example:
         ```python
@@ -246,68 +216,30 @@ class RuntimeInfo:
     environment: str
     executable: Path
     version: Optional[str]
-    tcl_library: Optional[Path]
-    installed: bool
-
-
-def _is_colab() -> bool:
-    if "COLAB_RELEASE_TAG" in os.environ:
-        return True
-    try:
-        return importlib.util.find_spec("google.colab") is not None
-    except (ImportError, ModuleNotFoundError, ValueError):
-        return False
 
 
 def _normalize_environment(environment: str) -> str:
+    """Return the normalized name of a setup environment.
+
+    Args:
+        environment: Environment name given to [setup()][femora.runtime.setup].
+
+    Returns:
+        str: ``"local"`` for ``"auto"`` and ``"local"``.
+
+    Raises:
+        ValueError: The name is ``"colab"`` or ``"google_colab"``, where Femora no
+            longer installs OpenSees, or another unsupported name.
+    """
     normalized = environment.strip().lower().replace("-", "_")
-    if normalized == "auto":
-        return "colab" if _is_colab() else "local"
-    if normalized in {"colab", "google_colab"}:
-        return "colab"
-    if normalized == "local":
+    if normalized in {"auto", "local"}:
         return "local"
-    raise ValueError(
-        "environment must be 'auto', 'local', 'colab', or 'google_colab'"
-    )
-
-
-def _download(url: str, destination: Path, timeout: float) -> None:
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    temporary = destination.with_name(f".{destination.name}.tmp")
-    try:
-        with urlopen(url, timeout=timeout) as response, temporary.open("wb") as output:
-            shutil.copyfileobj(response, output)
-        temporary.replace(destination)
-    finally:
-        temporary.unlink(missing_ok=True)
-
-
-def _sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as source:
-        for block in iter(lambda: source.read(1024 * 1024), b""):
-            digest.update(block)
-    return digest.hexdigest()
-
-
-def _extract_archive_safely(archive: Path, destination: Path) -> None:
-    destination_root = destination.resolve()
-    with tarfile.open(archive, "r:gz") as package:
-        members = package.getmembers()
-        for member in members:
-            if member.issym() or member.islnk():
-                raise RuntimeSetupError(
-                    f"Runtime archive contains an unsupported link: {member.name}"
-                )
-            target = (destination / member.name).resolve()
-            try:
-                target.relative_to(destination_root)
-            except ValueError as exc:
-                raise RuntimeSetupError(
-                    f"Runtime archive contains an unsafe path: {member.name}"
-                ) from exc
-        package.extractall(destination, members=members)
+    if normalized in {"colab", "google_colab"}:
+        raise ValueError(
+            "Femora no longer installs OpenSees in Google Colab. To use an OpenSees "
+            "you installed, call setup('local', executable=...)."
+        )
+    raise ValueError("environment must be 'auto' or 'local'")
 
 
 def _probe_runtime(executable: Path) -> Optional[str]:
@@ -340,6 +272,19 @@ def _probe_runtime(executable: Path) -> Optional[str]:
 
 
 def _setup_local(executable: Optional[Union[str, Path]]) -> RuntimeInfo:
+    """Resolve a local OpenSees executable, validate it and register it.
+
+    Args:
+        executable: Executable file path, or None to use ``FEMORA_OPENSEES``,
+            then ``OpenSees`` or ``OpenSees.exe`` on ``PATH``.
+
+    Returns:
+        RuntimeInfo: The validated configuration. ``FEMORA_OPENSEES`` is set
+            to the executable for this Python process.
+
+    Raises:
+        RuntimeSetupError: No executable file is found, or it fails the startup probe.
+    """
     configured = executable or os.environ.get("FEMORA_OPENSEES")
     resolved = Path(configured).expanduser() if configured else None
     if resolved is None:
@@ -354,111 +299,36 @@ def _setup_local(executable: Optional[Union[str, Path]]) -> RuntimeInfo:
     resolved = resolved.resolve()
     version = _probe_runtime(resolved)
     os.environ["FEMORA_OPENSEES"] = str(resolved)
-    return RuntimeInfo("local", resolved, version, None, False)
-
-
-def _setup_colab(
-    executable: Optional[Union[str, Path]],
-    install_dir: Optional[Union[str, Path]],
-    release_url: str,
-    force: bool,
-    timeout: float,
-) -> RuntimeInfo:
-    root = Path(install_dir or "/content/opensees").expanduser().resolve()
-    launcher = Path(executable).expanduser().resolve() if executable else root / "OpenSees"
-    installed = False
-
-    if force or not launcher.is_file():
-        cache = root.parent / ".cache" / "femora"
-        archive = cache / DEFAULT_COLAB_ARCHIVE
-        checksum = cache / f"{DEFAULT_COLAB_ARCHIVE}.sha256"
-        base_url = release_url.rstrip("/")
-
-        _download(f"{base_url}/{checksum.name}", checksum, timeout)
-        expected = checksum.read_text(encoding="ascii").split()[0].lower()
-        if not re.fullmatch(r"[0-9a-f]{64}", expected):
-            raise RuntimeSetupError("The published OpenSees checksum is invalid")
-
-        if force or not archive.is_file() or _sha256(archive) != expected:
-            _download(f"{base_url}/{archive.name}", archive, timeout)
-        actual = _sha256(archive)
-        if actual != expected:
-            archive.unlink(missing_ok=True)
-            raise RuntimeSetupError(
-                f"OpenSees checksum mismatch: expected {expected}, received {actual}"
-            )
-
-        root.parent.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(
-            prefix=".femora-opensees-", dir=root.parent
-        ) as temporary:
-            extracted = Path(temporary)
-            _extract_archive_safely(archive, extracted)
-            extracted_launcher = extracted / "OpenSees"
-            if not extracted_launcher.is_file():
-                raise RuntimeSetupError(
-                    "The OpenSees runtime archive does not contain its launcher"
-                )
-            if root.exists():
-                shutil.rmtree(root)
-            shutil.move(str(extracted), str(root))
-        launcher = root / "OpenSees"
-        installed = True
-
-    launcher.chmod(launcher.stat().st_mode | 0o111)
-    tcl_library = root / "lib" / "tcl8.6"
-    if not tcl_library.is_dir():
-        raise RuntimeSetupError(
-            f"The bundled Tcl library was not found at '{tcl_library}'"
-        )
-
-    version = _probe_runtime(launcher)
-    os.environ["FEMORA_OPENSEES"] = str(launcher)
-    return RuntimeInfo("colab", launcher, version, tcl_library, installed)
+    return RuntimeInfo("local", resolved, version)
 
 
 def setup(
     environment: str = "auto",
     *,
     executable: Optional[Union[str, Path]] = None,
-    install_dir: Optional[Union[str, Path]] = None,
-    release_url: str = DEFAULT_COLAB_RELEASE_URL,
-    force: bool = False,
-    timeout: float = 120.0,
 ) -> RuntimeInfo:
-    """Resolve or prepare a solver and validate startup with a short Tcl probe.
+    """Resolve an OpenSees executable and validate its startup with a short Tcl probe.
 
-    This does not run the model, install arbitrary Python dependencies, or
-    request remote resources. On success FEMORA_OPENSEES is set for the current
-    Python process and inherited by subsequently started child processes.
+    This does not run the model or install OpenSees. On success FEMORA_OPENSEES
+    is set for the current Python process and inherited by subsequently started
+    child processes. The startup probe has a 30-second timeout.
 
     Args:
-        environment (str): ``"auto"``, ``"local"``, ``"colab"``, or
-            ``"google_colab"``. Automatic mode detects Google Colab and
-            otherwise resolves a local executable.
+        environment (str): ``"auto"`` or ``"local"``; both resolve a local
+            executable. ``"colab"`` and ``"google_colab"`` raise ValueError:
+            Femora no longer installs OpenSees in Google Colab.
         executable (str | Path | None): Executable file path, not a shell command.
             Local resolution uses this value, then FEMORA_OPENSEES, then PATH
             discovery of OpenSees/OpenSees.exe. An invalid selected path is not
             silently replaced by a PATH candidate.
-        install_dir (str | Path | None): Dedicated Colab installation directory;
-            defaults to /content/opensees. Ignored in local mode.
-        release_url (str): Colab bundle release directory containing the archive
-            and published SHA-256 checksum. Ignored in local mode.
-        force (bool): Reinstall the Colab bundle even if its launcher exists;
-            ignored in local mode.
-        timeout (float): Per-download timeout in seconds, not a model execution
-            limit. The separate startup probe has a 30-second timeout.
 
     Returns:
         info (RuntimeInfo): Validated configuration. Version can be None even
             when the probe succeeds.
 
     Raises:
-        RuntimeSetupError: Executable resolution, validation, checksum, or
-            bundled layout checks fail.
+        RuntimeSetupError: The executable cannot be resolved or fails validation.
         ValueError: The environment name is unsupported.
-        OSError: Filesystem/download operations fail; other network or archive
-            exceptions can also propagate without runtime-specific wrapping.
 
     Example:
         ```python
@@ -466,19 +336,10 @@ def setup(
         info = runtime.setup("local", executable="path/to/OpenSees")
         print(info.executable, info.version)
         ```
-
-    Warning:
-        Use a dedicated Colab installation directory. Installation or
-        reinstallation can replace that directory and all its contents. The
-        checksum checks consistency with the published bundle, not the trust
-        of an arbitrary release source. Femora must already be installed before
-        this helper can be imported.
     """
 
-    normalized = _normalize_environment(environment)
-    if normalized == "local":
-        return _setup_local(executable)
-    return _setup_colab(executable, install_dir, release_url, force, timeout)
+    _normalize_environment(environment)
+    return _setup_local(executable)
 
 
 # Solver lines shown even when ordinary output is hidden.
@@ -675,7 +536,6 @@ def run(
 
 
 __all__ = [
-    "DEFAULT_COLAB_RELEASE_URL",
     "RuntimeInfo",
     "RuntimeExecutionError",
     "RuntimeSetupError",

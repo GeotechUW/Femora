@@ -73,26 +73,26 @@ def test_setup_local_registers_explicit_executable(
     assert configured.environment == "local"
     assert configured.executable == executable.resolve()
     assert configured.version == "3.8.0"
-    assert configured.installed is False
     assert os.environ["FEMORA_OPENSEES"] == str(executable.resolve())
 
 
-def test_setup_accepts_google_colab_alias(
+@pytest.mark.parametrize("environment", ["colab", "google_colab", "Google-Colab"])
+def test_setup_refuses_google_colab(environment: str) -> None:
+    with pytest.raises(ValueError, match="no longer installs OpenSees in Google Colab"):
+        runtime.setup(environment)
+
+
+def test_setup_auto_resolves_a_local_executable(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    install_dir = tmp_path / "opensees"
-    executable = install_dir / "OpenSees"
-    tcl_library = install_dir / "lib" / "tcl8.6"
-    tcl_library.mkdir(parents=True)
+    executable = tmp_path / "OpenSees"
     executable.write_text("placeholder", encoding="ascii")
-    monkeypatch.setattr(runtime, "_probe_runtime", lambda _: "3.8.0")
+    monkeypatch.setattr(runtime, "_probe_runtime", lambda _: None)
 
-    configured = runtime.setup("google_colab", install_dir=install_dir)
+    configured = runtime.setup(executable=executable)
 
-    assert configured.environment == "colab"
+    assert configured.environment == "local"
     assert configured.executable == executable.resolve()
-    assert configured.tcl_library == tcl_library.resolve()
-    assert configured.installed is False
 
 
 def test_setup_rejects_unknown_environment() -> None:
