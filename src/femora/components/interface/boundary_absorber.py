@@ -12,7 +12,6 @@ from __future__ import annotations
 from contextlib import contextmanager
 from typing import TYPE_CHECKING, Callable, Optional
 
-import tqdm
 import vtk
 from numpy import (
     abs,
@@ -34,6 +33,7 @@ from numpy import (
 )
 from pykdtree.kdtree import KDTree as pykdtree
 from pyvista import Cube, MultiBlock, StructuredGrid
+from tqdm.auto import tqdm
 
 from femora.constants import FEMORA_MAX_NDF
 from femora.components.partitioner import PartitionerError, PartitionerRegistry
@@ -277,8 +277,15 @@ def apply_rectangular_absorbing_layer(mesh_maker: "Model", config: dict) -> bool
     absorbing = MultiBlock()
 
     total_cells = clipped.n_cells
-    tqdm_progress = tqdm.tqdm(range(total_cells), desc="Boundary absorber", leave=False)
-    tqdm_progress.reset()
+    # tqdm.auto, as Femora's other bars: one bar redrawn in place in notebooks (Colab,
+    # Jupyter) and terminals, removed when done; none when a callback takes the progress.
+    tqdm_progress = tqdm(
+        total=total_cells,
+        desc="Boundary absorber",
+        leave=False,
+        dynamic_ncols=True,
+        disable=progress_callback is not None,
+    )
     material_tags = []
     absorbing_regions = []
     element_tags = []

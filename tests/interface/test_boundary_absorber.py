@@ -124,6 +124,30 @@ def test_pml_absorber_gives_each_region_its_own_reference(mesh_maker):
     assert len(regions) == 17
 
 
+def _absorber_with_progress(mesh_maker, progress_callback):
+    _make_box_meshpart(mesh_maker, divisions=2)
+    mesh_maker.interface.boundary.absorber(
+        num_layers=1, num_partitions=0, partition_algo="kd-tree",
+        geometry="Rectangular", boundary_type="Rayleigh",
+        rayleigh_damping=0.95, match_damping=False,
+        progress_callback=progress_callback,
+    )
+    mesh_maker.assembler.assemble(merge_points=False, progress_callback=lambda *_: None)
+
+
+def test_absorber_draws_its_bar_once(mesh_maker, capsys):
+    _absorber_with_progress(mesh_maker, None)
+    drawn = capsys.readouterr().err
+    assert drawn.count("Boundary absorber:   0%") == 1
+
+
+def test_absorber_with_a_callback_draws_no_bar(mesh_maker, capsys):
+    values = []
+    _absorber_with_progress(mesh_maker, lambda value, *_: values.append(value))
+    assert "Boundary absorber" not in capsys.readouterr().err
+    assert values and values[-1] == pytest.approx(100.0)
+
+
 def test_interface_manager_has_boundary_namespace(mesh_maker):
     assert hasattr(mesh_maker.interface, "boundary")
     assert callable(mesh_maker.interface.boundary.absorber)
