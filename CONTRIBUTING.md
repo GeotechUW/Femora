@@ -81,6 +81,16 @@ cd website
 python run_local.py --mode full
 ```
 
+## Release Notes
+
+`CHANGELOG.md` is the one record of what changed in each version, for Femora and its solver
+together. A change that a user would notice (a new feature, a changed default or output, a fix, a
+removal) adds a line under `## Unreleased` in the same commit, written for users: what they can do
+now or what behaves differently, not how it was done. Internal changes (tests, refactoring, build
+scripts) do not appear. The documentation's Release Notes page and each GitHub release are built from
+this file, so nothing else needs editing. `python scripts/changelog.py commits --solver ../FemoraX`
+lists the commits since the last release of both repositories, to check that nothing is missing.
+
 ## Pull Requests
 
 Pull requests should be focused and easy to review.

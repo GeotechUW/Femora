@@ -1,0 +1,98 @@
+# Release Notes
+
+What changed in each version of Femora, newest first. `pip install -U femora` installs the latest
+version, and `fm.info()` shows the installed one.
+
+## Unreleased
+
+### Added
+
+- `fm.examples`: the examples and their input files are installed with Femora, so they run after
+  `pip install femora`, in Google Colab and in TACC's Jupyter. `fm.examples.list()` lists them,
+  `fm.examples.copy(name)` copies an example with the files it needs, and
+  `fm.examples.input(path)` gives the path of an installed input file.
+
+### Changed
+
+- `fm.info()` shows where analyses run (the CPU and its threads, or the GPU) and the thread
+  pinning. The build details are shown with `fm.info(details=True)`.
+- The boundary absorber shows one progress bar that redraws in place in Jupyter and Colab, like
+  Femora's other progress bars.
+- The installation guide is rewritten: installing, NVIDIA GPUs, upgrading, checking the
+  installation, and running in Google Colab and at TACC.
+
+### Removed
+
+- Femora no longer installs OpenSees in Google Colab. `runtime.setup("colab")` raises an error
+  that says how to use an OpenSees you have installed, and the Colab-only options of
+  `runtime.setup()` (`install_dir`, `release_url`, `force`, `timeout`) are removed.
+
+## 0.3.0 (2026-12-22)
+
+### Added
+
+- Analyses on NVIDIA GPUs:
+  `pip install "femora[cuda]" --extra-index-url https://femora.io/whl/`, on Linux (x86-64 and
+  ARM) and Windows. It needs an NVIDIA driver of version 580 or newer and no CUDA installation.
+  The program that matches the card is chosen automatically.
+- `model.run(device=...)`: `"auto"` (the default) uses the GPU when it can and the CPU otherwise,
+  `"gpu"` requires the GPU and `"cpu"` runs on the CPU.
+- `fm.info()` names the device a run will use, and why a GPU is not used.
+
+## 0.2.1 (2026-12-22)
+
+### Added
+
+- Windows (x86-64): `pip install femora` installs the solver, which uses every physical core by
+  default. `model.run(threads=N)` sets the number of threads.
+- The documentation has two versions, the released one and the development one, with a menu to
+  switch between them.
+
+### Changed
+
+- `model.run()` shows the run as a tree: the model's size, then each analysis stage with a
+  progress bar while it runs and its summary when it ends. The solver's complete messages are kept
+  in the run's `run.log`.
+- Assembly prints the logo once per model and a one-line summary.
+- Femora requires Python 3.10 or newer.
+- On Windows the `metis` partitioner is not available. The default `kd-tree` partitioner and the
+  other partitioners work.
+- The NHERI SimCenter (EE-UQ) components are an option: `pip install "femora[simcenter]"`.
+
+### Fixed
+
+- Every module imports on every supported Python version.
+- The EE-UQ custom building works with Python 3.10 and 3.11.
+- Femora works with PyVista 0.49 and newer.
+
+## 0.2.0 (2026-12-20)
+
+The first release on PyPI with the solver: `pip install femora` installs Femora and its solver on
+Linux (x86-64 and ARM) and macOS (Apple silicon). Highlights since 0.1.0.7-alpha:
+
+### Added
+
+- `model.run()` runs a model and returns its results. `fm.info()` shows the hardware and where
+  analyses run.
+- Analysis stages by purpose: `model.analysis.gravity()`, `model.analysis.static()` and
+  `model.analysis.dynamic()`.
+- Construction in stages: `model.actions.activate()` and `model.actions.deactivate()`.
+- VTKHDF recorders of nodes and of elements, read back with `femora.results`.
+- Frequency-independent (Uniform) damping, Concrete02 and Steel02 uniaxial materials, section
+  trusses, PML absorbing layers, and the modes of buildings.
+- New tutorials and an examples gallery with interactive figures.
+
+### Deprecated
+
+- The node and MPCO recorders, which still work for OpenSees runs. Use VTKHDF recorders instead.
+
+### Removed
+
+- The graphical user interface.
+- The SSPquad element (`model.element.quad`) and the circular O-grid surface mesh part.
+- The LinearElasticGGmax material.
+
+## Earlier versions
+
+The alpha versions (0.1.0.x) are described by the
+[commit history](https://github.com/GeotechUW/Femora/commits/v0.1.0.7-alpha).
