@@ -39,6 +39,11 @@ export function Footer() {
                 </a>
               </li>
               <li>
+                <a href="/docs/release-notes/" className="text-muted-foreground transition-colors hover:text-foreground">
+                  Release Notes
+                </a>
+              </li>
+              <li>
                 <a href="/tools" className="text-muted-foreground transition-colors hover:text-foreground">
                   Tools
                 </a>
