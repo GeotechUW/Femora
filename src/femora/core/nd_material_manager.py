@@ -16,6 +16,9 @@ from femora.components.material.nd import (
     DruckerPragerMaterial,
     ElasticIsotropicMaterial,
     J2CyclicBoundingSurfaceMaterial,
+    ManzariDafaliasMaterial,
+    PressureDependMultiYield02Material,
+    PressureDependMultiYield03Material,
     PressureDependMultiYieldMaterial,
     PressureIndependMultiYieldMaterial,
 )
@@ -54,7 +57,10 @@ class NDMaterialManager:
             "j2_cyclic_bounding_surface",
             "drucker_prager",
             "pressure_depend_multi_yield",
+            "pressure_depend_multi_yield02",
+            "pressure_depend_multi_yield03",
             "pressure_independ_multi_yield",
+            "manzari_dafalias",
         ],
     }
 
@@ -333,6 +339,234 @@ class NDMaterialManager:
         self._manager.add(material)
         return material
 
+    def pressure_depend_multi_yield02(
+        self,
+        user_name: str = "Unnamed",
+        *,
+        nd: int,
+        rho: float,
+        refShearModul: float,
+        refBulkModul: float,
+        frictionAng: float,
+        peakShearStra: float,
+        refPress: float,
+        pressDependCoe: float,
+        PTAng: float,
+        contrac1: float,
+        contrac3: float,
+        dilat1: float,
+        dilat3: float,
+        noYieldSurf: int = 20,
+        pairs: list[float] | list[tuple[float, float]] | None = None,
+        contrac2: float = 5.0,
+        dilat2: float = 3.0,
+        liquefac1: float = 1.0,
+        liquefac2: float = 0.0,
+        e: float = 0.6,
+        cs1: float = 0.9,
+        cs2: float = 0.02,
+        cs3: float = 0.7,
+        pa: float = 101.0,
+        c: float = 0.1,
+        name: str | None = None,
+    ) -> PressureDependMultiYield02Material:
+        """Create a PressureDependMultiYield02 sand material with validated parameters.
+
+        Args:
+            user_name: Label placed in the trailing Tcl comment once managed.
+            nd: Spatial dimension flag, either ``2`` or ``3``.
+            rho: Saturated mass density, non-negative.
+            refShearModul: Reference low-strain shear modulus at ``refPress``,
+                strictly positive.
+            refBulkModul: Reference bulk modulus at ``refPress``, strictly
+                positive.
+            frictionAng: Friction angle in degrees, in ``(0, 90)``.
+            peakShearStra: Octahedral shear strain at peak strength, strictly
+                positive.
+            refPress: Reference mean effective confining pressure, strictly
+                positive.
+            pressDependCoe: Non-negative coefficient of the moduli's
+                dependence on confinement.
+            PTAng: Phase-transformation angle in degrees, in ``(0, 90]``.
+            contrac1: Rate of shear-induced contraction (pore pressure
+                buildup).
+            contrac3: Dependence of the contraction on the overburden stress.
+            dilat1: Rate of dilation after phase transformation.
+            dilat3: Dependence of the dilation on the overburden stress.
+            noYieldSurf: Surface count or negative custom-backbone selector,
+                non-zero and less than ``40`` in magnitude.
+            pairs: Custom backbone data required when ``noYieldSurf < 0``.
+            contrac2: Dependence of the contraction on the dilation history.
+            dilat2: Dependence of the dilation on the contraction history.
+            liquefac1: Damage parameter of the permanent shear strain
+                accumulated with the dilation history.
+            liquefac2: Damage parameter of the permanent shear strain
+                accumulated with the load reversals.
+            e: Initial void ratio, non-negative.
+            cs1: Critical-state coefficient, non-negative.
+            cs2: Critical-state coefficient, non-negative.
+            cs3: Critical-state coefficient, non-negative.
+            pa: Atmospheric pressure, strictly positive.
+            c: Cohesion, non-negative.
+
+        Raises:
+            ValueError: If a supplied parameter fails component validation.
+            ValueError: If a numeric value cannot be converted correctly or is
+                not finite.
+            ValueError: If any validated value falls outside the supported range.
+            ValueError: If ``pairs`` is malformed or invalid when required.
+
+        Returns:
+            material (PressureDependMultiYield02Material): Registered material with a model-local tag.
+
+        Note:
+            name overrides user_name when non-None. Missing required keywords and
+            unknown keywords raise TypeError at this factory boundary.
+        """
+        material = PressureDependMultiYield02Material(
+            user_name=user_name if name is None else name,
+            nd=nd,
+            rho=rho,
+            refShearModul=refShearModul,
+            refBulkModul=refBulkModul,
+            frictionAng=frictionAng,
+            peakShearStra=peakShearStra,
+            refPress=refPress,
+            pressDependCoe=pressDependCoe,
+            PTAng=PTAng,
+            contrac1=contrac1,
+            contrac3=contrac3,
+            dilat1=dilat1,
+            dilat3=dilat3,
+            noYieldSurf=noYieldSurf,
+            pairs=pairs,
+            contrac2=contrac2,
+            dilat2=dilat2,
+            liquefac1=liquefac1,
+            liquefac2=liquefac2,
+            e=e,
+            cs1=cs1,
+            cs2=cs2,
+            cs3=cs3,
+            pa=pa,
+            c=c,
+        )
+        self._manager.add(material)
+        return material
+
+    def pressure_depend_multi_yield03(
+        self,
+        user_name: str = "Unnamed",
+        *,
+        nd: int,
+        rho: float,
+        refShearModul: float,
+        refBulkModul: float,
+        frictionAng: float,
+        peakShearStra: float,
+        refPress: float,
+        pressDependCoe: float,
+        PTAng: float,
+        mType: int,
+        ca: float,
+        cb: float,
+        cc: float,
+        cd: float,
+        ce: float,
+        da: float,
+        db: float,
+        dc: float,
+        noYieldSurf: int = 20,
+        pairs: list[float] | list[tuple[float, float]] | None = None,
+        liquefac1: float = 1.0,
+        liquefac2: float = 0.0,
+        pa: float = 101.0,
+        c: float = 1.73,
+        name: str | None = None,
+    ) -> PressureDependMultiYield03Material:
+        """Create a PressureDependMultiYield03 sand material with validated parameters.
+
+        Args:
+            user_name: Label placed in the trailing Tcl comment once managed.
+            nd: Spatial dimension flag, either ``2`` or ``3``.
+            rho: Saturated mass density, non-negative.
+            refShearModul: Reference low-strain shear modulus at ``refPress``,
+                strictly positive.
+            refBulkModul: Reference bulk modulus at ``refPress``, strictly
+                positive.
+            frictionAng: Friction angle in degrees on the ``mType`` stress
+                path, in ``(0, 90)``.
+            peakShearStra: Octahedral shear strain at peak strength, strictly
+                positive.
+            refPress: Reference mean effective confining pressure, strictly
+                positive.
+            pressDependCoe: Non-negative coefficient of the moduli's
+                dependence on confinement.
+            PTAng: Phase-transformation angle in degrees, in ``(0, 90]``.
+            mType: Stress path of the friction angles: ``0`` triaxial
+                compression, ``1`` triaxial extension, ``2`` direct shear.
+            ca: First contraction parameter.
+            cb: Second contraction parameter.
+            cc: Third contraction parameter.
+            cd: Fourth contraction parameter.
+            ce: Fifth contraction parameter.
+            da: First dilation parameter.
+            db: Second dilation parameter.
+            dc: Third dilation parameter.
+            noYieldSurf: Surface count or negative custom-backbone selector,
+                non-zero and less than ``40`` in magnitude.
+            pairs: Custom backbone data required when ``noYieldSurf < 0``.
+            liquefac1: Damage parameter of the permanent shear strain
+                accumulated with the dilation history.
+            liquefac2: Damage parameter of the permanent shear strain
+                accumulated with the load reversals.
+            pa: Atmospheric pressure, strictly positive.
+            c: Cohesion, non-negative.
+
+        Raises:
+            ValueError: If a supplied parameter fails component validation.
+            ValueError: If a numeric value cannot be converted correctly or is
+                not finite.
+            ValueError: If any validated value falls outside the supported range.
+            ValueError: If ``pairs`` is malformed or invalid when required.
+
+        Returns:
+            material (PressureDependMultiYield03Material): Registered material with a model-local tag.
+
+        Note:
+            name overrides user_name when non-None. Missing required keywords and
+            unknown keywords raise TypeError at this factory boundary.
+        """
+        material = PressureDependMultiYield03Material(
+            user_name=user_name if name is None else name,
+            nd=nd,
+            rho=rho,
+            refShearModul=refShearModul,
+            refBulkModul=refBulkModul,
+            frictionAng=frictionAng,
+            peakShearStra=peakShearStra,
+            refPress=refPress,
+            pressDependCoe=pressDependCoe,
+            PTAng=PTAng,
+            mType=mType,
+            ca=ca,
+            cb=cb,
+            cc=cc,
+            cd=cd,
+            ce=ce,
+            da=da,
+            db=db,
+            dc=dc,
+            noYieldSurf=noYieldSurf,
+            pairs=pairs,
+            liquefac1=liquefac1,
+            liquefac2=liquefac2,
+            pa=pa,
+            c=c,
+        )
+        self._manager.add(material)
+        return material
+
     def pressure_independ_multi_yield(
         self,
         user_name: str = "Unnamed",
@@ -392,6 +626,110 @@ class NDMaterialManager:
             pressDependCoe=pressDependCoe,
             noYieldSurf=noYieldSurf,
             pairs=pairs,
+        )
+        self._manager.add(material)
+        return material
+
+    def manzari_dafalias(
+        self,
+        user_name: str = "Unnamed",
+        *,
+        G0: float,
+        nu: float,
+        e_init: float,
+        Mc: float,
+        c: float,
+        lambda_c: float,
+        e0: float,
+        ksi: float,
+        P_atm: float,
+        m: float,
+        h0: float,
+        Ch: float,
+        nb: float,
+        A0: float,
+        nd: float,
+        z_max: float,
+        cz: float,
+        Rho: float,
+        IntScheme: int = 1,
+        TanType: int = 0,
+        JacoType: int = 1,
+        TolF: float = 1.0e-7,
+        TolR: float = 1.0e-7,
+        name: str | None = None,
+    ) -> ManzariDafaliasMaterial:
+        """Create a ManzariDafalias sand material with validated parameters.
+
+        Args:
+            user_name: Label placed in the trailing Tcl comment once managed.
+            G0: Dimensionless shear modulus constant, strictly positive.
+            nu: Poisson's ratio, in ``(-1, 0.5)``.
+            e_init: Initial void ratio, strictly positive.
+            Mc: Critical-state stress ratio in triaxial compression, strictly
+                positive.
+            c: Ratio of the critical-state stress ratios in extension and in
+                compression, strictly positive.
+            lambda_c: Critical-state line constant.
+            e0: Void ratio of the critical-state line at zero pressure.
+            ksi: Critical-state line exponent.
+            P_atm: Atmospheric pressure, strictly positive.
+            m: Opening of the yield cone, non-negative.
+            h0: Plastic modulus constant.
+            Ch: Plastic modulus constant.
+            nb: Bounding-surface constant.
+            A0: Dilatancy constant.
+            nd: Dilatancy-surface constant.
+            z_max: Largest value of the fabric-dilatancy tensor.
+            cz: Rate of evolution of the fabric-dilatancy tensor.
+            Rho: Mass density, non-negative.
+            IntScheme: Integration scheme of the constitutive update, ``1``
+                for modified Euler with error control.
+            TanType: Tangent: ``0`` elastic, ``1`` continuum elastoplastic,
+                ``2`` consistent elastoplastic.
+            JacoType: Jacobian of the implicit update: ``0`` finite
+                differences, ``1`` analytical.
+            TolF: Tolerance on the yield function, strictly positive.
+            TolR: Tolerance on the residual, strictly positive.
+
+        Raises:
+            ValueError: If a supplied parameter fails component validation.
+            ValueError: If a numeric value cannot be converted correctly or is
+                not finite.
+            ValueError: If any validated value falls outside the supported range.
+
+        Returns:
+            material (ManzariDafaliasMaterial): Registered material with a model-local tag.
+
+        Note:
+            name overrides user_name when non-None. Missing required keywords and
+            unknown keywords raise TypeError at this factory boundary.
+        """
+        material = ManzariDafaliasMaterial(
+            user_name=user_name if name is None else name,
+            G0=G0,
+            nu=nu,
+            e_init=e_init,
+            Mc=Mc,
+            c=c,
+            lambda_c=lambda_c,
+            e0=e0,
+            ksi=ksi,
+            P_atm=P_atm,
+            m=m,
+            h0=h0,
+            Ch=Ch,
+            nb=nb,
+            A0=A0,
+            nd=nd,
+            z_max=z_max,
+            cz=cz,
+            Rho=Rho,
+            IntScheme=IntScheme,
+            TanType=TanType,
+            JacoType=JacoType,
+            TolF=TolF,
+            TolR=TolR,
         )
         self._manager.add(material)
         return material

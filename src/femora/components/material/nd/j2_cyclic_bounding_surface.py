@@ -9,9 +9,13 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict
+import math
+from typing import TYPE_CHECKING, Any, Dict
 
 from femora.core.material_base import Material
+
+if TYPE_CHECKING:
+    from femora.io.model_file import ModelFileGroup
 
 
 class J2CyclicBoundingSurfaceMaterial(Material):
@@ -157,6 +161,37 @@ class J2CyclicBoundingSurfaceMaterial(Material):
             f"{self.material_type} J2CyclicBoundingSurface "
             f"{self._require_tag()} {params_str}; # {self.user_name}"
         )
+
+    def export(self, out: ModelFileGroup) -> None:
+        """Write this material into its group of the model file.
+
+        The attributes carry the parameter names of this component, every
+        value as a real number. ``Den`` and ``h0`` are the arguments that
+        OpenSees' usage line calls ``rho`` (the mass density) and ``k_in``.
+
+        Args:
+            out: Group ``/materials/nd/<tag>`` of the model file.
+
+        Raises:
+            ValueError: If a parameter is not finite, or if ``h``, ``m``,
+                ``h0`` or ``chi`` is negative, which the model file does not
+                accept.
+        """
+        p = self.params
+        reals = ("G", "K", "Su", "Den", "h", "m", "h0", "chi", "beta")
+        for key in reals:
+            if not math.isfinite(p[key]):
+                raise ValueError(
+                    f"J2CyclicBoundingSurface material '{self.user_name}': '{key}' = "
+                    f"{p[key]} must be finite in the model file."
+                )
+        for key in ("h", "m", "h0", "chi"):
+            if p[key] < 0:
+                raise ValueError(
+                    f"J2CyclicBoundingSurface material '{self.user_name}': '{key}' = "
+                    f"{p[key]} must not be negative in the model file."
+                )
+        out.attributes(type="J2CyclicBoundingSurface", **{key: float(p[key]) for key in reals})
 
     def updateMaterialStage(self, state: str) -> str:
         """Emit Tcl to switch elastic versus plastic modulus stages.

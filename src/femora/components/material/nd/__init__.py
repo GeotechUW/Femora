@@ -20,8 +20,15 @@ from femora.components.material.nd.elastic_isotropic import ElasticIsotropicMate
 from femora.components.material.nd.j2_cyclic_bounding_surface import (
     J2CyclicBoundingSurfaceMaterial,
 )
+from femora.components.material.nd.manzari_dafalias import ManzariDafaliasMaterial
 from femora.components.material.nd.pressure_depend_multi_yield import (
     PressureDependMultiYieldMaterial,
+)
+from femora.components.material.nd.pressure_depend_multi_yield02 import (
+    PressureDependMultiYield02Material,
+)
+from femora.components.material.nd.pressure_depend_multi_yield03 import (
+    PressureDependMultiYield03Material,
 )
 from femora.components.material.nd.pressure_independ_multi_yield import (
     PressureIndependMultiYieldMaterial,
@@ -31,6 +38,9 @@ __all__ = [
     "DruckerPragerMaterial",
     "ElasticIsotropicMaterial",
     "J2CyclicBoundingSurfaceMaterial",
+    "ManzariDafaliasMaterial",
+    "PressureDependMultiYield02Material",
+    "PressureDependMultiYield03Material",
     "PressureDependMultiYieldMaterial",
     "PressureIndependMultiYieldMaterial",
 ]

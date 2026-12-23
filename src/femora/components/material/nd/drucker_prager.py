@@ -9,9 +9,13 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict
+import math
+from typing import TYPE_CHECKING, Any, Dict
 
 from femora.core.material_base import Material
+
+if TYPE_CHECKING:
+    from femora.io.model_file import ModelFileGroup
 
 
 class DruckerPragerMaterial(Material):
@@ -234,6 +238,39 @@ class DruckerPragerMaterial(Material):
             f"{self.material_type} DruckerPrager "
             f"{self._require_tag()} {params_str}; # {self.user_name}"
         )
+
+    def export(self, out: ModelFileGroup) -> None:
+        """Write this material into its group of the model file.
+
+        The attributes carry the parameter names of this component, every
+        value as a real number: ``rho`` and ``rhoBar`` are the friction
+        parameters of the yield surface and the plastic potential, and
+        ``density`` is the mass density.
+
+        Args:
+            out: Group ``/materials/nd/<tag>`` of the model file.
+
+        Raises:
+            ValueError: If a parameter is not finite, or if ``atmPressure`` is
+                not positive, which the model file does not accept.
+        """
+        p = self.params
+        reals = (
+            "k", "G", "sigmaY", "rho", "rhoBar", "Kinf", "Ko", "delta1",
+            "delta2", "H", "theta", "density", "atmPressure",
+        )
+        for key in reals:
+            if not math.isfinite(p[key]):
+                raise ValueError(
+                    f"DruckerPrager material '{self.user_name}': '{key}' = {p[key]} "
+                    "must be finite in the model file."
+                )
+        if p["atmPressure"] <= 0:
+            raise ValueError(
+                f"DruckerPrager material '{self.user_name}': 'atmPressure' = "
+                f"{p['atmPressure']} must be positive in the model file."
+            )
+        out.attributes(type="DruckerPrager", **{key: float(p[key]) for key in reals})
 
 
 __all__ = ["DruckerPragerMaterial"]
