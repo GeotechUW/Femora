@@ -2465,6 +2465,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../components/material/nd/ManzariDafaliasMaterial/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ManzariDafaliasMaterial
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../components/material/nd/PressureDependMultiYieldMaterial/" class="md-nav__link">
         
   
@@ -2473,6 +2501,62 @@
     
   
     PressureDependMultiYieldMaterial
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../components/material/nd/PressureDependMultiYield02Material/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PressureDependMultiYield02Material
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../components/material/nd/PressureDependMultiYield03Material/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    PressureDependMultiYield03Material
   
 
     
@@ -4202,34 +4286,6 @@
     
   
     GhostNodeElement
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../components/element/ZeroLengthContactASDimplex/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    ZeroLengthContactASDimplex
   
 
     
@@ -11066,17 +11122,6 @@
     <span class="md-ellipsis">
       
         embedded_node_contact
-      
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#femora.core.special_element_manager.SpecialElementManager.zero_length_contact" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        zero_length_contact
       
     </span>
   </a>
@@ -19310,17 +19355,6 @@
   
 </li>
         
-          <li class="md-nav__item">
-  <a href="#femora.core.special_element_manager.SpecialElementManager.zero_length_contact" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        zero_length_contact
-      
-    </span>
-  </a>
-  
-</li>
-        
       </ul>
     </nav>
   
@@ -19416,14 +19450,6 @@ compatible DOFs, geometry, penalty parameters, and solver capabilities.</p>
               <td>
                 <div class="doc-md-description">
                   <p>Register an embedded-node contact definition.</p>
-                </div>
-              </td>
-            </tr>
-            <tr class="doc-section-item">
-              <td><code><a class="autorefs autorefs-internal" title="zero_length_contact (femora.core.special_element_manager.SpecialElementManager.zero_length_contact)" href="#femora.core.special_element_manager.SpecialElementManager.zero_length_contact">zero_length_contact</a></code></td>
-              <td>
-                <div class="doc-md-description">
-                  <p>Create a ZeroLengthContactASDimplex element with validated contact inputs.</p>
                 </div>
               </td>
             </tr>
@@ -19896,201 +19922,6 @@ modeler's responsibility; constructor errors propagate.</p>
 
 </div>
 
-<div class="doc doc-object doc-function">
-
-
-<h4 id="femora.core.special_element_manager.SpecialElementManager.zero_length_contact" class="doc doc-heading">
-            <span class="doc doc-object-name doc-function-name">zero_length_contact</span>
-
-
-</h4>
-<div class="doc-signature highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nf">zero_length_contact</span><span class="p">(</span><span class="n">ndof</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">Kn</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">Kt</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="n">mu</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">material</span><span class="p">:</span> <span class="n">Material</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">orient</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">intType</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">0</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ZeroLengthContactASDimplex</span>
-</code></pre></div>
-
-    <div class="doc doc-contents ">
-
-        <p>Create a ZeroLengthContactASDimplex element with validated contact inputs.</p>
-
-
-<p><span class="doc-section-title">Parameters:</span></p>
-    <table>
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Type</th>
-          <th>Description</th>
-          <th>Default</th>
-        </tr>
-      </thead>
-      <tbody>
-          <tr class="doc-section-item">
-            <td>
-                <code>ndof</code>
-            </td>
-            <td>
-                  <code><span title="int">int</span></code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>Number of DOFs per node in the surrounding model (2, 3, 4,
-or 6).</p>
-              </div>
-            </td>
-            <td>
-                <em>required</em>
-            </td>
-          </tr>
-          <tr class="doc-section-item">
-            <td>
-                <code>Kn</code>
-            </td>
-            <td>
-                  <code><span title="float">float</span></code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>Normal contact penalty stiffness. Must be positive.</p>
-              </div>
-            </td>
-            <td>
-                <em>required</em>
-            </td>
-          </tr>
-          <tr class="doc-section-item">
-            <td>
-                <code>Kt</code>
-            </td>
-            <td>
-                  <code><span title="float">float</span></code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>Tangential contact penalty stiffness. Must be positive.</p>
-              </div>
-            </td>
-            <td>
-                <em>required</em>
-            </td>
-          </tr>
-          <tr class="doc-section-item">
-            <td>
-                <code>mu</code>
-            </td>
-            <td>
-                  <code><span title="float">float</span></code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>Mohr-Coulomb friction coefficient. Must be non-negative.</p>
-              </div>
-            </td>
-            <td>
-                <em>required</em>
-            </td>
-          </tr>
-          <tr class="doc-section-item">
-            <td>
-                <code>material</code>
-            </td>
-            <td>
-                  <code><a class="autorefs autorefs-internal" title="Material (femora.core.material_base.Material)" href="../Material/#femora.core.material_base.Material">Material</a> | None</code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>Unused placeholder accepted for base-class compatibility.</p>
-              </div>
-            </td>
-            <td>
-                  <code>None</code>
-            </td>
-          </tr>
-          <tr class="doc-section-item">
-            <td>
-                <code>orient</code>
-            </td>
-            <td>
-                  <code><span title="list">list</span>[<span title="float">float</span>] | None</code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>Optional contact orientation vector <code>[nx, ny, nz]</code>.</p>
-              </div>
-            </td>
-            <td>
-                  <code>None</code>
-            </td>
-          </tr>
-          <tr class="doc-section-item">
-            <td>
-                <code>intType</code>
-            </td>
-            <td>
-                  <code><span title="int">int</span></code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>Contact integration type (<code>0</code> implicit, <code>1</code> IMPL-EX).</p>
-              </div>
-            </td>
-            <td>
-                  <code>0</code>
-            </td>
-          </tr>
-      </tbody>
-    </table>
-
-
-<p><span class="doc-section-title">Raises:</span></p>
-    <table>
-      <thead>
-        <tr>
-          <th>Type</th>
-          <th>Description</th>
-        </tr>
-      </thead>
-      <tbody>
-          <tr class="doc-section-item">
-            <td>
-                  <code><span title="ValueError">ValueError</span></code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>If <code>ndof</code> is unsupported or if contact parameters are
-invalid.</p>
-              </div>
-            </td>
-          </tr>
-      </tbody>
-    </table>
-
-
-    <p><span class="doc-section-title">Returns:</span></p>
-    <table>
-      <thead>
-        <tr>
-<th>Name</th>          <th>Type</th>
-          <th>Description</th>
-        </tr>
-      </thead>
-      <tbody>
-          <tr class="doc-section-item">
-<td><code>component</code></td>            <td>
-                  <code><a class="autorefs autorefs-internal" title="ZeroLengthContactASDimplex (femora.components.element.zero_length_contact.ZeroLengthContactASDimplex)" href="../../components/element/ZeroLengthContactASDimplex/#femora.components.element.zero_length_contact.ZeroLengthContactASDimplex">ZeroLengthContactASDimplex</a></code>
-            </td>
-            <td>
-              <div class="doc-md-description">
-                <p>Registered definition; no solver is launched.</p>
-              </div>
-            </td>
-          </tr>
-      </tbody>
-    </table>
-
-
-    </div>
-
-</div>
-
 
 
   </div>
@@ -20120,7 +19951,7 @@ invalid.</p>
     <span class="md-icon" title="Last update">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 23, 2026 18:00:04 UTC">December 23, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 24, 2026 13:08:38 UTC">December 24, 2026</span>
   </span>
 
     
@@ -20130,7 +19961,7 @@ invalid.</p>
     <span class="md-icon" title="Created">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14.47 15.08 11 13V7h1.5v5.25l3.08 1.83c-.41.28-.79.62-1.11 1m-1.39 4.84c-.36.05-.71.08-1.08.08-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8c0 .37-.03.72-.08 1.08.69.1 1.33.32 1.92.64.1-.56.16-1.13.16-1.72 0-5.5-4.5-10-10-10S2 6.5 2 12s4.47 10 10 10c.59 0 1.16-.06 1.72-.16-.32-.59-.54-1.23-.64-1.92M18 15v3h-3v2h3v3h2v-3h3v-2h-3v-3z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 23, 2026 18:00:04 UTC">December 23, 2026</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="December 24, 2026 13:08:38 UTC">December 24, 2026</span>
   </span>
 
     
