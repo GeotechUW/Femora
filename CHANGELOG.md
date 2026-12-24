@@ -30,6 +30,8 @@ version, and `fm.info()` shows the installed one.
 - Femora no longer installs OpenSees in Google Colab. `runtime.setup("colab")` raises an error
   that says how to use an OpenSees you have installed, and the Colab-only options of
   `runtime.setup()` (`install_dir`, `release_url`, `force`, `timeout`) are removed.
+- The `ZeroLengthContactASDimplex` element and its factory,
+  `model.element.special.zero_length_contact()`. `embedded_node_contact()` stays.
 
 ## 0.3.0 (2026-12-22)
 
