@@ -21,11 +21,14 @@ class ExternalMesh(MeshPart):
 
     This mesh part allows importing custom 3D volume meshes (such as VTK, VTU, or OBJ files)
     via PyVista. It supports scale, rotation, and translation transformations, casting the
-    source mesh to a PyVista UnstructuredGrid for use with 3D brick or PML elements.
+    source mesh to a PyVista UnstructuredGrid for use with 3D brick, PML or tetrahedral
+    elements. Surfaces of quads or of triangles are meshed with shell elements.
 
     Note:
         - Provide either `mesh` (a pre-loaded PyVista DataSet) or `filepath` (path to a mesh file on disk), but not both.
         - The imported mesh is automatically cast to a PyVista UnstructuredGrid format required by Femora.
+        - Every cell must be one of the element: hexahedra, 4-node or 10-node tetrahedra (in VTK's node order),
+          quads or triangles.
 
     Example:
         ```python
@@ -51,7 +54,16 @@ class ExternalMesh(MeshPart):
         "members": ["__init__", "generate_mesh"],
     }
 
-    _compatible_elements = ["stdBrick", "bbarBrick", "SSPbrick", "PML3D"]
+    _compatible_elements = [
+        "stdBrick",
+        "bbarBrick",
+        "SSPbrick",
+        "PML3D",
+        "FourNodeTetrahedron",
+        "TenNodeTetrahedron",
+        "FourNodeShell",
+        "ThreeNodeShell",
+    ]
 
     def __init__(
         self,

@@ -40,10 +40,14 @@ BUILTIN_FAMILIES = {
         "pressure_depend_multi_yield03",
         "pressure_independ_multi_yield",
         "manzari_dafalias",
+        "plastic_damage_concrete",
+        "smeared_rebar",
     ],
     "material.uniaxial": ["elastic", "steel01", "concrete02"],
     "element.beam": ["elastic", "disp", "force", "truss"],
     "element.brick": ["std", "pml3d", "ssp"],
+    "element.tetrahedron": ["four_node", "ten_node"],
+    "element.shell": ["four_node", "three_node"],
     "element.special": [
         "ghost_node",
         "asd_embedded_node",
@@ -60,7 +64,7 @@ BUILTIN_FAMILIES = {
     "section.beam": ["elastic", "uniaxial", "wf2d"],
     "section.composite": ["aggregator", "parallel"],
     "section.fiber": ["section", "rc"],
-    "section.shell": ["elastic_membrane_plate", "plate_fiber"],
+    "section.shell": ["elastic_membrane_plate", "layered", "plate_fiber"],
     "section.special": ["bidirectional", "isolator2spring"],
     "recorder": [
         "node",
@@ -88,6 +92,7 @@ BUILTIN_FAMILIES = {
     ],
     "constraint.mp": ["equal_dof", "rigid_link", "rigid_diaphragm"],
     "meshpart.line": ["single_line", "structured_lines"],
+    "meshpart.surface": ["rectangle", "cylinder"],
     "meshpart.volume": [
         "uniform_rectangular_grid",
         "custom_rectangular_grid",

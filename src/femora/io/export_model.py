@@ -22,6 +22,7 @@ from femora.components.damping.dampings import RayleighDamping, UniformDamping
 from femora.components.element.asd_embedded_node import ASDEmbeddedNodeElement3D
 from femora.components.element.embedded_node_contact import EmbeddedNodeContact3D
 from femora.components.element.ghost_node import GhostNodeElement
+from femora.components.element.ten_node_tetrahedron import TenNodeTetrahedronElement
 from femora.components.interface.embedded_beam_solid_interface import EmbeddedBeamSolidInterface
 from femora.components.interface.embedded_node_interface import EmbeddedNodeInterface
 from femora.core.action_base import Action
@@ -182,7 +183,8 @@ def _write_elements(
 
     Ghost-node and embedded-node definitions write no group: their cells are
     not elements. An embedded-node contact group also holds each element's
-    contact normal, from its constrained node.
+    contact normal, from its constrained node. Nodes are written in the order
+    the solver reads, which for 10-node tetrahedra is not the mesh's.
 
     Args:
         model: Femora Model instance with an assembled mesh.
@@ -210,6 +212,8 @@ def _write_elements(
         group = out.group(f"elements/{index:06d}", femora_tag=int(definition))
         component = model.element.get(int(definition))
         export_component(component, group)
+        if isinstance(component, TenNodeTetrahedronElement):
+            points = points[:, component.NODE_ORDER]
         group.dataset("tags", element_tags[cells], "int32")
         group.dataset("connectivity", node_tags[points], "int32")
         if isinstance(component, EmbeddedNodeContact3D):

@@ -57,13 +57,17 @@ flowchart LR
 
     1D source geometry for piles, columns, beams, braces, and repeated line grids.
 
+-   :material-square-outline: **Surface**
+
+    2D source geometry for walls, slabs, tanks, and tunnel linings.
+
 -   :material-database-import-outline: **General**
 
     Imported or prebuilt mesh data for advanced workflows.
 
 </div>
 
-Each family is available through a namespace under `model.meshpart`, such as `model.meshpart.volume` or `model.meshpart.line`.
+Each family is available through a namespace under `model.meshpart`, such as `model.meshpart.volume`, `model.meshpart.surface` or `model.meshpart.line`.
 
 ---
 
@@ -77,6 +81,7 @@ Use separate mesh parts when different pieces of the model have different roles:
 | --- | --- |
 | Soil layers or zones | Separate volume mesh parts with different materials, density, or mesh spacing. |
 | Piles, beams, columns, or braces | Line mesh parts using beam or line element templates. |
+| Walls, slabs, tanks, or linings | Surface mesh parts using shell element templates. |
 | Complex geometry created elsewhere | Imported general mesh parts. |
 | Already-prepared cell data | Composite mesh parts for advanced workflows. |
 
@@ -178,6 +183,8 @@ You can also use other volume mesh constructors when the geometry or spacing is 
 | `model.meshpart.volume.custom_rectangular_grid(...)` | Structured 3D box with explicit coordinate lists. |
 | `model.meshpart.volume.geometric_rectangular_grid(...)` | Structured 3D box with geometric spacing ratios. |
 
+With a tetrahedral element from `model.element.tetrahedron`, each box of the grid is cut into six tetrahedra. Bricks are the better choice where they fit; `ten_node` tetrahedra are for shapes that bricks cannot mesh, usually through `external_mesh`. The `four_node` tetrahedron has one constant strain and is too stiff in bending and in undrained soil, so use it only to fill small gaps.
+
 ---
 
 ## Mesh Part Examples By Family
@@ -219,9 +226,24 @@ These examples are intentionally small. They show the shape of each API rather t
     )
     ```
 
+=== "Surface"
+
+    ```python
+    wall = model.meshpart.surface.rectangle(
+        user_name="wall",
+        element=shell,
+        origin=[0.0, 0.0, 0.0],
+        edge_1=[6.0, 0.0, 0.0],
+        edge_2=[0.0, 0.0, 3.0],
+        n_1=12,
+        n_2=6,
+    )
+    ```
+
 === "External"
 
     ```python
+    # Hexahedra need a brick, tetrahedra a tetrahedral element, quads and triangles a shell.
     imported = model.meshpart.general.external_mesh(
         user_name="imported_domain",
         element=brick,
@@ -232,7 +254,7 @@ These examples are intentionally small. They show the shape of each API rather t
     ```
 
 ???+ note "Examples assume compatible element templates"
-    The tabbed examples focus on mesh-part creation. Variables such as `beam` and `brick` must be created with element templates compatible with the selected mesh part family.
+    The tabbed examples focus on mesh-part creation. Variables such as `beam`, `brick` and `shell` must be created with element templates compatible with the selected mesh part family.
 
 ---
 
@@ -420,6 +442,60 @@ The older `mass_per_length` argument is kept for compatibility, but new models s
 
 ---
 
+## Surface Mesh Parts
+
+Surface mesh parts are walls, slabs, tanks and tunnel linings. They need a shell element, and the shell element needs a shell section: an elastic one, or layers of concrete and reinforcing bars that crack, yield and crush.
+
+```python
+steel = model.material.uniaxial.steel02(user_name="B420", Fy=4.2e5, E0=2.0e8, b=0.01)
+vertical = model.material.nd.smeared_rebar(user_name="vertical", material=steel, angle=90.0)
+horizontal = model.material.nd.smeared_rebar(user_name="horizontal", material=steel, angle=0.0)
+concrete = model.material.nd.plastic_damage_concrete(
+    user_name="C30",
+    E=3.0e7,
+    nu=0.2,
+    rho=2.4,
+    fc=3.0e4,       # (1)
+    MPa=1000.0,
+    mm=0.001,
+)
+
+mesh = [(vertical, 0.000565), (horizontal, 0.000565)]  # (2)
+reinforced = model.section.shell.layered(
+    user_name="wall_200mm",
+    layers=[(concrete, 0.03), *mesh, *[(concrete, 0.035)] * 4, *reversed(mesh), (concrete, 0.03)],
+)
+
+shell = model.element.shell.four_node(
+    ndof=6,
+    section=reinforced,
+    local_axis=[1.0, 0.0, 0.0],  # (3)
+)
+
+wall = model.meshpart.surface.rectangle(
+    user_name="wall",
+    element=shell,
+    origin=[0.0, 0.0, 0.0],
+    edge_1=[6.0, 0.0, 0.0],
+    edge_2=[0.0, 0.0, 3.0],
+    n_1=12,
+    n_2=6,
+)
+```
+
+1. The concrete's strength is enough: Femora makes the laws in tension and in compression from it. Their formulas hold in MPa and mm, so `MPa` and `mm` say what those units are in the model (here kPa and m).
+2. A layer of bars is as thick as the bars' area per unit width: 113 mm² every 200 mm are 0.565 mm.
+3. The angles of the bars are measured from this direction, here the wall's length.
+
+| Namespace call | Use case |
+| --- | --- |
+| `model.meshpart.surface.rectangle(...)` | A flat wall, slab or inclined plate between two edge vectors. |
+| `model.meshpart.surface.cylinder(...)` | A round wall, tank or lining, or a part of one. |
+
+Cut openings with `wall.remove_cells(...)`. Walls and slabs of one assembly section share the nodes that lie at the same place, so give their meshes the same divisions along common lines. A shell has mass from its section but no weight of its own: apply the weight as nodal loads.
+
+---
+
 ## General Mesh Parts
 
 Not every source geometry is a simple box or line. Femora also supports general mesh sources.
@@ -446,7 +522,7 @@ Femora has different levels of geometry helpers:
 
 | Tool type | What it gives you | Tradeoff |
 | --- | --- | --- |
-| Built-in mesh part classes | Standard volume, line, and imported mesh sources. | Flexible enough for most direct modeling workflows. |
+| Built-in mesh part classes | Standard volume, line, surface, and imported mesh sources. | Flexible enough for most direct modeling workflows. |
 | General/composite mesh parts | Control over imported or already-prepared mesh data. | Requires more care with topology, tags, and metadata. |
 | Higher-level tools | Conventional structures or repeated modeling patterns built from mesh parts. | Faster for supported cases, but restricted by the assumptions of that tool. |
 
@@ -506,7 +582,7 @@ The source mesh is the object you inspect before assembly. The assembled model i
     A mesh part has local mesh data before assembly. Final OpenSees node and element tags are created by the assembler.
 
 ???+ note "Element compatibility matters"
-    A volume mesh needs a compatible solid element template. A line mesh needs a compatible line or beam element template. Femora checks compatibility for many mesh part types, but the modeling choice is still the user's responsibility.
+    A volume mesh needs a compatible solid element template. A line mesh needs a compatible line or beam element template, and a surface mesh a shell. Femora checks compatibility for many mesh part types, but the modeling choice is still the user's responsibility.
 
 ???+ tip "Use mesh parts to keep geometry modular"
     If two regions of a model may need different mesh density, materials, transformations, interfaces, or partitions, they usually deserve separate mesh parts.

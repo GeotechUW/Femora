@@ -15,6 +15,19 @@ version, and `fm.info()` shows the installed one.
   `PressureDependMultiYield02`, `PressureDependMultiYield03` and `ManzariDafalias`, with errors of
   their OpenSees versions corrected. `model.material.nd.pressure_depend_multi_yield02`,
   `pressure_depend_multi_yield03` and `manzari_dafalias` create the last three.
+- Shells for walls, slabs, tanks and tunnel linings: `model.element.shell.four_node` and
+  `three_node` (OpenSees `ASDShellQ4` and `ASDShellT3`), and the mesh parts
+  `model.meshpart.surface.rectangle` and `cylinder`. Their section forces are recorded with the
+  VTKHDF response `shellForce8`.
+- Reinforced concrete walls and slabs that crack, yield and crush:
+  `model.section.shell.layered` stacks layers of `model.material.nd.plastic_damage_concrete`
+  (from the concrete's strength, or by points; OpenSees `ASDConcrete3D`) and of
+  `model.material.nd.smeared_rebar` (OpenSees `PlateRebar`).
+- Tetrahedra for shapes that bricks cannot mesh: `model.element.tetrahedron.ten_node` and
+  `four_node`. The rectangular volume mesh parts cut their boxes into them, and
+  `model.meshpart.general.external_mesh` takes meshes made elsewhere.
+- `Ep_mod` in `model.section.shell.elastic_membrane_plate`: a softer stiffness in bending alone,
+  for cracked slabs.
 
 ### Changed
 

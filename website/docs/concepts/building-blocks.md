@@ -82,7 +82,7 @@ Different element families need different building-block chains. Use the tabs be
 
 === "Solid volume"
 
-    A solid mesh part usually needs an ND material and a brick element template.
+    A solid mesh part usually needs an ND material and a brick element template (or a tetrahedron, for shapes that bricks cannot mesh).
 
     ```text
     ND material -> brick element template -> volume mesh part

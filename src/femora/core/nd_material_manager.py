@@ -7,9 +7,10 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Sequence
 
 if TYPE_CHECKING:
+    from femora.core.material_base import Material
     from femora.core.material_manager import MaterialManager
 
 from femora.components.material.nd import (
@@ -17,10 +18,12 @@ from femora.components.material.nd import (
     ElasticIsotropicMaterial,
     J2CyclicBoundingSurfaceMaterial,
     ManzariDafaliasMaterial,
+    PlasticDamageConcreteMaterial,
     PressureDependMultiYield02Material,
     PressureDependMultiYield03Material,
     PressureDependMultiYieldMaterial,
     PressureIndependMultiYieldMaterial,
+    SmearedRebarMaterial,
 )
 
 
@@ -61,6 +64,8 @@ class NDMaterialManager:
             "pressure_depend_multi_yield03",
             "pressure_independ_multi_yield",
             "manzari_dafalias",
+            "plastic_damage_concrete",
+            "smeared_rebar",
         ],
     }
 
@@ -733,6 +738,130 @@ class NDMaterialManager:
         )
         self._manager.add(material)
         return material
+
+    def plastic_damage_concrete(
+        self,
+        user_name: str = "Unnamed",
+        *,
+        E: float,
+        nu: float,
+        rho: float = 0.0,
+        fc: float | None = None,
+        ft: float | None = None,
+        MPa: float | None = None,
+        mm: float | None = None,
+        tension_strain: Sequence[float] | None = None,
+        tension_stress: Sequence[float] | None = None,
+        tension_damage: Sequence[float] | None = None,
+        compression_strain: Sequence[float] | None = None,
+        compression_stress: Sequence[float] | None = None,
+        compression_damage: Sequence[float] | None = None,
+        lch_ref: float | None = None,
+        Kc: float = 2.0 / 3.0,
+        cdf: float = 0.0,
+        name: str | None = None,
+    ) -> PlasticDamageConcreteMaterial:
+        """Create concrete that cracks and crushes, for layered shell sections.
+
+        Args:
+            user_name: Label placed in the trailing Tcl comment once managed.
+            E: Young's modulus, positive.
+            nu: Poisson's ratio, in ``[0, 0.5)``.
+            rho: Mass density, non-negative.
+            fc: Compressive strength, positive. Needs ``MPa`` and ``mm``.
+            ft: Tensile strength, positive. Only with ``fc``; by default
+                ``0.3 fc^(2/3)`` in MPa.
+            MPa: Value of 1 MPa in the model's units, such as 1000 for kPa.
+            mm: Value of 1 mm in the model's units, such as 0.001 for m.
+            tension_strain: Total strains of the law in tension, growing from
+                point to point. The four strain and stress lists are given
+                together, instead of ``fc``.
+            tension_stress: Stresses at ``tension_strain``.
+            tension_damage: Damage at ``tension_strain``, 0 to 1; by default 0.
+            compression_strain: Total strains of the law in compression, as
+                positive numbers growing from point to point.
+            compression_stress: Stresses at ``compression_strain``, as positive
+                numbers.
+            compression_damage: Damage at ``compression_strain``, 0 to 1; by
+                default 0.
+            lch_ref: Element size to which the laws' softening belongs. By
+                default 100 mm with ``fc``; with laws by points ``None``, which
+                uses the laws as given in every element.
+            Kc: Shape of the failure surface, from 2/3 to 1.
+            cdf: Part of the damage from tension that counts in compression,
+                non-negative.
+
+        Raises:
+            ValueError: If the laws are given both ways or neither, if ``fc``
+                comes without ``MPa`` and ``mm``, or if a value is outside its
+                range.
+
+        Returns:
+            material (PlasticDamageConcreteMaterial): Registered material with a model-local tag.
+
+        Note:
+            name overrides user_name when non-None. Missing required keywords and
+            unknown keywords raise TypeError at this factory boundary.
+        """
+        material = PlasticDamageConcreteMaterial(
+            user_name=user_name if name is None else name,
+            E=E,
+            nu=nu,
+            rho=rho,
+            fc=fc,
+            ft=ft,
+            MPa=MPa,
+            mm=mm,
+            tension_strain=tension_strain,
+            tension_stress=tension_stress,
+            tension_damage=tension_damage,
+            compression_strain=compression_strain,
+            compression_stress=compression_stress,
+            compression_damage=compression_damage,
+            lch_ref=lch_ref,
+            Kc=Kc,
+            cdf=cdf,
+        )
+        self._manager.add(material)
+        return material
+
+    def smeared_rebar(
+        self,
+        user_name: str = "Unnamed",
+        *,
+        material: Material,
+        angle: float,
+        rho: float = 0.0,
+        name: str | None = None,
+    ) -> SmearedRebarMaterial:
+        """Create a layer of parallel reinforcing bars for layered shell sections.
+
+        Args:
+            user_name: Label placed in the trailing Tcl comment once managed.
+            material: Managed uniaxial material of the bars, created before
+                this material.
+            angle: Direction of the bars in degrees from the section's x axis.
+            rho: Mass density of the bars, non-negative.
+
+        Raises:
+            ValueError: If ``material`` is not a uniaxial material, if a value
+                is not finite, or if ``rho`` is negative.
+
+        Returns:
+            material (SmearedRebarMaterial): Registered material with a model-local tag.
+
+        Note:
+            name overrides user_name when non-None. Missing required keywords and
+            unknown keywords raise TypeError at this factory boundary.
+        """
+        bars = SmearedRebarMaterial(
+            user_name=user_name if name is None else name,
+            material=material,
+            angle=angle,
+            rho=rho,
+        )
+        self._manager.add(bars)
+        return bars
 
 
 __all__ = ["NDMaterialManager"]

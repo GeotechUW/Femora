@@ -7,7 +7,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Dict, Optional, Union, Type, cast
+from typing import TYPE_CHECKING, Any, Dict, Optional, Sequence, Tuple, Union, Type, cast
 
 from femora.core.tagging import CompactRetagPolicy
 from femora.core.section_base import Section
@@ -25,6 +25,7 @@ if TYPE_CHECKING:
     from femora.components.section.fiber.section import FiberSection
     from femora.components.section.fiber.rc import RCSection
     from femora.components.section.shell.elastic_membrane_plate import ElasticMembranePlateSection
+    from femora.components.section.shell.layered_shell import LayeredShellSection
     from femora.components.section.shell.plate_fiber import PlateFiberSection
     from femora.components.section.special.bidirectional import BidirectionalSection
     from femora.components.section.special.isolator2spring import Isolator2SpringSection
@@ -290,7 +291,14 @@ class _ShellSectionNamespace:
         self._manager = manager
 
     def elastic_membrane_plate(
-        self, user_name: str = "Unnamed", *, E: float, nu: float, h: float, rho: float
+        self,
+        user_name: str = "Unnamed",
+        *,
+        E: float,
+        nu: float,
+        h: float,
+        rho: float,
+        Ep_mod: float = 1.0,
     ) -> ElasticMembranePlateSection:
         """Create an ElasticMembranePlateSection with validated constants.
 
@@ -300,9 +308,10 @@ class _ShellSectionNamespace:
             nu: Poisson's ratio.
             h: Thickness of the shell.
             rho: Mass density (mass per unit volume).
+            Ep_mod: Young's modulus in bending over ``E``.
 
         Raises:
-            ValueError: If any parameter is not numeric, if E or h are
+            ValueError: If any parameter is not numeric, if E, h or Ep_mod are
                 non-positive, if nu is not in [0, 0.5), or if rho is negative.
 
         Returns:
@@ -311,8 +320,39 @@ class _ShellSectionNamespace:
         return cast(
             "ElasticMembranePlateSection",
             self._manager.create_section(
-                "ElasticMembranePlateSection", user_name=user_name, E=E, nu=nu, h=h, rho=rho
+                "ElasticMembranePlateSection",
+                user_name=user_name,
+                E=E,
+                nu=nu,
+                h=h,
+                rho=rho,
+                Ep_mod=Ep_mod,
             ),
+        )
+
+    def layered(
+        self,
+        user_name: str = "Unnamed",
+        *,
+        layers: Sequence[Tuple[int | str | Material, float]],
+    ) -> LayeredShellSection:
+        """Create a LayeredShellSection, such as a reinforced concrete wall or slab.
+
+        Args:
+            user_name: Unique identifier for the section.
+            layers: Layers as ``(material, thickness)`` pairs from the bottom
+                face to the top face; a material is an object, a tag or a name.
+
+        Raises:
+            ValueError: If there is no layer, if a material cannot be resolved
+                or is not a layer material, or if a thickness is not positive.
+
+        Returns:
+            section (LayeredShellSection): Registered section using the owning Model context.
+        """
+        return cast(
+            "LayeredShellSection",
+            self._manager.create_section("LayeredShell", user_name=user_name, layers=layers),
         )
 
     def plate_fiber(

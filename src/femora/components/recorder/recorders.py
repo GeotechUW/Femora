@@ -5,6 +5,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # =============================================================================
 
+import warnings
 from typing import TYPE_CHECKING, List, Dict, Optional, Union
 
 import numpy as np
@@ -599,7 +600,11 @@ class VTKHDFRecorder(Recorder):
                 resp_types: Requested fields (required). Nodal fields are
                     ``disp``, ``vel``, ``accel``. Element fields are
                     ``force2D``, ``force3D``, ``localForce2D``, ``localForce3D``,
-                    ``stress2D3``, ``strain2D3``, ``stress3D6``, ``strain3D6``.
+                    ``stress2D3``, ``strain2D3``, ``stress3D6``, ``strain3D6``,
+                    ``shellForce8``. The last one is written by ``model.export``
+                    only: the section forces of shells, ``N11 N22 N12 M11 M22
+                    M12 Q13 Q23`` per unit length; the OpenSees Tcl export
+                    leaves it out with a warning.
                     Availability depends on the OpenSees recorder build and
                     each element's implemented responses. Inspect the output
                     datasets to confirm availability; some older binaries
@@ -661,6 +666,7 @@ class VTKHDFRecorder(Recorder):
             "stress2D3", "strain2D3",
             "force2D", "force3D", 
             "localForce2D", "localForce3D",
+            "shellForce8",
         ]
         for resp_type in self.resp_types:
             if resp_type not in valid_resp_types:
@@ -691,7 +697,7 @@ class VTKHDFRecorder(Recorder):
         if self.nodes is not None:
             raise NotImplementedError(
                 f"VTKHDF recorder {self.tag}: a recorder of nodes has no OpenSees form yet; "
-                "write the model for FemoraX with model.export"
+                "use model.run() or model.export() for this model"
             )
         cmd = f"recorder vtkhdf {file_base_name}"
         
@@ -703,7 +709,19 @@ class VTKHDFRecorder(Recorder):
             cmd += f" -rTolDt {self.r_tol_dt}"
 
         # Add response types
-        for resp_type in self.resp_types:
+        resp_types = [resp_type for resp_type in self.resp_types if resp_type != "shellForce8"]
+        if not resp_types:
+            raise NotImplementedError(
+                f"VTKHDF recorder {self.tag}: shellForce8 has no OpenSees form; "
+                "use model.run() or model.export() for this model"
+            )
+        if len(resp_types) < len(self.resp_types):
+            warnings.warn(
+                f"VTKHDF recorder {self.tag}: OpenSees' VTKHDF recorder has no section forces of "
+                "shells; shellForce8 is left out of the Tcl",
+                stacklevel=2,
+            )
+        for resp_type in resp_types:
             cmd += f" {resp_type}"
 
         if self.region is not None:

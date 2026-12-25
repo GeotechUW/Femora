@@ -191,6 +191,8 @@ GROUPED_PACKAGE_TITLES: dict[str, dict[str, str]] = {
     "femora.components.element": {
         "beam": "─ beam",
         "brick": "▣ brick",
+        "tetrahedron": "△ tetrahedron",
+        "shell": "▱ shell",
         "quad": "▭ quad",
         "special": "✦ special",
     },
@@ -549,6 +551,8 @@ def parse_element_manager_groups() -> dict[str, str]:
     manager_files = {
         "beam": src_root / "femora" / "core" / "beam_element_manager.py",
         "brick": src_root / "femora" / "core" / "brick_element_manager.py",
+        "tetrahedron": src_root / "femora" / "core" / "tetrahedron_element_manager.py",
+        "shell": src_root / "femora" / "core" / "shell_element_manager.py",
         "special": src_root / "femora" / "core" / "special_element_manager.py",
     }
     grouped_modules: dict[str, str] = {}
@@ -756,7 +760,7 @@ CORE_GROUPS = {
     "materials": ("material_manager", "nd_material_manager", "uniaxial_material_manager", "material_base"),
     "sections": ("section_manager", "section_base"),
     "transformations": ("transformation_manager", "transformation_base"),
-    "elements": ("element_manager", "beam_element_manager", "brick_element_manager", "special_element_manager", "element_base"),
+    "elements": ("element_manager", "beam_element_manager", "brick_element_manager", "tetrahedron_element_manager", "shell_element_manager", "special_element_manager", "element_base"),
     "damping": ("damping_manager", "damping_base"),
     "regions": ("region_manager", "region_base"),
     "mesh parts": ("meshpart_manager", "meshpart_base", "line_meshpart_base"),

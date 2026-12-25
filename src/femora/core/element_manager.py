@@ -12,8 +12,10 @@ from typing import TYPE_CHECKING, Dict, Iterator, Optional, List, Union
 from femora.core.element_base import Element
 from femora.core.beam_element_manager import BeamElementManager
 from femora.core.brick_element_manager import BrickElementManager
+from femora.core.shell_element_manager import ShellElementManager
 from femora.core.special_element_manager import SpecialElementManager
 from femora.core.tagging import CompactRetagPolicy
+from femora.core.tetrahedron_element_manager import TetrahedronElementManager
 from femora.core.material_base import Material
 from femora.core.section_base import Section
 from femora.core.transformation_base import GeometricTransformation
@@ -33,6 +35,8 @@ class ElementManager:
     Attributes:
         beam (BeamElementManager): Beam-column and truss factories.
         brick (BrickElementManager): Three-dimensional continuum factories.
+        tetrahedron (TetrahedronElementManager): Tetrahedral continuum factories.
+        shell (ShellElementManager): Wall, slab and lining factories.
         special (SpecialElementManager): Auxiliary and contact element factories.
 
     Example:
@@ -78,6 +82,8 @@ class ElementManager:
         # Initialize namespaces
         self.beam = BeamElementManager(self)
         self.brick = BrickElementManager(self)
+        self.tetrahedron = TetrahedronElementManager(self)
+        self.shell = ShellElementManager(self)
         self.special = SpecialElementManager(self)
 
     # ------------------------------------------------------------------

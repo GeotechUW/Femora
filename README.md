@@ -24,8 +24,9 @@ exported as an OpenSees Tcl script.
 
 - **Models from reusable parts.** Mesh parts for soil, beams and structures, assembled into one
   model and inspected in 3D with PyVista while you write the script.
-- **Soil and structures.** Brick elements, elastic and multi-yield soil materials, beams and
-  braces with fiber sections, embedded piles and foundations with contact and separation.
+- **Soil and structures.** Brick and tetrahedral elements, elastic and multi-yield soil
+  materials, beams and braces with fiber sections, walls and slabs of reinforced concrete,
+  embedded piles and foundations with contact and separation.
 - **Earthquake input.** Base excitation, the Domain Reduction Method (DRM) and absorbing
   boundaries (PML and damping layers).
 - **Staged analyses.** Gravity, construction in stages, pushovers and dynamic shaking, written

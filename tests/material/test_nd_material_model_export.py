@@ -79,7 +79,7 @@ def test_model_export_writes_each_soil_material(tmp_path, factory):
     model, soil = _column(tmp_path, factory, params)
     assert model.export() is True
     with h5py.File(tmp_path / f"column_{factory}.femorax.h5", "r") as f:
-        assert tuple(f.attrs["schema_version"]) == SCHEMA_VERSION == (1, 22)
+        assert tuple(f.attrs["schema_version"]) == SCHEMA_VERSION >= (1, 22)
         group = f[f"materials/nd/{soil.tag}"]
         assert group.attrs["type"] == kind
         assert group.attrs["femora_name"] == "soil"

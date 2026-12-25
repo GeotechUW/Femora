@@ -21,6 +21,8 @@ if TYPE_CHECKING:
     from femora.components.mesh.general_meshparts import ExternalMesh
     from femora.components.mesh.line_meshparts import SingleLineMesh
     from femora.components.mesh.line_meshparts import StructuredLineMesh
+    from femora.components.mesh.surface_meshparts import CylindricalSurface
+    from femora.components.mesh.surface_meshparts import RectangularSurface
     from femora.components.mesh.volume_meshparts import CustomRectangularGrid3D
     from femora.components.mesh.volume_meshparts import GeometricStructuredRectangular3D
     from femora.components.mesh.volume_meshparts import StructuredRectangular3D
@@ -203,11 +205,120 @@ class LineMeshNamespace(_MeshPartNamespace):
         return component
 
 
+class SurfaceMeshNamespace(_MeshPartNamespace):
+    """Surface-mesh factories accessed through ``model.meshpart.surface``.
+
+    Surfaces are walls, slabs, tanks and linings meshed with the shell elements
+    of ``model.element.shell``: quads for the 4-node shell, two triangles per
+    quad for the 3-node one. Coordinates use model length units, and the
+    numbers of divisions count elements, not points. Returned parts are
+    registered by name; geometry/element validation errors propagate from the
+    concrete mesh constructors.
+    """
+
+    __doc_controls__ = {"summary": True, "members": ["rectangle", "cylinder"]}
+
+    def rectangle(
+        self,
+        user_name: str,
+        element: Element,
+        region: Optional[RegionBase] = None,
+        *,
+        origin: ArrayLike,
+        edge_1: ArrayLike,
+        edge_2: ArrayLike,
+        n_1: int,
+        n_2: int,
+    ) -> RectangularSurface:
+        """Generate and register a flat wall or slab between two edge vectors.
+
+        Args:
+            user_name (str): Unique part name.
+            element (Element): Shell element definition.
+            region (RegionBase | None): Region; None uses the global region.
+            origin (ArrayLike): Corner ``[x, y, z]`` where both edges start.
+            edge_1 (ArrayLike): Vector along the first edge, as long as it.
+            edge_2 (ArrayLike): Vector along the second edge, as long as it.
+            n_1 (int): Number of elements along the first edge.
+            n_2 (int): Number of elements along the second edge.
+
+        Returns:
+            part (MeshPart): Generated part. The shells' normal is ``edge_1``
+                crossed with ``edge_2``; openings are cut with ``remove_cells``.
+        """
+        from femora.components.mesh.surface_meshparts import RectangularSurface
+
+        component = RectangularSurface(
+            user_name,
+            element,
+            region,
+            origin=origin,
+            edge_1=edge_1,
+            edge_2=edge_2,
+            n_1=n_1,
+            n_2=n_2,
+        )
+        self._manager.add(component)
+        return component
+
+    def cylinder(
+        self,
+        user_name: str,
+        element: Element,
+        region: Optional[RegionBase] = None,
+        *,
+        base: ArrayLike,
+        axis: ArrayLike,
+        radius: float,
+        n_around: int,
+        n_along: int,
+        start_angle: float = 0.0,
+        end_angle: float = 360.0,
+    ) -> CylindricalSurface:
+        """Generate and register a round wall, tank or tunnel lining.
+
+        Args:
+            user_name (str): Unique part name.
+            element (Element): Shell element definition.
+            region (RegionBase | None): Region; None uses the global region.
+            base (ArrayLike): Center ``[x, y, z]`` of the cylinder's first end.
+            axis (ArrayLike): Vector from the first end to the other, as long
+                as the cylinder.
+            radius (float): Radius of the shell's middle surface.
+            n_around (int): Number of elements around the axis.
+            n_along (int): Number of elements along the axis.
+            start_angle (float): Angle in degrees where the surface starts,
+                from the global x axis (y for a cylinder along x).
+            end_angle (float): Angle in degrees where it ends.
+
+        Returns:
+            part (MeshPart): Generated part, closed without a seam for a whole
+                turn. The shells' normal points away from the axis.
+        """
+        from femora.components.mesh.surface_meshparts import CylindricalSurface
+
+        component = CylindricalSurface(
+            user_name,
+            element,
+            region,
+            base=base,
+            axis=axis,
+            radius=radius,
+            n_around=n_around,
+            n_along=n_along,
+            start_angle=start_angle,
+            end_angle=end_angle,
+        )
+        self._manager.add(component)
+        return component
+
+
 class VolumeMeshNamespace(_MeshPartNamespace):
     """Volume-mesh factories accessed through ``model.meshpart.volume``.
 
     Bounds and coordinates use model length units. Rectangular subdivision
-    counts specify cells, not points. Returned parts are registered by name;
+    counts specify cells, not points; with a tetrahedral element each cell is
+    cut into six tetrahedra. Returned parts are registered by name;
     geometry/element validation errors propagate from concrete mesh constructors.
     """
 
@@ -236,7 +347,7 @@ class VolumeMeshNamespace(_MeshPartNamespace):
         ny: int,
         nz: int,
     ) -> StructuredRectangular3D:
-        """Generate and register a uniform rectangular Hex8 volume mesh.
+        """Generate and register a uniform rectangular volume mesh.
 
         Args:
             user_name (str): Unique part name.
@@ -490,6 +601,7 @@ class MeshPartManager:
 
     Attributes:
         line (LineMeshNamespace): Single-line and structured-line factories.
+        surface (SurfaceMeshNamespace): Walls, slabs, tanks and linings of shells.
         volume (VolumeMeshNamespace): Rectangular and radial volume meshes.
         general (GeneralMeshNamespace): External and composite meshes.
 
@@ -546,6 +658,7 @@ class MeshPartManager:
         self._start_tag = 1
         self._tagging = CompactRetagPolicy[MeshPart]()
         self.line = LineMeshNamespace(self)
+        self.surface = SurfaceMeshNamespace(self)
         self.volume = VolumeMeshNamespace(self)
         self.general = GeneralMeshNamespace(self)
 

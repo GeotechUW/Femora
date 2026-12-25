@@ -274,7 +274,11 @@ class RecorderManager:
             resp_types: Requested fields (required). Nodal fields are
                 ``disp``, ``vel``, ``accel``. Element fields are
                 ``force2D``, ``force3D``, ``localForce2D``, ``localForce3D``,
-                ``stress2D3``, ``strain2D3``, ``stress3D6``, ``strain3D6``.
+                ``stress2D3``, ``strain2D3``, ``stress3D6``, ``strain3D6``,
+                ``shellForce8``. The last one is written by ``model.export``
+                only: the section forces of shells, ``N11 N22 N12 M11 M22
+                M12 Q13 Q23`` per unit length; the OpenSees Tcl export
+                leaves it out with a warning.
                 Availability depends on the OpenSees recorder build and
                 each element's implemented responses. Inspect the output
                 datasets to confirm availability; some older binaries

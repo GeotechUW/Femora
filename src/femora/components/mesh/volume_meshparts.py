@@ -9,6 +9,7 @@ import numpy as np
 import pyvista as pv
 from typing import Optional
 
+from femora.components.mesh._cells import volume_cells
 from femora.core.element_base import Element
 from femora.core.meshpart_base import MeshPart
 from femora.core.region_base import RegionBase
@@ -47,7 +48,14 @@ class StructuredRectangular3D(MeshPart):
         "members": ["__init__", "generate_mesh"],
     }
 
-    _compatible_elements = ["stdBrick", "bbarBrick", "SSPbrick", "PML3D"]
+    _compatible_elements = [
+        "stdBrick",
+        "bbarBrick",
+        "SSPbrick",
+        "PML3D",
+        "FourNodeTetrahedron",
+        "TenNodeTetrahedron",
+    ]
 
     def __init__(
         self,
@@ -127,7 +135,7 @@ class StructuredRectangular3D(MeshPart):
         Y = np.linspace(self.y_min, self.y_max, self.ny + 1)
         Z = np.linspace(self.z_min, self.z_max, self.nz + 1)
         X, Y, Z = np.meshgrid(X, Y, Z, indexing='ij')
-        self.mesh = pv.StructuredGrid(X, Y, Z).cast_to_unstructured_grid()
+        self.mesh = volume_cells(pv.StructuredGrid(X, Y, Z).cast_to_unstructured_grid(), self.element)
         return self.mesh
 
     @classmethod
@@ -175,7 +183,14 @@ class CustomRectangularGrid3D(MeshPart):
         "members": ["__init__", "generate_mesh"],
     }
 
-    _compatible_elements = ["stdBrick", "bbarBrick", "SSPbrick", "PML3D"]
+    _compatible_elements = [
+        "stdBrick",
+        "bbarBrick",
+        "SSPbrick",
+        "PML3D",
+        "FourNodeTetrahedron",
+        "TenNodeTetrahedron",
+    ]
 
     def __init__(
         self,
@@ -236,7 +251,7 @@ class CustomRectangularGrid3D(MeshPart):
         y = np.asarray(self.y_coords, dtype=float)
         z = np.asarray(self.z_coords, dtype=float)
         X, Y, Z = np.meshgrid(x, y, z, indexing='ij')
-        self.mesh = pv.StructuredGrid(X, Y, Z).cast_to_unstructured_grid()
+        self.mesh = volume_cells(pv.StructuredGrid(X, Y, Z).cast_to_unstructured_grid(), self.element)
         return self.mesh
 
     @classmethod
@@ -287,7 +302,14 @@ class GeometricStructuredRectangular3D(MeshPart):
         "members": ["__init__", "generate_mesh"],
     }
 
-    _compatible_elements = ["stdBrick", "bbarBrick", "SSPbrick", "PML3D"]
+    _compatible_elements = [
+        "stdBrick",
+        "bbarBrick",
+        "SSPbrick",
+        "PML3D",
+        "FourNodeTetrahedron",
+        "TenNodeTetrahedron",
+    ]
 
     def __init__(
         self,
@@ -417,7 +439,7 @@ class GeometricStructuredRectangular3D(MeshPart):
         y = self.custom_linspace(self.y_min, self.y_max, self.ny, self.y_ratio)
         z = self.custom_linspace(self.z_min, self.z_max, self.nz, self.z_ratio)
         X, Y, Z = np.meshgrid(x, y, z, indexing='ij')
-        self.mesh = pv.StructuredGrid(X, Y, Z).cast_to_unstructured_grid()
+        self.mesh = volume_cells(pv.StructuredGrid(X, Y, Z).cast_to_unstructured_grid(), self.element)
         return self.mesh
 
     @classmethod
