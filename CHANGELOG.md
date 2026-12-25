@@ -3,7 +3,7 @@
 What changed in each version of Femora, newest first. `pip install -U femora` installs the latest
 version, and `fm.info()` shows the installed one.
 
-## Unreleased
+## 0.4.0 (2026-12-25)
 
 ### Added
 
@@ -18,7 +18,7 @@ version, and `fm.info()` shows the installed one.
 - Shells for walls, slabs, tanks and tunnel linings: `model.element.shell.four_node` and
   `three_node` (OpenSees `ASDShellQ4` and `ASDShellT3`), and the mesh parts
   `model.meshpart.surface.rectangle` and `cylinder`. Their section forces are recorded with the
-  VTKHDF response `shellForce8`.
+  VTKHDF response `shellForce8`. Uniform damping (`model.damping.uniform`) acts on them too.
 - Reinforced concrete walls and slabs that crack, yield and crush:
   `model.section.shell.layered` stacks layers of `model.material.nd.plastic_damage_concrete`
   (from the concrete's strength, or by points; OpenSees `ASDConcrete3D`) and of
@@ -31,6 +31,9 @@ version, and `fm.info()` shows the installed one.
 
 ### Changed
 
+- Analyses run much faster, above all explicit ones with soils that yield. A run with a million
+  bricks of yielding sand (gravity, then 2 s of shaking) takes 9 s instead of 124 s on an NVIDIA
+  H200, and one with 216,000 bricks takes 11 s instead of 41 s on 72 CPU cores.
 - `fm.info()` shows where analyses run (the CPU and its threads, or the GPU) and the thread
   pinning. The build details are shown with `fm.info(details=True)`.
 - The boundary absorber shows one progress bar that redraws in place in Jupyter and Colab, like
