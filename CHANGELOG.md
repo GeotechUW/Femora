@@ -3,7 +3,7 @@
 What changed in each version of Femora, newest first. `pip install -U femora` installs the latest
 version, and `fm.info()` shows the installed one.
 
-## 0.4.0 (2026-12-25)
+## 0.4.0 (2026-12-26)
 
 ### Added
 
