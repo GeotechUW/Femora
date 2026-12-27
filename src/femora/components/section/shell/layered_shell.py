@@ -31,7 +31,8 @@ class LayeredShellSection(Section):
     Note:
         - A layer's material is a concrete
           (``model.material.nd.plastic_damage_concrete``), a layer of bars
-          (``model.material.nd.smeared_rebar``) or an elastic one
+          (``model.material.nd.smeared_rebar``), a yielding steel plate
+          (``model.material.nd.plastic_steel``) or an elastic one
           (``model.material.nd.elastic_isotropic``).
         - Every layer has one integration point at its middle: use about eight
           concrete layers for a section that bends.
@@ -67,7 +68,7 @@ class LayeredShellSection(Section):
         "members": ["__init__", "thickness"],
     }
 
-    _LAYER_MATERIALS = ("PlasticDamageConcrete", "SmearedRebar", "ElasticIsotropic")
+    _LAYER_MATERIALS = ("PlasticDamageConcrete", "SmearedRebar", "PlasticSteel", "ElasticIsotropic")
 
     def __init__(
         self,

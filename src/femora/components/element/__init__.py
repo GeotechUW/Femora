@@ -31,3 +31,5 @@ from .force_beam_column import ForceBeamColumnElement
 from .elastic_beam_column import ElasticBeamColumnElement
 from .ghost_node import GhostNodeElement
 from .truss import TrussElement
+from .cable import CableElement
+from .link import LinkElement

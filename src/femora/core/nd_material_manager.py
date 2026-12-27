@@ -19,6 +19,7 @@ from femora.components.material.nd import (
     J2CyclicBoundingSurfaceMaterial,
     ManzariDafaliasMaterial,
     PlasticDamageConcreteMaterial,
+    PlasticSteelMaterial,
     PressureDependMultiYield02Material,
     PressureDependMultiYield03Material,
     PressureDependMultiYieldMaterial,
@@ -66,6 +67,7 @@ class NDMaterialManager:
             "manzari_dafalias",
             "plastic_damage_concrete",
             "smeared_rebar",
+            "plastic_steel",
         ],
     }
 
@@ -862,6 +864,52 @@ class NDMaterialManager:
         )
         self._manager.add(bars)
         return bars
+
+    def plastic_steel(
+        self,
+        user_name: str = "Unnamed",
+        *,
+        E: float,
+        nu: float,
+        fy: float,
+        Hiso: float = 0.0,
+        Hkin: float = 0.0,
+        rho: float = 0.0,
+        name: str | None = None,
+    ) -> PlasticSteelMaterial:
+        """Create a yielding steel for the plates of layered shell sections.
+
+        Args:
+            user_name: Label placed in the trailing Tcl comment once managed.
+            E: Young's modulus, positive.
+            nu: Poisson's ratio, from 0 to below 0.5.
+            fy: Yield stress in simple tension, positive.
+            Hiso: Isotropic hardening modulus, non-negative.
+            Hkin: Kinematic hardening modulus, non-negative.
+            rho: Mass density, non-negative.
+
+        Raises:
+            ValueError: If a value is not a finite number or lies outside its
+                range.
+
+        Returns:
+            material (PlasticSteelMaterial): Registered material with a model-local tag.
+
+        Note:
+            name overrides user_name when non-None. Missing required keywords and
+            unknown keywords raise TypeError at this factory boundary.
+        """
+        steel = PlasticSteelMaterial(
+            user_name=user_name if name is None else name,
+            E=E,
+            nu=nu,
+            fy=fy,
+            Hiso=Hiso,
+            Hkin=Hkin,
+            rho=rho,
+        )
+        self._manager.add(steel)
+        return steel
 
 
 __all__ = ["NDMaterialManager"]

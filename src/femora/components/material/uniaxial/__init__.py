@@ -17,11 +17,13 @@ subpackage are mainly useful for typed references and tests.
 
 from femora.components.material.uniaxial.concrete02 import Concrete02Material
 from femora.components.material.uniaxial.elastic import ElasticUniaxialMaterial
+from femora.components.material.uniaxial.elastic_pp import ElasticPPMaterial
 from femora.components.material.uniaxial.steel01 import Steel01Material
 from femora.components.material.uniaxial.steel02 import Steel02Material
 
 __all__ = [
     "Concrete02Material",
+    "ElasticPPMaterial",
     "ElasticUniaxialMaterial",
     "Steel01Material",
     "Steel02Material",

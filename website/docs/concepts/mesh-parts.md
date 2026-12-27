@@ -55,7 +55,7 @@ flowchart LR
 
 -   :material-vector-line: **Line**
 
-    1D source geometry for piles, columns, beams, braces, and repeated line grids.
+    1D source geometry for piles, columns, beams, braces, cables, and repeated line grids.
 
 -   :material-square-outline: **Surface**
 
@@ -81,6 +81,7 @@ Use separate mesh parts when different pieces of the model have different roles:
 | --- | --- |
 | Soil layers or zones | Separate volume mesh parts with different materials, density, or mesh spacing. |
 | Piles, beams, columns, or braces | Line mesh parts using beam or line element templates. |
+| Cables, bearings, or dampers | Line mesh parts using cable or link element templates. |
 | Walls, slabs, tanks, or linings | Surface mesh parts using shell element templates. |
 | Complex geometry created elsewhere | Imported general mesh parts. |
 | Already-prepared cell data | Composite mesh parts for advanced workflows. |
@@ -440,11 +441,52 @@ The older `mass_per_length` argument is kept for compatibility, but new models s
 | `model.meshpart.line.single_line(...)` | One straight line discretized into segments. |
 | `model.meshpart.line.structured_lines(...)` | A grid of repeated parallel line elements. |
 
+### Cables and Links
+
+Two line elements need no section and no transformation. A **cable** is one straight piece that carries tension only: it moves and turns without limit, goes slack and tightens again. A **link** is a set of springs between two nodes: a sliding bearing, a damper that slips or yields, an elastic tie.
+
+```python
+hanger = model.element.beam.cable(
+    ndof=6,
+    EA=2.0e5,
+    rho=0.008,
+    tension=50.0,   # (1)
+)
+
+friction = model.material.uniaxial.elastic_pp(user_name="friction", E=2.0e4, epsyP=5.0e-3)
+bearing = model.material.uniaxial.elastic(user_name="bearing", E=1.0e6)
+slider = model.element.special.link(
+    ndof=6,
+    springs={1: friction, 2: friction, 3: bearing},  # (2)
+)
+
+model.meshpart.line.single_line(
+    user_name="hanger",
+    element=hanger,
+    x0=0.0, y0=0.0, z0=5.0,
+    x1=0.0, y1=0.0, z1=15.0,
+    number_of_lines=1,  # (3)
+)
+model.meshpart.line.single_line(
+    user_name="slider",
+    element=slider,
+    x0=0.0, y0=0.0, z0=4.5,
+    x1=0.0, y1=0.0, z1=5.0,
+    number_of_lines=1,
+)
+```
+
+1. The force in the cable as the model is drawn. In a bridge it balances the dead load. A negative value makes a cable that hangs loose.
+2. The direction of each spring: 1, 2 and 3 along the local axes, 4, 5 and 6 about them. This bearing slides at 100 kN in both horizontal directions and stands on its vertical spring.
+3. Several pieces form a cable that sags. A node between cables alone has no stiffness against rotation, so use `ndof=3` there or fix its rotations.
+
+The springs keep explicit analyses as fast as they are without them: a link that is too stiff for the masses at its ends stops the analysis, with a message that says how much softer it must be. The weight of a cable is a nodal load, as for beams and trusses.
+
 ---
 
 ## Surface Mesh Parts
 
-Surface mesh parts are walls, slabs, tanks and tunnel linings. They need a shell element, and the shell element needs a shell section: an elastic one, or layers of concrete and reinforcing bars that crack, yield and crush.
+Surface mesh parts are walls, slabs, tanks and tunnel linings. They need a shell element, and the shell element needs a shell section: an elastic one, or layers of concrete and reinforcing bars that crack, yield and crush. Steel plates that yield are layers of `model.material.nd.plastic_steel`.
 
 ```python
 steel = model.material.uniaxial.steel02(user_name="B420", Fy=4.2e5, E0=2.0e8, b=0.01)

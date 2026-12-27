@@ -7,7 +7,7 @@ Continuum nD material components for Femora.
 This subpackage contains ``nDMaterial`` component classes used with continuum
 elements such as bricks and quads. The classes wrap OpenSees models ranging
 from linear elasticity to pressure-sensitive and multi-yield soil plasticity,
-and the concrete and reinforcing bars of layered shell sections.
+and the concrete, reinforcing bars and steel plates of layered shell sections.
 
 Normal runtime usage should go through
 ``model.material.nd.<factory>(...)`` on a [Model][femora.core.model.Model]
@@ -25,6 +25,7 @@ from femora.components.material.nd.manzari_dafalias import ManzariDafaliasMateri
 from femora.components.material.nd.plastic_damage_concrete import (
     PlasticDamageConcreteMaterial,
 )
+from femora.components.material.nd.plastic_steel import PlasticSteelMaterial
 from femora.components.material.nd.pressure_depend_multi_yield import (
     PressureDependMultiYieldMaterial,
 )
@@ -45,6 +46,7 @@ __all__ = [
     "J2CyclicBoundingSurfaceMaterial",
     "ManzariDafaliasMaterial",
     "PlasticDamageConcreteMaterial",
+    "PlasticSteelMaterial",
     "PressureDependMultiYield02Material",
     "PressureDependMultiYield03Material",
     "PressureDependMultiYieldMaterial",

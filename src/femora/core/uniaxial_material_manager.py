@@ -14,6 +14,7 @@ if TYPE_CHECKING:
 
 from femora.components.material.uniaxial import (
     Concrete02Material,
+    ElasticPPMaterial,
     ElasticUniaxialMaterial,
     Steel01Material,
     Steel02Material,
@@ -37,7 +38,7 @@ class UniaxialMaterialManager:
         ```
     """
 
-    __doc_controls__ = {"summary": True, "members": ["elastic", "steel01", "steel02", "concrete02"]}
+    __doc_controls__ = {"summary": True, "members": ["elastic", "elastic_pp", "steel01", "steel02", "concrete02"]}
 
     def __init__(self, manager: "MaterialManager") -> None:
         self._manager = manager
@@ -81,6 +82,43 @@ class UniaxialMaterialManager:
         """
         material = ElasticUniaxialMaterial(
             user_name=user_name if name is None else name, E=E, eta=eta, Eneg=Eneg
+        )
+        self._manager.add(material)
+        return material
+
+    def elastic_pp(
+        self,
+        user_name: str = "Unnamed",
+        *,
+        E: float,
+        epsyP: float,
+        epsyN: float | None = None,
+        eps0: float = 0.0,
+        name: str | None = None,
+    ) -> ElasticPPMaterial:
+        """Create an elastic-perfectly plastic material, such as friction in a link.
+
+        Args:
+            user_name: Label placed in the trailing Tcl comment once managed.
+            E: Elastic modulus, positive.
+            epsyP: Yield strain in tension, positive.
+            epsyN: Yield strain in compression, negative. ``None`` takes
+                ``-epsyP``.
+            eps0: Strain at which the stress is zero at the start.
+
+        Raises:
+            ValueError: If a value is not a finite number, if ``E`` or
+                ``epsyP`` is not positive, or if ``epsyN`` is not negative.
+
+        Returns:
+            material (ElasticPPMaterial): Registered material with a model-local tag.
+
+        Note:
+            name overrides user_name when non-None. Missing required keywords and
+            unknown keywords raise TypeError at this factory boundary.
+        """
+        material = ElasticPPMaterial(
+            user_name=user_name if name is None else name, E=E, epsyP=epsyP, epsyN=epsyN, eps0=eps0
         )
         self._manager.add(material)
         return material

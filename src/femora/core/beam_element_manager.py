@@ -14,6 +14,7 @@ if TYPE_CHECKING:
     from femora.core.material_base import Material
     from femora.core.section_base import Section
     from femora.core.transformation_base import GeometricTransformation
+    from femora.components.element.cable import CableElement
     from femora.components.element.disp_beam_column import DispBeamColumnElement
     from femora.components.element.elastic_beam_column import ElasticBeamColumnElement
     from femora.components.element.force_beam_column import ForceBeamColumnElement
@@ -21,7 +22,7 @@ if TYPE_CHECKING:
 
 
 class BeamElementManager:
-    """Create beam-column and truss definitions through ``model.element.beam``.
+    """Create beam-column, truss and cable definitions through ``model.element.beam``.
 
     Pass a section object or section tag, and for beam-columns a managed
     transformation object or integer tag. Transformation names are unsupported.
@@ -45,7 +46,7 @@ class BeamElementManager:
         ```
     """
 
-    __doc_controls__ = {"summary": True, "members": ["elastic", "disp", "force", "truss"]}
+    __doc_controls__ = {"summary": True, "members": ["elastic", "disp", "force", "truss", "cable"]}
 
     def __init__(self, manager: "ElementManager") -> None:
         self._manager = manager
@@ -196,6 +197,39 @@ class BeamElementManager:
 
         sec = self._manager._resolve_section(section)
         component = TrussElement(ndof, section=sec, rho=rho, cMass=cMass, doRayleigh=doRayleigh)
+        self._manager.add(component)
+        return component
+
+    def cable(
+        self,
+        ndof: int,
+        EA: float,
+        rho: float,
+        *,
+        tension: float = 0.0,
+        compression: bool = False,
+    ) -> CableElement:
+        """Create a cable from its stiffness, mass and tension.
+
+        Args:
+            ndof: Number of DOFs per node. Must be 3 or 6.
+            EA: Axial stiffness of the unstressed cable, positive.
+            rho: Mass per unit length, positive.
+            tension: Force in the geometry of the model; negative for a cable
+                that hangs loose.
+            compression: ``True`` for a bar that carries compression too.
+
+        Raises:
+            ValueError: If ``ndof`` is not 3 or 6, if a value is not finite, if
+                ``EA`` or ``rho`` is not positive, or if ``EA + tension`` is
+                not positive.
+
+        Returns:
+            component (CableElement): Registered definition; no solver is launched.
+        """
+        from femora.components.element.cable import CableElement
+
+        component = CableElement(ndof, EA=EA, rho=rho, tension=tension, compression=compression)
         self._manager.add(component)
         return component
 

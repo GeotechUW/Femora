@@ -3,6 +3,20 @@
 What changed in each version of Femora, newest first. `pip install -U femora` installs the latest
 version, and `fm.info()` shows the installed one.
 
+## Unreleased
+
+### Added
+
+- Cables: `model.element.beam.cable` makes main cables, hangers, stays and tie-downs that move and
+  turn without limit, carry tension only and go slack (OpenSees `corotTruss`). A cable may start
+  under tension or loose.
+- Links between two nodes: `model.element.special.link` puts springs in chosen directions, for
+  bearings that slide, dampers that slip or yield, and elastic ties (OpenSees `twoNodeLink`).
+- Steel plates that yield: `model.material.nd.plastic_steel`, as layers of
+  `model.section.shell.layered` (OpenSees `J2PlateFibre`).
+- `model.material.uniaxial.elastic_pp`: elastic, then a constant force, for friction and slip.
+- The VTKHDF responses `force3D` and `localForce3D` give the end forces of cables and links.
+
 ## 0.4.0 (2026-12-26)
 
 ### Added

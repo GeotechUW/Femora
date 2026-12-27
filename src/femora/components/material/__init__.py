@@ -26,6 +26,7 @@ from femora.components.material.nd import (
     J2CyclicBoundingSurfaceMaterial,
     ManzariDafaliasMaterial,
     PlasticDamageConcreteMaterial,
+    PlasticSteelMaterial,
     PressureDependMultiYield02Material,
     PressureDependMultiYield03Material,
     PressureDependMultiYieldMaterial,
@@ -34,6 +35,7 @@ from femora.components.material.nd import (
 )
 from femora.components.material.uniaxial import (
     Concrete02Material,
+    ElasticPPMaterial,
     ElasticUniaxialMaterial,
     Steel01Material,
     Steel02Material,
@@ -43,10 +45,12 @@ __all__ = [
     "Concrete02Material",
     "DruckerPragerMaterial",
     "ElasticIsotropicMaterial",
+    "ElasticPPMaterial",
     "ElasticUniaxialMaterial",
     "J2CyclicBoundingSurfaceMaterial",
     "ManzariDafaliasMaterial",
     "PlasticDamageConcreteMaterial",
+    "PlasticSteelMaterial",
     "PressureDependMultiYield02Material",
     "PressureDependMultiYield03Material",
     "PressureDependMultiYieldMaterial",
