@@ -19,6 +19,9 @@ version, and `fm.info()` shows the installed one.
 - Gaps and stops between two nodes, with friction: `model.element.special.node_contact`, for
   expansion joints, pounding decks and stops. It has no stiffness to choose and does not make
   the time step of an explicit analysis smaller.
+- Bridges: `femora.tools.bridges` with `SuspensionBridge`, which works out the shape and the pull of
+  the cables from the spans, the sag and the weight, and `GoldenGateBridge`, the suspension spans of
+  the Golden Gate Bridge member by member, as it is now or as it opened in 1937.
 - `solved=True` in a contact `model.interface.node_interface` does the same for foundations that
   slide and lift off: the contact works without the springs `Kn` and `Kt`.
 
