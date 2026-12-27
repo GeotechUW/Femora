@@ -138,7 +138,7 @@ class StructuredLineMesh(LineMeshPart):
         if not self.is_element_compatible(element):
             raise ValueError(
                 f"Element type '{element.element_type}' is not compatible with line mesh. "
-                "Use a cable, a link, a trussSection or a beam with a section and transformation."
+                "Use a cable, a link, a node contact, a trussSection or a beam with a section and transformation."
             )
 
         self.base_point_x = float(base_point_x)
@@ -382,7 +382,7 @@ class SingleLineMesh(LineMeshPart):
         if not self.is_element_compatible(element):
             raise ValueError(
                 f"Element type '{element.element_type}' is not compatible with line mesh. "
-                "Use a cable, a link, a trussSection or a beam with a section and transformation."
+                "Use a cable, a link, a node contact, a trussSection or a beam with a section and transformation."
             )
 
         self.x0 = float(x0)

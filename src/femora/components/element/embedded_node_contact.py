@@ -27,13 +27,14 @@ class EmbeddedNodeContact3D(Element):
     def __init__(
         self,
         ndof: int,
-        Kn: float,
-        Kt: float,
+        Kn: float | None,
+        Kt: float | None,
         mu: float,
         orient: list[float] | tuple[float, float, float] | None = None,
         orient_map: dict[int, list[float]] | None = None,
         int_type: int = 0,
         scale_map: dict[int, float] | None = None,
+        solved: bool = False,
         **kwargs,
     ) -> None:
         """Create an EmbeddedNodeContact3D definition with validated contact inputs.
@@ -41,8 +42,9 @@ class EmbeddedNodeContact3D(Element):
         Args:
             ndof: Number of DOFs per node. Must be 3, 4, or 6.
             Kn: Normal penalty stiffness (force per length). Must be positive.
+                With ``solved`` it may be None.
             Kt: Tangential penalty stiffness (force per length). Must be
-                positive.
+                positive. With ``solved`` it may be None.
             mu: Mohr-Coulomb friction coefficient. Must be non-negative.
             orient: Contact normal ``[nx, ny, nz]`` for every element, pointing
                 from the host tetrahedron toward the constrained node.
@@ -53,6 +55,9 @@ class EmbeddedNodeContact3D(Element):
             scale_map: Factor per constrained node tag that multiplies ``Kn``
                 and ``Kt`` for that node, such as its tributary area when the
                 stiffnesses are given per unit area.
+            solved: Whether each step of an explicit analysis finds the
+                contact forces itself, without the springs ``Kn`` and ``Kt``.
+                The springs then serve the OpenSees export only.
             **kwargs: Additional element parameters stored on the base element.
 
         Raises:
@@ -63,17 +68,19 @@ class EmbeddedNodeContact3D(Element):
         """
         if ndof not in (3, 4, 6):
             raise ValueError("EmbeddedNodeContact3D requires 3, 4, or 6 DOFs")
-        if not math.isfinite(Kn) or Kn <= 0.0:
-            raise ValueError("Kn must be a positive finite number")
-        if not math.isfinite(Kt) or Kt <= 0.0:
-            raise ValueError("Kt must be a positive finite number")
+        self.solved = bool(solved)
+        for name, stiffness in (("Kn", Kn), ("Kt", Kt)):
+            if stiffness is None and self.solved:
+                continue
+            if stiffness is None or not math.isfinite(stiffness) or stiffness <= 0.0:
+                raise ValueError(f"{name} must be a positive finite number")
         if not math.isfinite(mu) or mu < 0.0:
             raise ValueError("mu must be a non-negative finite number")
         if int_type not in (0, 1):
             raise ValueError("int_type must be 0 (implicit) or 1 (IMPL-EX)")
 
-        self.Kn = float(Kn)
-        self.Kt = float(Kt)
+        self.Kn = None if Kn is None else float(Kn)
+        self.Kt = None if Kt is None else float(Kt)
         self.mu = float(mu)
         self.orient = self._validate_orientation(orient) if orient is not None else None
         self.orient_map = {
@@ -106,6 +113,8 @@ class EmbeddedNodeContact3D(Element):
                 "EmbeddedNodeContact3D requires 5 nodes "
                 "(1 constrained node and 4 retained nodes)"
             )
+        if self.Kn is None or self.Kt is None:
+            raise ValueError("OpenSees models this contact with springs: give Kn and Kt")
 
         scale = self.scale_map.get(nodes[0], 1.0)
         command = (
@@ -150,6 +159,9 @@ class EmbeddedNodeContact3D(Element):
                 "EmbeddedNodeContact3D with scale_map (area-scaled stiffness) cannot be "
                 "written to a FemoraX model file yet; use model.export_to_tcl()"
             )
+        if self.solved:
+            out.attributes(type="EmbeddedNodeContact", mu=self.mu, solved=True)
+            return
         out.attributes(
             type="EmbeddedNodeContact",
             Kn=self.Kn,

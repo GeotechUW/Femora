@@ -29,9 +29,9 @@ class LineMeshPart(MeshPart):
 
     _compatible_elements = [
         "DispBeamColumn", "ForceBeamColumn", "ElasticBeamColumn", "NonlinearBeamColumn", "trussSection",
-        "Cable", "Link",
+        "Cable", "Link", "NodeContact",
     ]
-    _WITHOUT_SECTION = ("Cable", "Link")
+    _WITHOUT_SECTION = ("Cable", "Link", "NodeContact")
 
     @staticmethod
     def _is_truss(element: Element) -> bool:
@@ -44,8 +44,8 @@ class LineMeshPart(MeshPart):
             element: Element template for the line mesh.
 
         Returns:
-            True for a cable, a link, a section truss or a supported beam with
-            a transformation.
+            True for a cable, a link, a node contact, a section truss or a
+            supported beam with a transformation.
         """
         if element.element_type in self._WITHOUT_SECTION:
             return True

@@ -81,7 +81,7 @@ Use separate mesh parts when different pieces of the model have different roles:
 | --- | --- |
 | Soil layers or zones | Separate volume mesh parts with different materials, density, or mesh spacing. |
 | Piles, beams, columns, or braces | Line mesh parts using beam or line element templates. |
-| Cables, bearings, or dampers | Line mesh parts using cable or link element templates. |
+| Cables, bearings, dampers, gaps, or stops | Line mesh parts using cable, link or node contact element templates. |
 | Walls, slabs, tanks, or linings | Surface mesh parts using shell element templates. |
 | Complex geometry created elsewhere | Imported general mesh parts. |
 | Already-prepared cell data | Composite mesh parts for advanced workflows. |
@@ -481,6 +481,28 @@ model.meshpart.line.single_line(
 3. Several pieces form a cable that sags. A node between cables alone has no stiffness against rotation, so use `ndof=3` there or fix its rotations.
 
 The springs keep explicit analyses as fast as they are without them: a link that is too stiff for the masses at its ends stops the analysis, with a message that says how much softer it must be. The weight of a cable is a nodal load, as for beams and trusses.
+
+### Gaps and Stops
+
+A **node contact** joins two nodes that move freely until the gap between them closes: an expansion joint, a deck that pounds on the next one, the stop of a sliding bearing. While the nodes touch, friction holds them until the force across the contact passes `mu` times the pressure.
+
+```python
+joint = model.element.special.node_contact(ndof=6, mu=0.4)
+
+model.meshpart.line.single_line(
+    user_name="joint",
+    element=joint,
+    x0=20.0, y0=0.0, z0=6.0,   # (1)
+    x1=20.05, y1=0.0, z1=6.0,
+    number_of_lines=1,
+)
+```
+
+1. The two nodes are 5 cm apart along x, so the joint closes after 5 cm. Give `gap` for another opening than the drawn one, and `normal` for a direction other than the line's.
+
+There is no contact stiffness to choose, and the contact does not make the time step of an explicit analysis smaller. It runs in `gravity` and explicit `dynamic` stages, and in `static` stages with `solution="relaxation"`.
+
+A contact takes nodes that face each other. For a foundation block on soil with another mesh, use a [contact interface](interfaces.md#minimal-examples) instead.
 
 ---
 

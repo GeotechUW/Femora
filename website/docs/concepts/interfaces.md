@@ -172,6 +172,29 @@ Explicitly contrast how the model sees the pieces before assembly versus how it 
     model.assembler.assemble()
     ```
 
+=== "Contact with friction"
+
+    With `contact=True` the same interface lets the two bodies part and slide instead of tying them. Each selected node of the constrained part pushes on the solid cell it lies in, and slides when the force along the surface passes `mu` times the pressure.
+
+    ```python
+    interface = model.interface.node_interface(
+        name="footing_on_soil",
+        constrained_node="footing",
+        retained_nodes=["soil"],
+        normal_filter=[0, 0, -1],  # (1)
+        contact=True,
+        mu=0.5,
+        solved=True,  # (2)
+    )
+    ```
+
+    1. The faces of the footing that point down: its base.
+    2. Each step of an explicit analysis finds the contact forces itself. Without `solved`, two springs `Kn` and `Kt` stand for the contact: they must be stiff enough, and the stiffer they are, the smaller the time step.
+
+    Contact with `solved=True` runs in `gravity` and explicit `dynamic` stages, and in `static` stages with `solution="relaxation"`. Implicit stages need the springs.
+
+    Assemble the two parts without merging their points, or they are tied where their nodes meet.
+
 ## Visualizing Generated Interfaces
 
 After `model.assembler.assemble()`, you can often call `plot()` on an interface object to inspect what Femora actually selected and added. These plot helpers are useful for debugging because they show the **resolved interface result**, not just the declaration.

@@ -33,3 +33,4 @@ from .ghost_node import GhostNodeElement
 from .truss import TrussElement
 from .cable import CableElement
 from .link import LinkElement
+from .node_contact import NodeContactElement

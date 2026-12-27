@@ -15,6 +15,7 @@ if TYPE_CHECKING:
     from femora.components.element.embedded_node_contact import EmbeddedNodeContact3D
     from femora.components.element.ghost_node import GhostNodeElement
     from femora.components.element.link import LinkElement
+    from femora.components.element.node_contact import NodeContactElement
     from femora.core.material_base import Material
 
 
@@ -34,6 +35,7 @@ class SpecialElementManager:
             "asd_embedded_node",
             "embedded_node_contact",
             "link",
+            "node_contact",
         ],
     }
 
@@ -94,27 +96,32 @@ class SpecialElementManager:
     def embedded_node_contact(
         self,
         ndof: int,
-        Kn: float,
-        Kt: float,
+        Kn: float | None,
+        Kt: float | None,
         mu: float,
         *,
         orient: list[float] | tuple[float, float, float] | None = None,
         orient_map: dict[int, list[float]] | None = None,
         int_type: int = 0,
         scale_map: dict[int, float] | None = None,
+        solved: bool = False,
     ) -> EmbeddedNodeContact3D:
         """Register an embedded-node contact definition.
 
         Args:
             ndof (int): Nodal degrees of freedom.
-            Kn (float): Normal penalty parameter in consistent component units.
-            Kt (float): Tangential penalty parameter.
+            Kn (float | None): Normal penalty parameter in consistent component
+                units. With ``solved`` it may be None.
+            Kt (float | None): Tangential penalty parameter. With ``solved`` it
+                may be None.
             mu (float): Friction coefficient.
             orient (list[float] | tuple[float, float, float] | None): Contact normal.
             orient_map (dict[int, list[float]] | None): Per-element normal overrides.
             int_type (int): Contact integration selector.
             scale_map (dict[int, float] | None): Factor per constrained node
                 tag multiplying ``Kn`` and ``Kt``, such as a tributary area.
+            solved (bool): Whether each step of an explicit analysis finds the
+                contact forces itself, without the springs ``Kn`` and ``Kt``.
 
         Returns:
             element (EmbeddedNodeContact3D): Registered definition. Penalty
@@ -133,6 +140,7 @@ class SpecialElementManager:
             orient_map=orient_map,
             int_type=int_type,
             scale_map=scale_map,
+            solved=solved,
         )
         self._manager.add(component)
         return component
@@ -170,6 +178,39 @@ class SpecialElementManager:
         from femora.components.element.link import LinkElement
 
         component = LinkElement(ndof, springs, local_x=local_x, local_y=local_y, position=position)
+        self._manager.add(component)
+        return component
+
+    def node_contact(
+        self,
+        ndof: int,
+        mu: float = 0.0,
+        *,
+        normal: Sequence[float] | None = None,
+        gap: float | None = None,
+    ) -> NodeContactElement:
+        """Create a gap or a stop between two nodes, with friction.
+
+        Args:
+            ndof: Number of DOFs per node. Must be 3, 4 or 6. The contact acts
+                on the first three.
+            mu: Friction coefficient.
+            normal: Contact direction ``[x, y, z]``, from node i to node j. If
+                None, the direction of the line between them.
+            gap: How far the nodes can close along the contact direction
+                before they touch. If None, their distance along it.
+
+        Raises:
+            ValueError: If ``ndof`` is not 3, 4 or 6, if ``mu`` or ``gap`` is
+                negative or not finite, or if ``normal`` is not three finite
+                numbers that differ from zero.
+
+        Returns:
+            component (NodeContactElement): Registered definition; no solver is launched.
+        """
+        from femora.components.element.node_contact import NodeContactElement
+
+        component = NodeContactElement(ndof, mu, normal=normal, gap=gap)
         self._manager.add(component)
         return component
 

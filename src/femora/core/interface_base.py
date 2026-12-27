@@ -384,6 +384,7 @@ class InterfaceManager:
         mu: float = 0.5,
         int_type: int = 0,
         area_scaled: bool = False,
+        solved: bool = False,
     ) -> EmbeddedNodeInterface:
         """Create and register an EmbeddedNodeInterface.
 
@@ -411,6 +412,12 @@ class InterfaceManager:
                 (force / length / area) and each contact node receives
                 ``Kn * A`` and ``Kt * A``, with ``A`` its tributary area on the
                 selected part of the constrained surface. Defaults to False.
+            solved: If True, each step of an explicit analysis finds the contact
+                forces itself: the contact has no stiffness, so it needs no
+                ``Kn`` and ``Kt`` and does not make the time step smaller. It
+                runs in ``gravity``, relaxed ``static`` and explicit ``dynamic``
+                stages. The OpenSees export writes the springs. Defaults to
+                False.
             normal_filter: Either a 3-vector (nodes whose surface normal is within
                 ``filter_tolerance`` of it) or a function
                 ``f(points, normals) -> bool array`` called with the surface points
@@ -446,6 +453,7 @@ class InterfaceManager:
             mu=mu,
             int_type=int_type,
             area_scaled=area_scaled,
+            solved=solved,
             meshpart=self._mesh_maker.meshpart,
         )
         self.add(interface)

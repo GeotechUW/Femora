@@ -16,6 +16,11 @@ version, and `fm.info()` shows the installed one.
   `model.section.shell.layered` (OpenSees `J2PlateFibre`).
 - `model.material.uniaxial.elastic_pp`: elastic, then a constant force, for friction and slip.
 - The VTKHDF responses `force3D` and `localForce3D` give the end forces of cables and links.
+- Gaps and stops between two nodes, with friction: `model.element.special.node_contact`, for
+  expansion joints, pounding decks and stops. It has no stiffness to choose and does not make
+  the time step of an explicit analysis smaller.
+- `solved=True` in a contact `model.interface.node_interface` does the same for foundations that
+  slide and lift off: the contact works without the springs `Kn` and `Kt`.
 
 ## 0.4.0 (2026-12-26)
 

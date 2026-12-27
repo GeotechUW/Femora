@@ -22,6 +22,7 @@ from femora.components.damping.dampings import RayleighDamping, UniformDamping
 from femora.components.element.asd_embedded_node import ASDEmbeddedNodeElement3D
 from femora.components.element.embedded_node_contact import EmbeddedNodeContact3D
 from femora.components.element.ghost_node import GhostNodeElement
+from femora.components.element.node_contact import NodeContactElement
 from femora.components.element.ten_node_tetrahedron import TenNodeTetrahedronElement
 from femora.components.interface.embedded_beam_solid_interface import EmbeddedBeamSolidInterface
 from femora.components.interface.embedded_node_interface import EmbeddedNodeInterface
@@ -183,7 +184,8 @@ def _write_elements(
 
     Ghost-node and embedded-node definitions write no group: their cells are
     not elements. An embedded-node contact group also holds each element's
-    contact normal, from its constrained node. Nodes are written in the order
+    contact normal, from its constrained node, and a node contact group each
+    element's contact direction and gap. Nodes are written in the order
     the solver reads, which for 10-node tetrahedra is not the mesh's.
 
     Args:
@@ -219,6 +221,10 @@ def _write_elements(
         if isinstance(component, EmbeddedNodeContact3D):
             normals = [component.orientation(int(node)) for node in node_tags[points][:, 0]]
             group.dataset("orient", normals, "float64")
+        if isinstance(component, NodeContactElement):
+            group.dataset("normals", component.normals(np.asarray(mesh.points)[points]), "float64")
+            if component.gap is not None:
+                group.dataset("gaps", np.full(len(cells), component.gap), "float64")
 
 
 def _write_mass(mesh: Any, out: ModelFile, node_tags: np.ndarray, ndf: np.ndarray) -> None:

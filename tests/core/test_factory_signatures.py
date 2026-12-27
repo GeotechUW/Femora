@@ -54,6 +54,7 @@ BUILTIN_FAMILIES = {
         "asd_embedded_node",
         "embedded_node_contact",
         "link",
+        "node_contact",
     ],
     "damping": [
         "rayleigh",

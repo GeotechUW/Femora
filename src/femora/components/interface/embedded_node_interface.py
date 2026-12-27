@@ -81,6 +81,7 @@ class EmbeddedNodeInterface(InterfaceBase, GeneratesMeshMixin):
         mu: float = 0.5,
         int_type: int = 0,
         area_scaled: bool = False,
+        solved: bool = False,
         *,
         meshpart,
 
@@ -112,6 +113,12 @@ class EmbeddedNodeInterface(InterfaceBase, GeneratesMeshMixin):
                 (force / length / area) and each contact node receives
                 ``Kn * A`` and ``Kt * A``, with ``A`` its tributary area on the
                 selected part of the constrained surface. Defaults to False.
+            solved: If True, each step of an explicit analysis finds the contact
+                forces itself: the contact has no stiffness, so it needs no
+                ``Kn`` and ``Kt`` and does not make the time step smaller. It
+                runs in ``gravity``, relaxed ``static`` and explicit ``dynamic``
+                stages. The OpenSees export writes the springs. Defaults to
+                False.
             normal_filter: Either a 3-vector (nodes whose surface normal is within
                 ``filter_tolerance`` of it) or a function
                 ``f(points, normals) -> bool array`` called with the surface points
@@ -119,7 +126,8 @@ class EmbeddedNodeInterface(InterfaceBase, GeneratesMeshMixin):
             meshpart: MeshPart registry manager from the parent model.
 
         Raises:
-            ValueError: If `offset` is negative or if constrained node matches retained node tag.
+            ValueError: If `offset` is negative, if constrained node matches retained node tag,
+                or if `solved` is used without `contact` or with `area_scaled`.
         """
         
         self.constrained_node = meshpart.resolve(constrained_node)
@@ -156,6 +164,9 @@ class EmbeddedNodeInterface(InterfaceBase, GeneratesMeshMixin):
         self._area_scaled = bool(area_scaled)
         if self._area_scaled and not contact:
             raise ValueError("area_scaled applies to contact interfaces only")
+        self._solved = bool(solved)
+        if self._solved and (self._area_scaled or not contact):
+            raise ValueError("solved applies to contact interfaces only, and has no stiffness for area_scaled to scale")
         # filled at post-assemble for inspection and plotting
         self.selected_point_ids = np.zeros(0, dtype=int)
         self.selected_points = np.zeros((0, 3))
@@ -658,6 +669,7 @@ class EmbeddedNodeInterface(InterfaceBase, GeneratesMeshMixin):
                 int_type=self._int_type,
                 orient_map=orientation_map,
                 scale_map=scale_map,
+                solved=self._solved,
             )
         else:
             embededd_ele = mesh_maker.element.special.asd_embedded_node(
