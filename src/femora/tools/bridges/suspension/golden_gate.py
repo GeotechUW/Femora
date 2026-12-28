@@ -45,6 +45,10 @@ class GoldenGateBridge(SuspensionBridge):
         - The supports are ``"south_anchorage"``, ``"south_pylon"``,
           ``"south_tower"`` and the three of the north end. The concrete
           pylons are supports, not members.
+        - The first node of a pylon's support is the pin that holds the deck
+          sideways. When the pylon is part of the model, tie this pin to it
+          along the bridge too: the two braces of the pin do not hold it in
+          that direction.
         - The approach viaducts and the arch over Fort Point are left out,
           because no member sizes of them are published.
         - ``assumptions`` lists every value that is not in the sources.
