@@ -141,7 +141,10 @@ class GoldenGateBridge(SuspensionBridge):
         return (
             "Chords: the sizes of single panels are not published. The areas change in steps along each span, from "
             "the sizes on Plate XI and the truss properties of the 1990 evaluation.",
-            "Top bracing: sizes near the towers follow from the sideways shear stiffness of the 1990 evaluation.",
+            "Top bracing: its bars have 25 in2 in the main span and 20.5 in2 in the side spans, which gives the "
+            "sideways shear stiffness of the 1990 evaluation. The bars that end at the pins of the towers and pylons "
+            "are heavier on Plate XII. They have eight angles 8x8x1/2 in the main span and four in the side spans, "
+            "which carry the design wind.",
             "Tower shafts: the elevations where the sections change lie at the tops of the struts. Sections B, C, D "
             "and E have the thickness of their webs on Plate VI without local reinforcement.",
             "Tower struts: some plate thicknesses are hard to read on Plates VII to IX and may be off by 1/8 in.",
@@ -152,8 +155,8 @@ class GoldenGateBridge(SuspensionBridge):
             "their axes.",
             "Main cables have a Young's modulus of 195 GPa, hangers and tie-downs one of 138 GPa.",
             "Anchorages: the elevation of the north strand shoes follows from the cable's angle at the anchorage.",
-            "Rocker links have an area of 80 in2, and the bracing that holds the sliding joints at the towers has "
-            "150 in2 per member.",
+            "Rocker links have an area of 80 in2. The members that hold the pins of the joints have eight angles "
+            "8x8x1/2, as the bars of the main span that end there.",
             "Friction in the sliding joints, the retrofit of the towers and approaches, and the dampers planned for "
             "the main span are not included.",
         )
@@ -281,23 +284,35 @@ class GoldenGateBridge(SuspensionBridge):
                 self._steel(layout, "towers", "tower_struts", members["chord"], bottom)
                 self._steel(layout, "towers", "tower_struts", members["chord"], top)
                 for k in range(panels):
-                    self._steel(layout, "towers", "tower_struts", members["diagonal"], [bottom[k], top[k + 1]])
-                    self._steel(layout, "towers", "tower_struts", members["diagonal"], [top[k], bottom[k + 1]])
+                    self._cross(layout, members["diagonal"], bottom[k : k + 2], top[k : k + 2])
                 for k in range(1, panels):
                     self._steel(layout, "towers", "tower_struts", members["post"], [bottom[k], top[k]])
             across = np.array([-data.LOWER_WORK_POINT, data.LOWER_WORK_POINT])
             rows = [self._strut_line(layout, legs, station, level, across) for level in data.LOWER_STRUTS]
-            for row in rows:
+            middle = layout.node(station, 0.0, layout.nodes[rows[-1][0]][2])  # holds the joints of the deck
+            for row in (*rows[:-1], [rows[-1][0], middle, rows[-1][1]]):
                 self._steel(layout, "towers", "tower_struts", data.LOWER_STRUT, row)
             for below, above in zip(rows[:-1], rows[1:]):
-                self._steel(layout, "towers", "tower_struts", data.LOWER_STRUT, [below[0], above[1]])
-                self._steel(layout, "towers", "tower_struts", data.LOWER_STRUT, [below[1], above[0]])
+                self._cross(layout, data.LOWER_STRUT, below, above)
             layout.scale_mass(
                 ["tower_shafts", "tower_struts"], data.TOWER_MASS, station - data.PANEL, station + data.PANEL
             )
             tops.update({(tower, side): legs[side][data.CABLE_AT_TOWER] for side in (-1, 1)})
             self._legs[tower] = legs
         return tops
+
+    def _cross(self, layout: BridgeLayout, section: BeamSection, below: Sequence[int], above: Sequence[int]) -> None:
+        """Draw two diagonals of a tower that are fast to each other where they cross.
+
+        Args:
+            layout: Drawing of the bridge.
+            section: Section of the diagonals.
+            below: Nodes of the two lower corners.
+            above: Nodes of the two upper corners.
+        """
+        middle = layout.node(*np.mean([layout.nodes[node] for node in (*below, *above)], axis=0))
+        for ends in ((below[0], above[1]), (below[1], above[0])):
+            self._steel(layout, "towers", "tower_struts", section, [ends[0], middle, ends[1]])
 
     def _draw_shafts(self, layout: BridgeLayout, name: str, station: float, load: float) -> Dict[int, Dict[float, int]]:
         """Draw the two shafts of a tower, as tall as before the cables came.
@@ -403,15 +418,16 @@ class GoldenGateBridge(SuspensionBridge):
         """
         half = [2, *range(5, data.MAIN_PANELS // 2, 4)]
         main = [*half, *(data.MAIN_PANELS - edge for edge in reversed(half))]
-        top_edges = {"side": list(range(2, 43, 4)), "main": main}  # where the bracing meets the trusses
-        bottom_edges = {"side": list(range(3, 40, 4)), "main": main}
         feet: Dict[Tuple[float, int], int] = {}
         ends = []
-        for points, span in zip(self._points(), ("side", "main", "side")):
+        for number, (points, span) in enumerate(zip(self._points(), ("side", "main", "side"))):
             top, bottom, center = self._draw_truss(layout, points, span)
-            self._draw_top_bracing(layout, span, top, center, top_edges[span])
+            order = slice(None, None, -1) if number == 2 else slice(None)  # the north side span mirrors the south one
+            rows = [{side: chord[side][order] for side in (-1, 1)} for chord in (top, bottom)]
+            self._draw_top_bracing(layout, span, rows[0], center[order], main if span == "main" else range(2, 43, 4))
             if condition == "current":
-                self._draw_bottom_bracing(layout, points, span, bottom, bottom_edges[span])
+                edges = main if span == "main" else range(3, 40, 4)
+                self._draw_bottom_bracing(layout, points[order], span, rows[1], list(edges))
             self._draw_roadway(layout, points, data.ROAD_NOW if condition == "current" else data.ROAD_1937)
             self._set_weights(layout, points, span, condition)
             layout.deck_line += center
@@ -423,6 +439,8 @@ class GoldenGateBridge(SuspensionBridge):
         self, layout: BridgeLayout, points: np.ndarray, span: str
     ) -> Tuple[Dict[int, List[int]], Dict[int, List[int]], List[int]]:
         """Draw both trusses of a span with its floor beams.
+
+        The knee braces meet the floor beams at the middle of their depth.
 
         Args:
             layout: Drawing of the bridge.
@@ -461,18 +479,19 @@ class GoldenGateBridge(SuspensionBridge):
             self._steel(layout, "deck", "floor_beams", data.FLOOR_BEAM, row[1:-1])
             for side, beam, end in ((-1, row[1], row[0]), (1, row[-2], row[-1])):
                 self._steel(layout, "deck", "floor_beam_ends", data.FLOOR_BEAM_END, [end, beam])
-                knee = layout.node(points[k], side * data.KNEE, height[k] - data.KNEE_DEPTH)
+                knee = layout.node(points[k], side * data.KNEE, height[k] - data.BEAM_MIDDLE)
                 layout.rigid_arm(beam, knee)
                 self._steel(layout, "deck", "knee_braces", data.KNEE_BRACE, [bottom[side][k], knee])
-        return top, bottom, [row[3] for row in rows]
+        return top, bottom, [row[len(row) // 2] for row in rows]
 
     def _draw_top_bracing(
-        self, layout: BridgeLayout, span: str, top: Dict[int, List[int]], center: List[int], edges: List[int]
+        self, layout: BridgeLayout, span: str, top: Dict[int, List[int]], center: List[int], edges: Sequence[int]
     ) -> None:
         """Draw the bracing between the top chords.
 
         Its diagonals cross on the center line, at a floor beam where two
-        crossings are four panels apart.
+        crossings are four panels apart. They are fast to the floor beams
+        that they pass.
 
         Args:
             layout: Drawing of the bridge.
@@ -482,22 +501,42 @@ class GoldenGateBridge(SuspensionBridge):
             edges: Floor beams where the bracing meets the trusses.
         """
         last = len(center) - 1
-        heavy, light = data.TOP_BRACING[span]
+        at_pin, bar = data.TOP_BRACING[span]
+        fast = set()  # places where the bracing is fast to a floor beam
+
+        def draw(section: BeamSection, chord: int, middle: int, side: int) -> None:
+            path = [top[side][chord], center[middle]]
+            if abs(chord - middle) == 2:
+                x, _, z = layout.nodes[center[(chord + middle) // 2]]
+                path.insert(1, layout.node(x, side * data.TRACK, z))
+                if path[1] not in fast:
+                    fast.add(path[1])
+                    layout.rigid_arm(layout.node(x, side * data.KNEE, z), path[1])
+            self._steel(layout, "deck", "top_bracing", section, path)
+
+        crossing = {}
         for side in (-1, 1):
-            pairs = [(center[0], top[side][edges[0]]), (top[side][0], center[edges[0]])]
-            pairs += [(center[last], top[side][edges[-1]]), (top[side][last], center[edges[-1]])]
-            for pair in pairs:
-                self._steel(layout, "deck", "top_bracing", heavy, pair)
+            for end, edge in ((0, edges[0]), (last, edges[-1])):
+                draw(at_pin, edge, end, side)
+                draw(bar, end, edge, side)
             for start, end in zip(edges[:-1], edges[1:]):
-                section = light if last < 2 * (start + end) < 3 * last else heavy
                 if end - start == 4:
-                    self._steel(layout, "deck", "top_bracing", section, [top[side][start], center[start + 2]])
-                    self._steel(layout, "deck", "top_bracing", section, [center[start + 2], top[side][end]])
-                else:
-                    self._steel(layout, "deck", "top_bracing", section, [top[side][start], top[-side][end]])
-        struts = {k for start in range(2 if span == "side" else 3, last // 2, 2) for k in (start, last - start - 1)}
+                    draw(bar, start, start + 2, side)
+                    draw(bar, end, start + 2, side)
+                else:  # three panels apart: the bars cross at the middle of a center strut
+                    first, second = (layout.nodes[center[k]] for k in (start + 1, end - 1))
+                    middle = tuple(0.5 * (a + b) for a, b in zip(first, second))
+                    crossing[start + 1] = layout.node(*middle)
+                    path = [top[side][start], layout.node(first[0], side * data.UNIT, first[2]), crossing[start + 1]]
+                    path += [layout.node(second[0], -side * data.UNIT, second[2]), top[-side][end]]
+                    self._steel(layout, "deck", "top_bracing", bar, path)
+        if span == "side":
+            struts = set(range(3, last, 2))
+        else:
+            struts = {k for start in range(3, last // 2, 2) for k in (start, last - start - 1)}
         for k in sorted(struts | {0, 1, last - 2, last - 1}):
-            self._steel(layout, "deck", "center_struts", data.CENTER_STRUT, center[k : k + 2])
+            path = [center[k], *([crossing[k]] if k in crossing else []), center[k + 1]]
+            self._steel(layout, "deck", "center_struts", data.CENTER_STRUT, path)
 
     def _draw_bottom_bracing(
         self, layout: BridgeLayout, points: np.ndarray, span: str, bottom: Dict[int, List[int]], edges: List[int]
@@ -511,36 +550,39 @@ class GoldenGateBridge(SuspensionBridge):
             bottom: Nodes of the bottom chords.
             edges: Floor beams where the bracing meets the trusses.
         """
-        last = len(points) - 1
+        last, half = len(points) - 1, 0.5 * self.cable_spacing
+        places = (-half, -data.KNEE, -data.TRACK, 0.0, data.TRACK, data.KNEE, half)
         rows = {}
         for k in range(2, last - 1):
             level = layout.nodes[bottom[1][k]][2]
-            places = (-data.KNEE, -data.TRACK, 0.0, data.TRACK, data.KNEE)
-            rows[k] = [bottom[-1][k], *(layout.node(points[k], place, level) for place in places), bottom[1][k]]
-            self._steel(layout, "deck", "bottom_struts", data.BOTTOM_STRUT, rows[k])
-            for side, place in ((-1, 1), (1, 5)):
-                knee = layout.node(points[k], side * data.KNEE, self._foot_elevation(points[k]) - data.KNEE_DEPTH)
+            rows[k] = {place: layout.node(points[k], place, level) for place in places}
+            self._steel(layout, "deck", "bottom_struts", data.BOTTOM_STRUT, list(rows[k].values()))
+            for place in (-data.KNEE, data.KNEE):
+                knee = layout.node(points[k], place, self._foot_elevation(points[k]) - data.BEAM_MIDDLE)
                 self._steel(layout, "deck", "track_hangers", data.TRACK_HANGER, [rows[k][place], knee])
-        for k in range(2, last - 2):
-            for place in (2, 4):
-                self._steel(layout, "deck", "track_girders", data.TRACK_GIRDER, [rows[k][place], rows[k + 1][place]])
-        crossings = [(start, start + 2, end) for start, end in zip(edges[:-1], edges[1:]) if end - start == 4]
-        halves = [(edge, middle) for start, middle, end in crossings for edge in (start, end)]
-        if span == "side":
-            halves += [(edges[0], 2), (edges[-1], edges[-1] + 2), (last - 2, edges[-1] + 2)]
-        for side, chord, track in ((-1, 0, 2), (1, 6, 4)):
-            for edge, middle in halves:
-                path = [rows[edge][chord], rows[middle][3]]
+        # Every bar runs from a truss to the center line, over two panels or, at the ends of the system, over one.
+        bars = [(start, start + 2) for start, end in zip(edges[:-1], edges[1:]) if end - start == 4]
+        bars += [(end, end - 2) for start, end in zip(edges[:-1], edges[1:]) if end - start == 4]
+        bars += [(2, 3), (last - 2, last - 3)]
+        bars += [(edges[-1], last - 3)] if span == "side" else [(edges[1], 3), (edges[-2], last - 3)]
+        crossing = {}
+        for side in (-1, 1):
+            for edge, middle in bars:
                 if abs(edge - middle) == 2:
-                    path.insert(1, rows[(edge + middle) // 2][track])
+                    passed = rows[(edge + middle) // 2][side * data.TRACK]
+                else:  # it crosses a track girder between two floor beams
+                    ends = [layout.nodes[rows[k][side * data.TRACK]] for k in (edge, middle)]
+                    passed = layout.node(*(0.5 * (a + b) for a, b in zip(*ends)))
+                    crossing[min(edge, middle), side] = passed
+                path = [rows[edge][side * half], passed, rows[middle][0.0]]
                 self._steel(layout, "deck", "bottom_bracing", data.BOTTOM_BRACING, path)
-            for start, end in zip(edges[:-1], edges[1:]):
-                if end - start != 4:
-                    pair = [rows[start][chord], rows[end][6 - chord]]
-                    self._steel(layout, "deck", "bottom_bracing", data.BOTTOM_BRACING, pair)
+            for k in range(2, last - 2):
+                path = [rows[k][side * data.TRACK], crossing.get((k, side)), rows[k + 1][side * data.TRACK]]
+                path = [node for node in path if node is not None]
+                self._steel(layout, "deck", "track_girders", data.TRACK_GIRDER, path)
             for k in (2, last - 2):
-                beam = layout.node(points[k], side * data.KNEE, self._foot_elevation(points[k]))
-                self._steel(layout, "deck", "cross_frames", data.CROSS_FRAME, [rows[k][3], beam])
+                knee = layout.node(points[k], side * data.KNEE, self._foot_elevation(points[k]) - data.BEAM_MIDDLE)
+                self._steel(layout, "deck", "cross_frames", data.CROSS_FRAME, [rows[k][0.0], knee])
 
     def _draw_roadway(self, layout: BridgeLayout, points: np.ndarray, road: tuple) -> None:
         """Draw the roadway in units that end over every second floor beam.
@@ -556,8 +598,8 @@ class GoldenGateBridge(SuspensionBridge):
         """
         edge, plate, plate_mass, rib, count = road
         last = len(points) - 1
-        beams, middle = data.FLOOR_POINTS[1:-1], data.FLOOR_POINTS[4]
-        lines = (-edge, -middle, 0.0, middle, edge)
+        middle = data.UNIT
+        beams, lines = (-data.KNEE, -middle, 0.0, middle, data.KNEE), (-edge, -middle, 0.0, middle, edge)
         shares = np.array([edge - middle, edge, 2.0 * middle, edge, edge - middle]) / (4.0 * edge) * count
         joints = [0, *range(3, last - 2, 2), last]
         for start, end in zip(joints[:-1], joints[1:]):
@@ -656,6 +698,9 @@ class GoldenGateBridge(SuspensionBridge):
     ) -> Tuple[int, int]:
         """Draw the links and the pin that hold the end of a truss at a tower.
 
+        Two braces hold the pin at the shafts, and a third member on the
+        center line holds it at the middle of the strut below the road.
+
         Args:
             layout: Drawing of the bridge.
             tower: 0 for the south tower, 1 for the north tower.
@@ -669,14 +714,22 @@ class GoldenGateBridge(SuspensionBridge):
         """
         chords, center = span
         station, _, level = layout.nodes[center[end]]
-        pin = layout.node(station - away * 1.5 * data.FT, 0.0, level)
+        middle = self._tower_stations()[tower]
+        pin = layout.node(middle + away * min(data.WINDLOCK_AT_TOWER, abs(station - middle) - data.FT), 0.0, level)
+        strut = data.LOWER_STRUTS[-1]
         for side in (-1, 1):
             leg = self._legs[tower][side]
-            self._steel(layout, "joints", "windlock_braces", data.WINDLOCK_BRACE, [leg[data.LOWER_STRUTS[-1]], pin])
+            along, across = data.WINDLOCK_FOOT
+            face = layout.node(middle + away * along, side * across, level)
+            layout.rigid_arm(leg[strut], face)
+            self._steel(layout, "joints", "windlock_braces", data.WINDLOCK_BRACE, [face, pin])
             shaft = leg[self._link_foot()]
             foot = layout.node(station, 0.5 * side * self.cable_spacing, layout.nodes[shaft][2])
             layout.rigid_arm(shaft, foot)
             self._draw_link(layout, foot, chords[side][end], load)
+        shoe = layout.node(middle, 0.0, level)
+        layout.rigid_arm(layout.node(middle, 0.0, layout.nodes[self._legs[tower][1][strut]][2]), shoe)
+        self._steel(layout, "joints", "windlock_braces", data.WINDLOCK_BRACE, [shoe, pin])
         return pin, center[end]
 
     def _draw_link(self, layout: BridgeLayout, foot: int, chord: int, load: float) -> None:

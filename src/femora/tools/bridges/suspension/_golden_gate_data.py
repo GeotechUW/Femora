@@ -75,7 +75,8 @@ PUBLISHED_AREA = {"base": 12391.0 * IN**2, "A": 3659.0 * IN**2}
 # Areas of rolled angles in square inches, by legs and thickness in sixteenths.
 L = {
     (8, 8, 12): 11.44, (8, 8, 11): 10.53, (8, 8, 10): 9.61, (8, 6, 10): 8.36, (7, 4, 9): 5.87, (7, 4, 8): 5.25,
-    (7, 4, 7): 4.62, (7, 4, 6): 3.98, (6, 6, 11): 7.78, (6, 6, 10): 7.11, (6, 6, 6): 4.36, (4, 4, 7): 3.31,
+    (8, 8, 8): 7.75, (7, 4, 7): 4.62, (7, 4, 6): 3.98, (6, 6, 11): 7.78, (6, 6, 10): 7.11, (6, 6, 6): 4.36,
+    (4, 4, 7): 3.31,
 }
 
 
@@ -193,16 +194,18 @@ FLOOR_BEAM_END = BeamSection.built_up(
     [(L[8, 8, 10], a * 2.5, b * 49.0) for a in (-1, 1) for b in (-1, 1)], unit=IN)
 KNEE_BRACE = laced(2.0 * 7.35, 12.0, 12.0)
 CENTER_STRUT = laced(4.0 * L[6, 6, 6], 33.0, 10.0)
-TOP_BRACING = {  # near the ends of a span and in its middle half
-    "main": (laced(25.0, 24.0, 10.0), laced(4.0 * L[4, 4, 7], 24.0, 10.0)),
-    "side": (laced(17.5, 24.0, 10.0), laced(4.0 * L[4, 4, 7], 24.0, 10.0)),
+TOP_BRACING = {  # bars that end at the pin of a tower or pylon, and the other ones
+    "main": (laced(8.0 * L[8, 8, 8], 24.0, 24.0), laced(25.0, 24.0, 10.0)),
+    "side": (laced(4.0 * L[8, 8, 8], 24.0, 16.0), laced(20.5, 24.0, 10.0)),
 }
 BOTTOM_BRACING = laced(4.0 * L[4, 4, 7], 24.0, 10.0)
 BOTTOM_STRUT = laced(4.0 * L[7, 4, 7], 44.0, 8.0)
 TRACK_GIRDER = laced(4.0 * L[7, 4, 6], 44.0, 8.0)
 TRACK_HANGER = laced(11.8, 6.0, 8.0)
 CROSS_FRAME = laced(2.0 * 9.97, 12.0, 12.0)
-WINDLOCK_BRACE = laced(150.0, 34.0, 36.0)
+WINDLOCK_BRACE = laced(8.0 * L[8, 8, 8], 19.0, 24.0)
+WINDLOCK_FOOT = (9.7 * FT, 30.3 * FT)  # where the braces of a tower's joints meet a shaft, from the tower's middle
+WINDLOCK_AT_TOWER = 25.448 * FT  # from the middle of a tower to the pins of both spans
 
 # Struts of the towers (Plates VII to IX): webs in two planes 10 ft apart, and eight angles.
 STRUTS = {
@@ -219,10 +222,12 @@ STRUTS = {
 }
 LOWER_STRUT = boxed(2.0, 102.0, L[8, 8, 10], 160.0)
 
-# Places across the floor: trusses, knee braces, joints between deck units and center line.
-FLOOR_POINTS = tuple(place * FT for place in (-45.0, -30.0, -14.25, 0.0, 14.25, 30.0, 45.0))
-KNEE, KNEE_DEPTH = 30.0 * FT, 8.54 * FT  # knee braces and track hangers meet the floor beams here
-TRACK = 22.5 * FT
+# Places across the floor.
+KNEE = 30.0 * FT  # knee braces and track hangers meet the floor beams here
+BEAM_MIDDLE = 3.84 * FT  # from the axis of the top chords down to the middle of the floor beams (Plate XI)
+TRACK = 22.5 * FT  # tracks, and the crossings of the bracing with every second floor beam
+UNIT = 14.25 * FT  # joints between the units of the steel deck
+FLOOR_POINTS = (-0.5 * CABLE_SPACING, -KNEE, -UNIT, 0.0, UNIT, KNEE, 0.5 * CABLE_SPACING)
 
 # Roadway: half-width, plate (E, nu, thickness) with its mass per area, ribs or stringers and their number.
 ROAD_NOW = (  # Deck: 5/8 in plate with trapezoidal ribs of 11 in and 2 1/4 in of asphalt
