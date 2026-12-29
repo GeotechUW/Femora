@@ -96,6 +96,9 @@ def grid_lines(
 ) -> np.ndarray:
     """Return the places of the brick edges along one axis.
 
+    Between two marks the bricks may get 8 % larger than wanted, and a single
+    one 30 %. Smaller bricks would shorten the time step of the analysis.
+
     Args:
         low: Start of the site along the axis.
         high: End of the site along the axis.
@@ -137,7 +140,7 @@ def grid_lines(
         s = np.linspace(a, b, 401)
         density = 1.0 / size(s)
         count = np.concatenate([[0.0], np.cumsum(0.5 * (density[1:] + density[:-1]) * np.diff(s))])
-        number = max(1, int(np.ceil(count[-1] - 0.05)))
+        number = 1 if count[-1] < 1.3 else int(np.ceil(count[-1] / 1.08))  # a little too large beats very thin
         lines.append(np.interp(np.arange(1, number + 1) * count[-1] / number, count, s))
         lines[-1][-1] = b
     return np.concatenate(lines).round(6)
