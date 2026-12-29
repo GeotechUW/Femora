@@ -23,6 +23,19 @@ class Building:
     PyVista plotting helpers used by building archetype implementations.
     """
 
+    @property
+    def supports(self) -> Dict[str, np.ndarray]:
+        """Places of the column feet, under the name ``"columns"``.
+
+        A site puts a foundation under them, or ties them to the ground.
+        """
+        x, y, z = self.get_coordinates()
+        return {"columns": np.array([[a, b, z[0]] for a in x for b in y], dtype=float)}
+
+    def get_coordinates(self) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+        """Return the places of the column lines and the heights of the floors."""
+        raise NotImplementedError
+
     def build(self, model, material, material_density: float = 0.0):
         """Create this building in ``model`` and return its mesh part."""
         raise NotImplementedError
