@@ -18,6 +18,7 @@ import pyvista as pv
 from femora.tools.sites._block import Block, as_rock
 from femora.tools.sites._grid import Grid, plan_grid
 from femora.tools.sites._mesh import GroundMesh
+from femora.tools.sites._own_mesh import OwnMesh
 from femora.tools.sites._placed import Placed
 from femora.tools.sites.bricks import BrickSize
 from femora.tools.sites.edges import Edges
@@ -161,10 +162,93 @@ class Site:
             if missing:
                 raise ValueError(f"materials has no {', '.join(sorted(missing))}")
         self._real = self._surface_rule()
+        self._own: Optional[OwnMesh] = None
         self.placed: List[Placed] = []
         self._plan: Optional[Grid] = None
         self._mesh: Optional[GroundMesh] = None
         self._block: Optional[Block] = None
+
+    @classmethod
+    def from_mesh(
+        cls,
+        mesh: Any,
+        materials: Mapping[str, Any],
+        center: Optional[Tuple[float, float]] = None,
+        heading: float = 90.0,
+        fmax: float = 5.0,
+        edges: Optional[Edges] = None,
+        crust: Any = None,
+        *,
+        units: str = "kN",
+        name: str = "site",
+    ) -> Site:
+        """Make a site from your own mesh, for shapes that straight rows of bricks cannot make.
+
+        The inside may have any shape, with holes and tunnels. The outermost
+        row of cells, at the four sides and at the bottom, must be straight
+        bricks, because the wave comes in there and the absorbing layers stand
+        against them. The ground at the sides must be flat, or change along x
+        or along y only.
+
+        Note:
+            - Solid foundations have to be in the mesh, with a material of
+              their own. Structures stand on it with their feet.
+            - The site gets as many absorbing layers as ``edges`` says, but no
+              strip: the mesh brings it.
+
+        Args:
+            mesh: PyVista mesh, or anything that PyVista can wrap, with bricks
+                of 8 nodes and tetrahedra of 4 nodes. Its cell data
+                ``material`` holds the name of the material of every cell.
+                Lengths are in m and z goes up. The middle of the mesh becomes
+                x = 0 and y = 0.
+            materials: For each name, a ``Rock``, a ``Soil`` or a Femora
+                material.
+            center: Latitude and longitude of the middle of the mesh.
+            heading: Compass direction of the x axis in degrees.
+            fmax: Fastest wave that the ground must carry in Hz.
+            edges: What happens at the sides and the bottom. None takes
+                absorbing layers.
+            crust: Rock between the fault and this site.
+            units: Unit of force of the model, ``"kN"`` or ``"N"``.
+            name: Start of the names of all parts.
+
+        Returns:
+            Site, used like every other one.
+
+        Raises:
+            ValueError: If the mesh does not fit these rules.
+
+        Example:
+            ```python
+            import pyvista as pv
+
+            from femora.tools.sites import Rock, Site
+
+            box = pv.ImageData(dimensions=(21, 21, 9), spacing=(5, 5, 5), origin=(0, 0, -40))
+            box = box.cast_to_unstructured_grid()
+            box.cell_data["material"] = ["rock"] * box.n_cells
+            site = Site.from_mesh(box, {"rock": Rock(vs=800, density=2200)})
+            print(site.size, site.bottom)
+            ```
+        """
+        own = OwnMesh(mesh, [str(key) for key in materials])
+        site = Site(
+            own.size,
+            own.bottom,
+            own.names_at,
+            materials,
+            surface=own.height,
+            center=center,
+            heading=heading,
+            fmax=fmax,
+            edges=edges,
+            crust=crust,
+            units=units,
+            name=name,
+        )
+        site._own = own
+        return site
 
     def _surface_rule(self) -> HeightRule:
         """Return the height of the real ground as a function of x and y.
@@ -350,7 +434,7 @@ class Site:
         if self._plan is None:
             for placed in self.placed:
                 placed.settle(self)
-            self._plan = plan_grid(self)
+            self._plan = plan_grid(self) if self._own is None else self._own.grid(self)
         return self._plan
 
     def _ground_mesh(self) -> GroundMesh:
@@ -360,7 +444,8 @@ class Site:
             Bricks and tetrahedra.
         """
         if self._mesh is None:
-            self._mesh = self.grid().mesh()
+            grid = self.grid()
+            self._mesh = grid.mesh() if self._own is None else self._own.mesh(grid.kinds)
         return self._mesh
 
     def mesh(self) -> pv.UnstructuredGrid:
@@ -476,6 +561,10 @@ class Site:
             - With absorbing edges the recorded motion is that of the ground.
               With the other edges it is the motion against the bottom of the
               model.
+            - The incoming wave is computed for ground that springs back.
+              Where strong shaking makes soft ground give way, the site then
+              moves less than the ground outside it. Keep such ground some
+              distance away from what you want to study.
 
         Args:
             model: Model in which the site was built.

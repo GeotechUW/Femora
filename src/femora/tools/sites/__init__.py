@@ -9,7 +9,8 @@
 
 from femora.tools.sites.bricks import BrickSize
 from femora.tools.sites.edges import Edges
-from femora.tools.sites.foundations import Footings, Foundation, FoundationPlan, Mat, Pile, Piles
+from femora.tools.sites.foundations import Footings, Foundation, FoundationPlan, Frame, Mat, Pile, Piles
+from femora.tools.sites.golden_gate import GoldenGateSite
 from femora.tools.sites.ground import HeightMap, Layers
 from femora.tools.sites.materials import CONCRETE, STEEL, Rock, Soil, Solid
 from femora.tools.sites.shapes import Body, Box, Cylinder, Shape
@@ -25,6 +26,8 @@ __all__ = [
     "Footings",
     "Foundation",
     "FoundationPlan",
+    "Frame",
+    "GoldenGateSite",
     "HeightMap",
     "Layers",
     "Mat",

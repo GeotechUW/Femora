@@ -161,8 +161,8 @@ def simulate(
         start = max(0.0, np.floor((first - 2 / (fstop - fmax) - 0.2) / step) * step)
     if start + duration < last:
         raise ValueError(
-            f"The last shear wave arrives {last:.1f} s after the rupture begins; {start:.1f} s + {duration:g} s "
-            f"is too short."
+            f"The last shear wave arrives {last:.1f} s after the rupture begins, and the motion starts at {start:.1f} s: "
+            f"duration must be at least {last - start:.0f} s, not {duration:g} s."
         )
     points = where
     if is_block:

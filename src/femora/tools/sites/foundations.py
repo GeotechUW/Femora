@@ -11,12 +11,16 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
-from typing import List, Optional, Sequence, Tuple
+from typing import TYPE_CHECKING, Any, List, Optional, Sequence, Tuple
 
 import numpy as np
 
 from femora.tools.sites.materials import CONCRETE, STEEL, Rock
 from femora.tools.sites.shapes import Body, Box
+
+if TYPE_CHECKING:
+    from femora.core.model import Model
+    from femora.tools.sites._mesh import GroundMesh
 
 
 @dataclass
@@ -84,10 +88,71 @@ class FoundationPlan:
     near: float = math.inf
 
 
+@dataclass
+class Frame:
+    """Where a structure stands in a site.
+
+    Attributes:
+        rotation: Matrix that turns the structure's directions into those of
+            the site.
+        shift: Place of the structure's zero point in the site.
+
+    Example:
+        ```python
+        import numpy as np
+
+        from femora.tools.sites.foundations import Frame
+
+        frame = Frame(np.eye(3), np.array([10.0, 0.0, 0.0]))
+        print(frame.to_site(np.zeros((1, 3))))
+        ```
+    """
+
+    rotation: np.ndarray
+    shift: np.ndarray
+
+    def to_site(self, points: np.ndarray) -> np.ndarray:
+        """Turn places of the structure into places of the site.
+
+        Args:
+            points: Places of shape ``[N, 3]`` in the structure's coordinates.
+
+        Returns:
+            Places in the site.
+        """
+        return np.asarray(points, dtype=float) @ self.rotation.T + self.shift
+
+    def lines(self, axes: Sequence[np.ndarray]) -> List[np.ndarray]:
+        """Return the brick edges of a site in the structure's coordinates.
+
+        Args:
+            axes: Places of the brick edges of the site along x, y and z.
+
+        Returns:
+            Places along the structure's own x, y and z.
+
+        Raises:
+            ValueError: If the structure does not stand along the bricks.
+        """
+        out = []
+        for own in self.rotation.T:
+            k = int(np.abs(own).argmax())
+            if abs(abs(own[k]) - 1.0) > 1e-6:
+                raise ValueError("the structure must stand along the x or the y axis of the site")
+            out.append(np.sort((np.asarray(axes[k]) - self.shift[k]) * np.sign(own[k])))
+        return out
+
+
 class Foundation:
     """Base of everything that a structure can stand on.
 
-    To make a kind of foundation of your own, give it a ``plan`` function.
+    To make a kind of foundation of your own, give it a ``plan`` function. A
+    foundation that belongs to one structure can also have parts that are not
+    bricks (``build``) and its own way to join the structure (``join``).
+
+    Attributes:
+        own_place: Whether ``plan`` works in the coordinates of the structure.
+            Usually it gets the supports around the middle of the structure.
 
     Example:
         ```python
@@ -97,7 +162,9 @@ class Foundation:
         ```
     """
 
-    __doc_controls__ = {"show_docstring_attributes": True, "members": ["plan"]}
+    __doc_controls__ = {"show_docstring_attributes": True, "members": ["plan", "build", "join"]}
+
+    own_place = False
 
     def plan(self, supports: np.ndarray, ground: float) -> FoundationPlan:
         """Return the parts of the foundation under some supports.
@@ -114,6 +181,40 @@ class Foundation:
             NotImplementedError: Always. Each kind of foundation has its own.
         """
         raise NotImplementedError
+
+    def build(self, model: Model, name: str, frame: Frame, axes: Sequence[np.ndarray], force: float) -> List[str]:
+        """Create mesh parts that are not bricks, such as walls.
+
+        Args:
+            model: Femora model.
+            name: Name of the structure, for the names of the parts.
+            frame: Where the structure stands.
+            axes: Places of the brick edges of the site along x, y and z.
+            force: Newtons in the model's unit of force.
+
+        Returns:
+            Names of the mesh parts. None by default.
+        """
+        return []
+
+    def join(
+        self, model: Model, thing: Any, name: str, frame: Frame, ground: GroundMesh, bricks: Sequence[str]
+    ) -> bool:
+        """Join the structure to the foundation after the assembly.
+
+        Args:
+            model: Assembled model.
+            thing: Structure.
+            name: Name of the structure.
+            frame: Where the structure stands.
+            ground: Bricks and tetrahedra of the site.
+            bricks: Names of the mesh parts of the site.
+
+        Returns:
+            Whether this did it. False lets the site tie every support to the
+            brick it stands in.
+        """
+        return False
 
 
 def _slab(x: Sequence[float], y: Sequence[float], low: float, high: float, material: Rock, name: str) -> Body:
@@ -357,4 +458,4 @@ class Piles(Foundation):
         return FoundationPlan([cap], piles, ground, 4.0 * self.radius)
 
 
-__all__ = ["Footings", "Foundation", "FoundationPlan", "Mat", "Pile", "Piles"]
+__all__ = ["Frame", "Footings", "Foundation", "FoundationPlan", "Mat", "Pile", "Piles"]

@@ -5,8 +5,10 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
+import pyvista as pv
 
 from femora import Model
+from femora.tools.bridges import GoldenGateBridge
 from femora.tools.buildings import ConventionalSteelBracedFrame
 from femora.tools.sites import (
     CONCRETE,
@@ -16,6 +18,7 @@ from femora.tools.sites import (
     Cylinder,
     Edges,
     Footings,
+    GoldenGateSite,
     HeightMap,
     Layers,
     Mat,
@@ -24,7 +27,9 @@ from femora.tools.sites import (
     Site,
     Soil,
 )
+from femora.tools.sites._joints import Finder
 from femora.tools.sites._waves import Column, Spectrum, rising_waves
+from femora.tools.sites.golden_gate import rock_at
 
 GROUND = Layers([(6, "clay"), (0, "rock")])
 MATERIALS = {"clay": Soil(vs=200, density=1900), "rock": Rock(vs=800, density=2200)}
@@ -283,3 +288,113 @@ def test_free_ground_moves_as_it_was_told(edges, tmp_path):
     if edges == "absorbing":
         assert np.abs(got - want).max(0) == pytest.approx(0.0, abs=0.03 * np.abs(want).max())
     assert np.abs(moves - moves[:, middle][:, None]).max() < 0.08 * np.abs(want).max()
+
+
+# ------------------------------------------------------------- your own mesh
+
+
+def shuffled(site, seed=3):
+    """Return the ground of a site as another program might give it: other orders, another zero point, names."""
+    mesh, rng = site.mesh(), np.random.default_rng(seed)
+    order = rng.permutation(mesh.n_points)
+    back = np.argsort(order)
+    names = np.array(["", *mesh.field_data["names"]])[np.asarray(mesh.cell_data["material"])]
+    bricks, pieces = back[mesh.cells_dict[12]], back[mesh.cells_dict[10]]
+    turns = ([1, 2, 3, 0, 5, 6, 7, 4], [4, 5, 6, 7, 0, 1, 2, 3], [3, 2, 1, 0, 7, 6, 5, 4], [0, 4, 5, 1, 3, 7, 6, 2])
+    for k, turn in enumerate(turns):
+        bricks[k::5] = bricks[k::5][:, turn]
+    pieces[::2] = pieces[::2][:, [1, 0, 2, 3]]
+    out = pv.UnstructuredGrid({12: bricks, 10: pieces}, np.asarray(mesh.points)[order] + [500.0, -90.0, 0.0])
+    out.cell_data["material"] = np.concatenate([names[mesh.celltypes == 12], names[mesh.celltypes == 10]])
+    return out
+
+
+def test_a_site_from_a_mesh_is_the_same_site():
+    made = flat(size=(48, 40), surface=lambda x, y: 4.0 * np.exp(-((x / 9.0) ** 2 + (y / 9.0) ** 2)))
+    own = Site.from_mesh(shuffled(made), MATERIALS, fmax=4.0)
+    grid, other = made.grid(), own.grid()
+    assert own.bottom == made.bottom and own.size == pytest.approx([np.ptp(axis) for axis in grid.axes[:2]])
+    for axis, same in zip(grid.axes, other.axes):
+        assert same == pytest.approx(axis[: len(same)], abs=1e-4)  # the lines inside the hill are not at the edges
+    a, b = grid.edge(2), other.edge(2)
+    for one, two in zip(a.ring(), b.ring()):
+        assert two == pytest.approx(one, abs=1e-4)
+    kind = a.kind[:, :, : b.kind.shape[2]]
+    assert (kind[[0, -1]] == b.kind[[0, -1]]).all() and (kind[:, [0, -1]] == b.kind[:, [0, -1]]).all()
+    assert volumes(own.mesh()) == pytest.approx(volumes(made.mesh()))
+    assert own.height(18.0, 3.0) == pytest.approx(made.height(18.0, 3.0), abs=0.3)
+    layers, same = grid.column(1.0, 1.0).layers, other.column(1.0, 1.0).layers
+    assert [thickness for thickness, _ in same] == pytest.approx([thickness for thickness, _ in layers], abs=0.8)
+    model = Model()
+    own.build(model)
+    assert model.assembled_mesh.n_points > other.edge(8).ring()[0].shape[0]
+
+
+def test_a_mesh_must_be_a_box_outside():
+    made = flat(size=(48, 40), surface=lambda x, y: 4.0 * np.exp(-((x / 9.0) ** 2 + (y / 9.0) ** 2)))
+    good = shuffled(made)
+    with pytest.raises(ValueError, match="materials has no clay"):
+        Site.from_mesh(good, {"rock": Rock(vs=800, density=2200)})
+    centers = good.cell_centers().points
+    hole = good.extract_cells(np.flatnonzero(centers[:, 0] > centers[:, 0].min() + 1.0))
+    gap = good.extract_cells(np.arange(1, good.n_cells)[np.argsort(centers[1:, 2])][1:].tolist() + [0])
+    assert Site.from_mesh(hole, MATERIALS).size[0] < Site.from_mesh(good, MATERIALS).size[0]
+    with pytest.raises(ValueError, match="straight rows"):
+        Site.from_mesh(gap, MATERIALS)
+    moved = good.copy()
+    points = np.array(moved.points)
+    points[points[:, 0].argmin(), 2] += 0.4
+    moved.points = points
+    with pytest.raises(ValueError, match="straight bricks"):
+        Site.from_mesh(moved, MATERIALS)
+    site = Site.from_mesh(good, MATERIALS, fmax=4.0)
+    site.add(frame(), at=(0, 0), foundation=Mat(thickness=1.0))
+    with pytest.raises(ValueError, match="your own mesh"):
+        site.grid()
+
+
+def test_the_finder_finds_what_a_full_search_finds():
+    mesh = flat(surface=lambda x, y: 0.1 * x, edges=Edges(kind="fixed"))._ground_mesh()
+    finder, rng = Finder(mesh), np.random.default_rng(1)
+    middle = mesh.points[mesh.bricks].mean(1)
+    for k in rng.integers(0, len(middle), 40):
+        assert set(finder.corners(middle[k])) <= set(mesh.bricks[k])
+        assert finder.corners(middle[k], [mesh.brick_kind[k] + 1]) is None
+    assert finder.corners(np.array([0.0, 0.0, 500.0])) is None and finder.corners(np.array([-900.0, 0.0, 0.0])) is None
+
+
+# ------------------------------------------------------------ the Golden Gate
+
+
+def test_the_golden_gate_has_its_rocks_sea_floor_and_place():
+    site = GoldenGateSite()
+    bridge = GoldenGateBridge()
+    (x, y), turn = site.on_map(bridge.location, bridge.compass)
+    assert (x, y) == pytest.approx((-950.0, 0.0), abs=0.05) and turn == 0.0
+    names = rock_at(np.array([-600.0, 100.0, 500.0, 800.0]), np.zeros(4), np.array([-50.0, -150.0, -50.0, -100.0]))
+    assert names.tolist() == ["serpentine", "greenstone", "greenstone", "chert"]
+    south, middle, north = site.height(np.array([-950.0, 0.0, 1010.0]), np.zeros(3))
+    assert -5.0 < south < 20.0 and middle < -80.0 and north > 30.0
+
+
+def test_the_golden_gate_bridge_brings_its_concrete():
+    site = GoldenGateSite(brick_size=BrickSize(near=2.5, far=24), fmax=1.0)
+    site.add(GoldenGateBridge())
+    solid = volumes(site.mesh())
+    drawn = {"south_pier": 111800.0, "north_pier": 17100.0, "south_anchorage": 52360.0, "north_anchorage": 52360.0}
+    for name, volume in drawn.items():
+        assert solid[f"golden_gate_bridge_{name}"] == pytest.approx(volume, rel=0.05)
+
+
+def test_the_golden_gate_bridge_stands_on_its_concrete():
+    site = GoldenGateSite(brick_size=BrickSize(near=5, far=24), fmax=1.0, edges=Edges(strip=240, layers=2))
+    bridge = GoldenGateBridge()
+    site.add(bridge)
+    model = Model()
+    site.build(model)
+    points, tags = np.asarray(model.assembled_mesh.points), model.get_start_node_tag()
+    leg = points[bridge.support_nodes("south_tower")[0] - tags]
+    assert leg == pytest.approx([343.02 - 950.0, -13.716, 13.41], abs=0.3)
+    linked = {c.master_node for c in model.constraint.mp if type(c).__name__ == "RigidLink"}
+    for support in ("south_tower", "north_tower", "south_anchorage", "north_anchorage"):
+        assert set(bridge.support_nodes(support)) <= linked

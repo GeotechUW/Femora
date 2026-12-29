@@ -124,10 +124,51 @@ class Finder:
             mesh: Bricks and tetrahedra of the ground.
         """
         self.mesh = mesh
-        self._boxes = [
-            (mesh.points[cells].min(1), mesh.points[cells].max(1)) if len(cells) else None
-            for cells in (mesh.bricks, mesh.tetrahedra)
-        ]
+        self._origin = mesh.points.min(0) - 1.0
+        self._shelves = [self._sort(cells) if len(cells) else None for cells in (mesh.bricks, mesh.tetrahedra)]
+
+    def _sort(self, cells: np.ndarray) -> Tuple[np.ndarray, ...]:
+        """Put cells into boxes that are as large as the largest cell.
+
+        A cell that holds a place then starts in the place's box or in one of
+        the seven boxes before it.
+
+        Args:
+            cells: Nodes of the cells.
+
+        Returns:
+            Lowest and highest corner of every cell, the size of a box, the
+            number of boxes, the cells in the order of their boxes, and the
+            box of each in that order.
+        """
+        low, high = self.mesh.points[cells].min(1), self.mesh.points[cells].max(1)
+        size = (high - low).max(0) + 1e-3
+        box = np.floor((low - self._origin) / size).astype(np.int64)
+        count = box.max(0) + 2
+        key = np.ravel_multi_index(tuple(box.T), count)
+        order = np.argsort(key, kind="stable")
+        return low, high, size, count, order, key[order]
+
+    def _around(self, shelf: Tuple[np.ndarray, ...], place: np.ndarray) -> np.ndarray:
+        """Return the cells whose box from corner to corner holds a place.
+
+        Args:
+            shelf: Result of ``_sort``.
+            place: The place.
+
+        Returns:
+            Numbers of the cells in rising order.
+        """
+        low, high, size, count, order, key = shelf
+        last = np.floor((place + 1e-6 - self._origin) / size).astype(np.int64)
+        boxes = last - np.stack(np.meshgrid(*[(0, 1)] * 3, indexing="ij"), -1).reshape(-1, 3)
+        boxes = boxes[((boxes >= 0) & (boxes < count)).all(1)]
+        if not len(boxes):
+            return np.empty(0, dtype=np.int64)
+        wanted = np.ravel_multi_index(tuple(boxes.T), count)
+        starts, ends = np.searchsorted(key, wanted, "left"), np.searchsorted(key, wanted, "right")
+        near = np.sort(np.concatenate([order[a:b] for a, b in zip(starts, ends)]))
+        return near[((low[near] <= place + 1e-6) & (high[near] >= place - 1e-6)).all(1)]
 
     def corners(self, place: np.ndarray, kinds: Optional[Sequence[int]] = None) -> Optional[np.ndarray]:
         """Return four nodes around a place.
@@ -141,16 +182,16 @@ class Finder:
             lies in no cell.
         """
         best, least = None, -1e-6
-        for cells, own, box in zip(
+        for cells, own, shelf in zip(
             (self.mesh.bricks, self.mesh.tetrahedra),
             (self.mesh.brick_kind, self.mesh.tetrahedron_kind),
-            self._boxes,
+            self._shelves,
         ):
-            if box is None:
+            if shelf is None:
                 continue
-            here = ((box[0] <= place + 1e-6) & (box[1] >= place - 1e-6)).all(1)
+            here = self._around(shelf, np.asarray(place, dtype=float))
             if kinds is not None:
-                here &= np.isin(own, kinds)
+                here = here[np.isin(own[here], kinds)]
             found = cells[here]
             if not len(found):
                 continue

@@ -27,7 +27,10 @@ version, and `fm.info()` shows the installed one.
   single places or for all sides of a site. A real record gives the same kind of motion.
 - Sites: `femora.tools.sites.Site` cuts any ground into bricks, flat or with hills, with layers or a rule
   of your own, puts structures on it with `Mat`, `Footings`, `Piles` or a contact that slides and lifts
-  off, and turns a motion into the wave at its edges, from below or from all sides.
+  off, and turns a motion into the wave at its edges, from below or from all sides. `Site.from_mesh`
+  takes your own mesh.
+- `GoldenGateSite`: the land, the sea floor and the rocks under the Golden Gate Bridge. With
+  `site.add(GoldenGateBridge())` the bridge brings its own piers, anchorages and pylons.
 - `solved=True` in a contact `model.interface.node_interface` does the same for foundations that
   slide and lift off: the contact works without the springs `Kn` and `Kt`.
 

@@ -132,7 +132,8 @@ class Grid:
         Returns:
             True for every such brick.
         """
-        low, high = mesh.points[mesh.bricks[:, 0]], mesh.points[mesh.bricks[:, 6]]
+        places = mesh.points[mesh.bricks]
+        low, high = places.min(1), places.max(1)
         out = low[:, 2] < self.axes[2][0] + 1e-6
         for k in (0, 1):
             out |= (low[:, k] < self.axes[k][0] + 1e-6) | (high[:, k] > self.axes[k][-1] - 1e-6)

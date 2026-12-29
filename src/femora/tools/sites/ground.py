@@ -76,6 +76,7 @@ class HeightMap:
         x: Optional[Sequence[float]] = None,
         y: Optional[Sequence[float]] = None,
         heights: Optional[Sequence[Sequence[float]]] = None,
+        zone: Optional[int] = None,
     ) -> None:
         """Read a map file, or take the heights as numbers.
 
@@ -85,6 +86,8 @@ class HeightMap:
             x: Places of the rows of ``heights`` along x of the site, in m.
             y: Places of the columns of ``heights`` along y of the site, in m.
             heights: Heights in m, one row for every x.
+            zone: Zone of the UTM map if x and y are meters to the east and
+                to the north on it. None if they are those of the site.
 
         Raises:
             ValueError: If neither a file nor numbers are given, if the
@@ -92,7 +95,7 @@ class HeightMap:
                 the earth.
         """
         # zone of the map; 0 for latitude and longitude, None for the site's own x and y
-        self._utm: Optional[int] = None
+        self._utm: Optional[int] = None if zone is None else int(zone)
         if file is not None:
             if x is not None or y is not None or heights is not None:
                 raise ValueError("Give either a file, or x, y and heights")

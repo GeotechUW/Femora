@@ -22,7 +22,7 @@ from femora.tools.sites import _joints as joints
 from femora.tools.sites._block import GRAVITY, Block
 from femora.tools.sites._grid import Grid
 from femora.tools.sites._mesh import GroundMesh
-from femora.tools.sites.foundations import Foundation, FoundationPlan, Pile
+from femora.tools.sites.foundations import Foundation, FoundationPlan, Frame, Pile
 from femora.tools.sites.materials import STEEL
 from femora.tools.sites.shapes import Body, Box
 
@@ -43,6 +43,7 @@ class Placed:
         joined: ``"tied"`` or ``"contact"``.
         plans: Foundations at their place, with the names of their supports.
         parts: Names of the mesh parts of the structure and its piles.
+        frame: Where the structure stands.
 
     Example:
         ```python
@@ -86,8 +87,10 @@ class Placed:
         self.parts: List[str] = []
         self.contacts: List[int] = []  # tags of the elements between a loose foundation and the ground
         self._rotation, self._shift = np.eye(3), np.zeros(3)
+        self.frame = Frame(self._rotation, self._shift)
         self._settled = False
         self._pile_loads: Dict[str, float] = {}
+        self._extra: List[str] = []  # walls and plates of the foundation
 
     def supports(self) -> Dict[str, np.ndarray]:
         """Return the places of the supports in the structure's coordinates.
@@ -105,6 +108,16 @@ class Placed:
             Places of shape ``[N, 3]`` by the name of the support.
         """
         return {name: places @ self._rotation.T + self._shift for name, places in self.supports().items()}
+
+    def _foundations(self) -> List[Foundation]:
+        """Return the foundations it was given.
+
+        Returns:
+            Foundations, none if there are none.
+        """
+        if isinstance(self.foundation, Mapping):
+            return list(self.foundation.values())
+        return [] if self.foundation is None else [self.foundation]
 
     # ------------------------------------------------------------------ place
 
@@ -147,6 +160,7 @@ class Placed:
             else:
                 here = places @ self._rotation.T + self._shift
                 self._shift[2] = float((site.height(here[:, 0], here[:, 1]) - places[:, 2]).mean())
+        self.frame = Frame(self._rotation, self._shift)
         if callable(getattr(self.thing, "place", None)):
             self.thing.place(self._shift, angle)
             self._rotation, self._shift = np.eye(3), np.zeros(3)
@@ -181,6 +195,12 @@ class Placed:
             places = np.concatenate([supports[key] for key in names])
             here = places @ self._rotation.T + self._shift
             level = float(site.height(*here[:, :2].mean(0)))
+            if foundation.own_place:
+                plan = foundation.plan(places, level)
+                bodies = [body.moved(self._shift, angle) for body in plan.bodies]
+                self.plans.append((names, FoundationPlan(bodies, [], plan.seat, plan.near)))
+                seats.append(plan.seat)
+                continue
             plan = foundation.plan(places - middle, level)
             center = self._rotation @ middle + self._shift
             by = np.array([center[0], center[1], 0.0])
@@ -213,6 +233,9 @@ class Placed:
                 self._add_pile(model, site, grid, bricks, pile, f"{self.name}_pile_{number}")
         if isinstance(self.thing, Body):
             return
+        for foundation in self._foundations():
+            self._extra.extend(foundation.build(model, self.name, self.frame, grid.axes, site.newtons))
+        self.parts.extend(self._extra)
         before = set(model.meshpart.get_all())
         self.thing.build(model, **self._options(model, site))
         own = {name: part for name, part in model.meshpart.get_all().items() if name not in before}
@@ -325,10 +348,11 @@ class Placed:
             joints.damp(model, self.parts, self.damping, SLOWEST_SWING, fastest)
         if number in block.loose:
             self._join_loose(model, block.loose[number], block)
-        own = getattr(self.foundation, "join", None)
-        if callable(own):
-            own(model, self.thing, grid, mesh, block)
-        supports = {} if isinstance(self.thing, Body) or callable(own) else self.feet()
+        done = [
+            foundation.join(model, self.thing, self.name, self.frame, mesh, block.parts)
+            for foundation in self._foundations()
+        ]
+        supports = {} if isinstance(self.thing, Body) or any(done) else self.feet()
         if supports:
             self._join_feet(model, number, grid, mesh, block, supports)
         if callable(getattr(self.thing, "create_rigid_diaphragms", None)):
@@ -445,8 +469,8 @@ class Placed:
                 out.append(self.thing.create_gravity_pattern(model, g=GRAVITY))
         elif callable(getattr(self.thing, "create_dead_load", None)):
             out.append(self.thing.create_dead_load(model))
-        elif not isinstance(self.thing, Body):
-            structure = [name for name in self.parts if name not in self._pile_loads]
+        if not isinstance(self.thing, Body):  # the parts whose weight the structure does not know
+            structure = [name for name in (self._extra if out else self.parts) if name not in self._pile_loads]
             loads = joints.mass_of(model, structure) * GRAVITY
             if loads.any():
                 out.append(joints.weight_pattern(model, loads))

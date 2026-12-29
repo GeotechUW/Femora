@@ -9,7 +9,7 @@
 
 from __future__ import annotations
 
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import TYPE_CHECKING, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -19,6 +19,9 @@ from femora.tools.bridges.suspension import _golden_gate_data as data
 from femora.tools.bridges.suspension._cable import CableShape
 from femora.tools.bridges.suspension.suspension_bridge import SuspensionBridge
 from femora.tools.bridges.suspension.towers import shaft_shortening
+
+if TYPE_CHECKING:
+    from femora.tools.bridges.suspension._golden_gate_foundation import GoldenGateFoundation
 
 
 class GoldenGateBridge(SuspensionBridge):
@@ -133,6 +136,23 @@ class GoldenGateBridge(SuspensionBridge):
             origin=origin,
             heading=heading,
         )
+
+    @property
+    def foundation(self) -> GoldenGateFoundation:
+        """The bridge's own piers, anchorages and pylons, for a site that it is added to."""
+        from femora.tools.bridges.suspension._golden_gate_foundation import GoldenGateFoundation
+
+        return GoldenGateFoundation()
+
+    @property
+    def location(self) -> Tuple[float, float]:
+        """Latitude and longitude of station 0, for a site that knows its place."""
+        return 37.8109389, -122.4775312
+
+    @property
+    def compass(self) -> float:
+        """Direction of the bridge going north, in degrees from north."""
+        return 354.7027
 
     @property
     def deck_width(self) -> float:

@@ -303,7 +303,7 @@ def brick_steps(points: np.ndarray, bricks: np.ndarray, vp: np.ndarray) -> np.nd
     Returns:
         Time steps in s.
     """
-    size = points[bricks[:, 6]] - points[bricks[:, 0]]
+    size = np.ptp(points[bricks], axis=1)
     return 1.0 / (vp * np.sqrt((1.0 / size**2).sum(1)))
 
 
