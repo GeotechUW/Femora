@@ -5,6 +5,9 @@ This folder contains **shared ground-motion time histories** used across multipl
 ### What’s in here
 - **`FrequencySweep.acc` / `FrequencySweep.time`**: Frequency-sweep input motion.
 - **`kobe.acc` / `kobe.time`**: Kobe earthquake record (acceleration + time vector).
+- **`golden_gate_1989/`**: The Loma Prieta earthquake of 1989 at the south abutment of the Golden Gate Bridge, as three
+  files of the U.S. Geological Survey (station 1678, corrected acceleration in cm/s²). `femora.waves.Motion.from_record`
+  reads them.
 - **`ricker_surface.acc` / `ricker_surface.time`**: Ricker wavelet surface motion used for deconvolution examples.
 
 ### File format

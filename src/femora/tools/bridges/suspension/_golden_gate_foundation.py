@@ -320,61 +320,133 @@ class GoldenGateFoundation(Foundation):
         Raises:
             ValueError: If the bricks do not fit the drawings.
         """
-        mesh, first = model.assembled_mesh, model.get_start_node_tag()
-        points = np.asarray(mesh.points)
+        first = model.get_start_node_tag()
+        points = np.asarray(model.assembled_mesh.points)
         solid = joints.part_nodes(model, bricks)
-        tree = cKDTree(points[solid])
         walls, plates = (joints.part_nodes(model, [f"{name}_{part}"]) for part in ("pylons", "tower_feet"))
-        link, equal = model.constraint.mp.rigid_link, model.constraint.mp.equal_dof
-
-        # the towers: every leg is bolted to its plate, and the plate lies on the pier
-        away, below = tree.query(points[plates])
-        if away.max() > 1e-3:
-            raise ValueError(f"the base plates of {name} do not lie on the piers: its bricks need an edge at their top")
-        for support in ("south_tower", "north_tower"):
-            for leg in thing.support_nodes(support):
-                under = np.flatnonzero(np.linalg.norm(points[plates] - points[leg - first], axis=1) < 12.0)
-                link("beam", leg, (plates[under] + first).tolist())
-                for k in under:
-                    link("bar", int(plates[k]) + first, [int(solid[below[k]]) + first])
-
-        # the cables: their ends are cast into the anchorages; a point of a cable has nothing that resists turning
+        feet = [node for tower in ("south_tower", "north_tower") for node in thing.support_nodes(tower)]
+        _bolt_towers(model, points, first, feet, plates, solid)
         for support in ("south_anchorage", "north_anchorage"):
             own = joints.part_nodes(model, [part for part in bricks if part.endswith(f"{name}_{support}")])
-            for end in thing.support_nodes(support):
-                grip = own[np.linalg.norm(points[own] - points[end - first], axis=1) < 5.5]
-                if not len(grip):
-                    raise ValueError(f"an end of a cable of {name} lies outside the {support}")
-                link("bar", end, (grip + first).tolist())
-                model.constraint.sp.fix(end, [0, 0, 0, 1, 1, 1])
-
-        # the ends of the deck: bolted to the walls of the pylons, which also hold the pin along the bridge
-        along = int(np.abs(frame.rotation[:, 0]).argmax()) + 1
+            _cast_cables(model, points, first, thing.support_nodes(support), own)
         taken = []
         for support, station in (("south_pylon", SOUTH_PYLON), ("north_pylon", NORTH_PYLON)):
-            pin, *ends = thing.support_nodes(support)
-            for node in ends:
-                k = int(np.linalg.norm(points[walls] - points[node - first], axis=1).argmin())
-                taken.append(int(walls[k]))
-                if walls[k] + first != node:
-                    equal(node, [int(walls[k]) + first], [1, 2, 3, 4, 5, 6])
-            place = frame.to_site(np.array([[station, CABLE - WALL[1], SHAFT_TOP]]))[0]
-            place = place + (points[pin - first] - place) * np.eye(3)[along - 1]
-            k = int(np.linalg.norm(points[walls] - place, axis=1).argmin())
-            taken.append(int(walls[k]))
-            equal(pin, [int(walls[k]) + first], [along])
-
-        # the walls stand in the ground and on their footings
-        finder, tied = joints.Finder(ground), []
-        for node in np.setdiff1d(walls, taken):
-            corners = finder.corners(points[node])
-            if corners is not None:
-                tied.append((node, solid[tree.query(ground.points[corners])[1]]))
-        if not tied:
-            raise ValueError(f"the pylons of {name} do not reach the ground")
-        nodes, corners = np.array([node for node, _ in tied]), np.array([around for _, around in tied])
-        joints.tie_points(model, f"{name}_pylons_in_the_ground", nodes, corners, turning=False)
+            taken += _hold_deck_end(model, points, first, thing.support_nodes(support), walls, frame, station)
+        _found_walls(model, f"{name}_pylons_in_the_ground", points, np.setdiff1d(walls, taken), solid, ground)
         return True
+
+
+def _bolt_towers(
+    model: Model, points: np.ndarray, first: int, legs: Sequence[int], plates: np.ndarray, solid: np.ndarray
+) -> None:
+    """Join every tower leg to its base plate, and the plate to the pier below it.
+
+    Args:
+        model: Assembled model.
+        points: Places of all nodes.
+        first: Tag of the first node.
+        legs: Tags of the lower ends of the legs.
+        plates: Numbers of the nodes of the base plates.
+        solid: Numbers of the nodes of the ground and the piers.
+
+    Raises:
+        ValueError: If the plates do not lie on nodes of the piers.
+    """
+    away, below = cKDTree(points[solid]).query(points[plates])
+    if away.max() > 1e-3:
+        raise ValueError("the base plates of the towers do not lie on the piers: the bricks need an edge at their top")
+    link = model.constraint.mp.rigid_link
+    for leg in legs:
+        under = np.flatnonzero(np.linalg.norm(points[plates] - points[leg - first], axis=1) < 12.0)
+        link("beam", leg, (plates[under] + first).tolist())
+        for k in under:
+            link("bar", int(plates[k]) + first, [int(solid[below[k]]) + first])
+
+
+def _cast_cables(model: Model, points: np.ndarray, first: int, ends: Sequence[int], block: np.ndarray) -> None:
+    """Cast the ends of the main cables into an anchorage.
+
+    A point of a cable has nothing that resists turning, so its turns are held.
+
+    Args:
+        model: Assembled model.
+        points: Places of all nodes.
+        first: Tag of the first node.
+        ends: Tags of the ends of the cables.
+        block: Numbers of the nodes of the anchorage.
+
+    Raises:
+        ValueError: If a cable ends outside the anchorage.
+    """
+    for end in ends:
+        grip = block[np.linalg.norm(points[block] - points[end - first], axis=1) < 5.5]
+        if not len(grip):
+            raise ValueError("a main cable ends outside its anchorage")
+        model.constraint.mp.rigid_link("bar", end, (grip + first).tolist())
+        model.constraint.sp.fix(end, [0, 0, 0, 1, 1, 1])
+
+
+def _hold_deck_end(
+    model: Model,
+    points: np.ndarray,
+    first: int,
+    nodes: Sequence[int],
+    walls: np.ndarray,
+    frame: Frame,
+    station: float,
+) -> List[int]:
+    """Bolt an end of the deck to the walls of a pylon, which also hold its pin along the bridge.
+
+    Args:
+        model: Assembled model.
+        points: Places of all nodes.
+        first: Tag of the first node.
+        nodes: Tags of the pin, the links and the ties.
+        walls: Numbers of the nodes of the pylons.
+        frame: Where the bridge stands.
+        station: Station of the pylon.
+
+    Returns:
+        Numbers of the nodes of the walls that are used.
+    """
+    equal, taken = model.constraint.mp.equal_dof, []
+    pin, *ends = nodes
+    for node in ends:
+        k = int(walls[np.linalg.norm(points[walls] - points[node - first], axis=1).argmin()])
+        taken.append(k)
+        if k + first != node:
+            equal(node, [k + first], [1, 2, 3, 4, 5, 6])
+    along = int(np.abs(frame.rotation[:, 0]).argmax())
+    place = frame.to_site(np.array([[station, CABLE - WALL[1], SHAFT_TOP]]))[0]
+    place[along] = points[pin - first, along]
+    k = int(walls[np.linalg.norm(points[walls] - place, axis=1).argmin()])
+    equal(pin, [k + first], [along + 1])
+    return [*taken, k]
+
+
+def _found_walls(
+    model: Model, name: str, points: np.ndarray, walls: np.ndarray, solid: np.ndarray, ground: GroundMesh
+) -> None:
+    """Tie the walls of the pylons to the ground and to their footings.
+
+    Args:
+        model: Assembled model.
+        name: Name of the joint.
+        points: Places of all nodes.
+        walls: Numbers of the nodes of the walls that nothing else holds.
+        solid: Numbers of the nodes of the ground and the footings.
+        ground: Bricks and tetrahedra of the site.
+
+    Raises:
+        ValueError: If no wall stands in the ground.
+    """
+    finder, tree = joints.Finder(ground), cKDTree(points[solid])
+    around = [finder.corners(points[node]) for node in walls]
+    inside = [k for k, corners in enumerate(around) if corners is not None]
+    if not inside:
+        raise ValueError("the pylons do not reach the ground")
+    corners = np.array([solid[tree.query(ground.points[around[k]])[1]] for k in inside])
+    joints.tie_points(model, name, walls[inside], corners, turning=False)
 
 
 __all__ = ["GoldenGateFoundation"]
