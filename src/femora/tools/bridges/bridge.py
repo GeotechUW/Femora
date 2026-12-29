@@ -198,6 +198,28 @@ class Bridge:
         """
         return np.asarray(points, dtype=float) @ self.axes + np.array(self.origin)
 
+    def place(self, origin: Sequence[float], turn: float = 0.0) -> None:
+        """Move the bridge to another place, before it is built.
+
+        Args:
+            origin: How far to move it along x, y and z, after the turn.
+            turn: Turn about the vertical axis through x = y = 0, in degrees,
+                a multiple of 90.
+
+        Raises:
+            ValueError: If the bridge is built already, or the turn is not a
+                multiple of 90.
+        """
+        if self.parts:
+            raise ValueError(f"{self.name} is already built")
+        if turn % 90.0 != 0.0:
+            raise ValueError(f"{self.name} can only be turned by multiples of 90 degrees")
+        c, s = [(1.0, 0.0), (0.0, 1.0), (-1.0, 0.0), (0.0, -1.0)][int(turn % 360.0 // 90)]
+        rotation = np.array([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]])
+        self.origin = tuple((rotation @ self.origin + np.asarray(origin, dtype=float)).tolist())
+        self.axes = self.axes @ rotation.T
+        self.heading = (self.heading + turn) % 360.0
+
     def degree_of_freedom(self, direction: str) -> int:
         """Return the degree of freedom that acts in a direction of the bridge.
 
@@ -356,14 +378,13 @@ class Bridge:
         Raises:
             ValueError: If the model is not assembled yet.
         """
-        points = self._assembled_tags() - model.get_start_node_tag()
-        weights = np.zeros(model.assembled_mesh.n_points)
-        np.add.at(weights, points, self.layout.nodal_masses() * self.gravity)
+        tags, own = np.unique(self._assembled_tags(), return_inverse=True)
+        weights = np.bincount(own.ravel(), self.layout.nodal_masses() * self.gravity)
         pattern = model.pattern.plain(time_series=model.time_series.constant(factor=1.0), factor=1.0)
-        rounded = np.array([float(f"{weight:.9g}") for weight in weights])
-        for weight in np.unique(rounded[rounded > 0.0]):
-            nodes = model.mask.nodes.by_ids(np.flatnonzero(rounded == weight).tolist())
-            pattern.add_load.node(node_mask=nodes, values=[0.0, 0.0, -float(weight), 0.0, 0.0, 0.0])
+        for tag, weight in zip(tags.tolist(), weights.tolist()):
+            if weight > 0.0:
+                force = [0.0, 0.0, -float(f"{weight:.9g}"), 0.0, 0.0, 0.0]
+                pattern.add_load.node(node_tag=tag, values=force)
         self._loaded = True
         return pattern
 
@@ -510,13 +531,15 @@ wipeAnalysis
         """
         self._assembled_tags()
         mesh = model.assembled_mesh
-        cores = np.unique(np.asarray(mesh.cell_data["Core"])[np.asarray(mesh.cell_data["Region"]) == self.region.tag])
-        cores = [int(core) for core in cores]
+        parts = [model.meshpart.get(part.user_name).tag for part in self.parts.values()]
+        own = np.isin(np.asarray(mesh.cell_data["MeshPartTag_celldata"]), parts)
+        cores = [int(core) for core in np.unique(np.asarray(mesh.cell_data["Core"])[own])]
+        regions = [int(tag) for tag in np.unique(np.asarray(mesh.cell_data["Region"])[own])]
         return model.recorder.vtkhdf(
             file_base_name=file_name or f"{self.name}.vtkhdf",
             resp_types=list(responses),
             delta_t=delta_t,
-            region=self.region,
+            region=regions[0] if len(regions) == 1 else regions,
             cores=cores[0] if len(cores) == 1 else cores,
         )
 

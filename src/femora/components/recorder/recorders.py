@@ -748,7 +748,7 @@ class VTKHDFRecorder(Recorder):
             out: Group ``/recorders/<tag>`` of the model file.
 
         Raises:
-            ValueError: If more than one region is given.
+            ValueError: If a region is not known.
             NotImplementedError: If the recorder is restricted to an element
                 group, which the model-file export does not support yet.
         """
@@ -768,13 +768,11 @@ class VTKHDFRecorder(Recorder):
             out.dataset("nodes", self.nodes, "int32")
         if self.region is not None:
             region_tags = self._resolve_regions(self.region)
-            if len(region_tags) != 1:
-                raise ValueError("VTKHDFRecorder supports exactly one region")
             from femora.io.export_model import element_cells
 
             model = self._mesh_maker()
             regions = np.asarray(model.assembled_mesh.cell_data["Region"])
-            cells = np.flatnonzero((regions == region_tags[0]) & element_cells(model))
+            cells = np.flatnonzero(np.isin(regions, region_tags) & element_cells(model))
             out.dataset("elements", model.get_start_ele_tag() + cells, "int32")
 
     def _file_name(self) -> str:
