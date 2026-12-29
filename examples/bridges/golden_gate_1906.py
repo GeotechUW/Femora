@@ -2,7 +2,7 @@
 
 Three steps: the fault gives the motion of the rock at the bridge, the site turns it into waves
 in the ground, and the bridge stands in that ground. It needs an NVIDIA graphics card with
-about 40 GB of memory. The motion takes less than a minute, and the shaking a few hours.
+about 32 GB of memory. The motion takes less than a minute, and the shaking about three hours.
 """
 
 # Units are metres, kN, tonnes and seconds.

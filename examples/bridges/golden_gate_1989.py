@@ -1,7 +1,7 @@
 """The Golden Gate Bridge in the Loma Prieta earthquake of 1989, as an instrument at the bridge recorded it.
 
 No fault is needed here: the record is turned into the wave from below that gives the recorded
-motion at the instrument. It needs an NVIDIA graphics card with about 40 GB of memory and about
+motion at the instrument. It needs an NVIDIA graphics card with about 32 GB of memory and about
 half an hour.
 """
 
@@ -26,8 +26,8 @@ site.build(model)
 # --8<-- [end:site]
 
 # --8<-- [start:shake]
-# The instrument stood 160 m south of the bridge's zero point, which is 950 m south of the site's middle.
-site.shake(model, motion, measured_at=(-1110, 0), duration=26.0)
+# The file gives the place of the instrument only roughly. This is the abutment on the high ground south of the bridge.
+site.shake(model, motion, measured_at=(-1278, -36), duration=26.0)
 results = model.run()
 # --8<-- [end:shake]
 

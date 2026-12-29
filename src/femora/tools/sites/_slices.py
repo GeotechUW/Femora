@@ -34,6 +34,7 @@ if TYPE_CHECKING:
     from femora.tools.sites.site import Site
 
 _MIXES = 8  # steps in which one rock turns into another
+_TIMES_AT_ONCE, _PLACES_AT_ONCE = 256, 1024  # a long earthquake does not fit into memory as a whole
 
 
 def motion_of_section(
@@ -68,21 +69,54 @@ def motion_of_section(
     out: List[np.ndarray] = []
     with tempfile.TemporaryDirectory(dir=folder, prefix="slices-") as inside:
         for way, components in (("in", (along, 2)), ("out", (1 - along,))):
-            tree, times, moves = slab.run(way, components, spectrum, measured, step, total, Path(inside))
-            away, row = tree.query(points[:, [along, 2]])
-            if away.max() > 1e-2:
-                raise ValueError("a node at the edges of the site has no partner in the slice")
-            used, row = np.unique(row, return_inverse=True)
+            path = slab.run(way, components, spectrum, measured, step, total, Path(inside))
+            row, times, moves = _recorded(path, points[:, [along, 2]], (0, 2) if way == "in" else (1,))
+            path.unlink()
             if not out:
                 own = np.arange(int(round(total / step)) + 1) * step
-                out = [np.zeros((len(used), 3, len(own)), dtype="f4") for _ in range(2)]
-            curve = CubicSpline(times, moves[:, used], axis=0)
+                out = [np.zeros((moves.shape[1], 3, len(own)), dtype="f4") for _ in range(2)]
             now = np.minimum(own, times[-1])
-            for values, order in zip(out, (0, 2)):
-                found = curve(now, order)
-                for k, component in enumerate(components):
-                    values[:, component] = found[:, :, k].T
-    return np.ravel(row), out
+            for first in range(0, moves.shape[1], _PLACES_AT_ONCE):
+                some = slice(first, first + _PLACES_AT_ONCE)
+                curve = CubicSpline(times, moves[:, some], axis=0)
+                for values, order in zip(out, (0, 2)):
+                    found = curve(now, order)
+                    for k, component in enumerate(components):
+                        values[some, component] = found[:, :, k].T
+    return row, out
+
+
+def _recorded(path: Path, wanted: np.ndarray, directions: Sequence[int]) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Read the recorded motion of a slice at some places.
+
+    Args:
+        path: Recorded file.
+        wanted: Places along the slice and up.
+        directions: Directions of the slice to read.
+
+    Returns:
+        For every place the number of its motion, times, and displacements of
+        shape ``[times, motions, directions]``.
+
+    Raises:
+        ValueError: If a place is not in the slice.
+    """
+    with h5py.File(path) as file:
+        group = file["VTKHDF"]
+        times, data = group["Steps/Values"][:], group["PointData/displacement"]
+        count = int(group["NumberOfPoints"][0])
+        away, row = cKDTree(group["Points"][:count][:, [0, 2]]).query(wanted)
+        if away.max() > 1e-2:
+            raise ValueError("a node at the edges of the site has no partner in the slice")
+        used, row = np.unique(row, return_inverse=True)
+        moves = np.zeros((len(times), len(used), len(directions)))
+        for first in range(0, len(times), _TIMES_AT_ONCE):
+            last = min(first + _TIMES_AT_ONCE, len(times))
+            some = data[first * count : last * count].reshape(last - first, count, 3)
+            moves[first:last] = some[:, used][:, :, list(directions)]
+    if times[0] > 0.0:
+        times, moves = np.append(0.0, times), np.concatenate([np.zeros_like(moves[:1]), moves])
+    return np.ravel(row), times, moves
 
 
 class _Slice:
@@ -198,7 +232,7 @@ class _Slice:
         step: float,
         total: float,
         folder: Path,
-    ) -> Tuple[cKDTree, np.ndarray, np.ndarray]:
+    ) -> Path:
         """Shake the slice.
 
         Args:
@@ -211,8 +245,7 @@ class _Slice:
             folder: Folder for the run.
 
         Returns:
-            Tree of the places along the slice and up, times, and
-            displacements of shape ``[times, places, components]``.
+            File with the recorded motion.
         """
         from femora.core.model import Model
 
@@ -255,28 +288,7 @@ class _Slice:
         )
         model.process.add_step(model.analysis.dynamic(final_time=total), f"The ground at the edges, moving {way}")
         results = model.run(output_dir=str(folder), show_output=False)
-        return self._read(results[recorder].path, own)
-
-    @staticmethod
-    def _read(path: Path, own: Sequence[int]) -> Tuple[cKDTree, np.ndarray, np.ndarray]:
-        """Read the recorded motion.
-
-        Args:
-            path: Recorded file.
-            own: Directions to read.
-
-        Returns:
-            Tree of the places, times and displacements.
-        """
-        with h5py.File(path) as file:
-            group = file["VTKHDF"]
-            times = group["Steps/Values"][:]
-            count = int(group["NumberOfPoints"][0])
-            places = group["Points"][:count][:, [0, 2]]
-            moves = group["PointData/displacement"][:].reshape(len(times), count, 3)[:, :, list(own)]
-        if times[0] > 0.0:
-            times, moves = np.append(0.0, times), np.concatenate([np.zeros_like(moves[:1]), moves])
-        return cKDTree(places), times, moves
+        return Path(results[recorder].path)
 
 
 __all__ = ["motion_of_section"]
