@@ -22,6 +22,12 @@ version, and `fm.info()` shows the installed one.
 - Bridges: `femora.tools.bridges` with `SuspensionBridge`, which works out the shape and the pull of
   the cables from the spans, the sag and the weight, and `GoldenGateBridge`, the suspension spans of
   the Golden Gate Bridge member by member, as it is now or as it opened in 1937.
+- Earthquakes: `femora.waves` computes the motion of the ground from a fault, on a graphics card or on
+  processors: any number of faults, random or published earthquakes, `SanAndreas1906()` ready to use, for
+  single places or for all sides of a site. A real record gives the same kind of motion.
+- Sites: `femora.tools.sites.Site` cuts any ground into bricks, flat or with hills, with layers or a rule
+  of your own, puts structures on it with `Mat`, `Footings`, `Piles` or a contact that slides and lifts
+  off, and turns a motion into the wave at its edges, from below or from all sides.
 - `solved=True` in a contact `model.interface.node_interface` does the same for foundations that
   slide and lift off: the contact works without the springs `Kn` and `Kt`.
 

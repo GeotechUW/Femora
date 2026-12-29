@@ -94,6 +94,7 @@ package-dir = {"" = "src", "femora._example_files" = "examples"}
 
 [tool.setuptools.package-data]
 femora = ["py.typed"]
+"femora.waves" = ["data/*.npz"]
 "femora._example_files" = ["**/*.py", "**/*.md", "inputs/**/*"]
 
 [tool.setuptools.exclude-package-data]
