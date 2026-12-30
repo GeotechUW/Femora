@@ -1,0 +1,22 @@
+{#- The list of all articles: every page beside this one in the menu, in the order of the menu. -#}
+{% extends "main.html" %}
+
+{% block extrahead %}
+  {{ super() }}
+  {% include "partials/article-style.html" %}
+{% endblock %}
+
+{% block container %}
+  <div class="md-content" data-md-component="content">
+    <article class="md-content__inner md-typeset article article-list">
+      {{ page.content }}
+      {%- for item in page.parent.children if item.is_page and item.meta.author %}
+      <section>
+        <h2><a href="{{ item.url | url }}">{{ item.meta.title }}</a></h2>
+        <p class="article-list__author">{{ item.meta.author }}, {{ item.meta.date }}</p>
+        <p>{{ item.meta.description }}</p>
+      </section>
+      {%- endfor %}
+    </article>
+  </div>
+{% endblock %}

@@ -1,0 +1,452 @@
+/* The articles (docs/articles/, overrides/article.html): the look of a LaTeX paper. */
+.article {
+  --fig-main: #a63f22;
+  --fig-light: #f6e3d6;
+  --fig-dark: #7d2712;
+  --fig-line: #00699d;
+  counter-reset: section;
+  font-family: "STIX Two Text", "Times New Roman", Times, serif;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  margin: 0 auto;
+  max-width: 36rem;
+}
+
+[data-md-color-scheme="slate"] .article {
+  --fig-main: #e98a63;
+  --fig-light: #43322a;
+  --fig-dark: #ffb08c;
+  --fig-line: #73caff;
+}
+
+.md-typeset.article h1,
+.md-typeset.article h2,
+.md-typeset.article h3 {
+  color: var(--md-default-fg-color);
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.25;
+}
+
+.md-typeset.article h1 {
+  font-size: 1.55rem;
+  margin: 1.2rem auto 1rem;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.md-typeset.article h2 {
+  counter-increment: section;
+  counter-reset: subsection;
+  font-size: 1.15rem;
+  margin: 1.8rem 0 0.6rem;
+}
+
+.md-typeset.article h3 {
+  counter-increment: subsection;
+  font-size: 0.98rem;
+  margin: 1.3rem 0 0.5rem;
+}
+
+.article h2::before {
+  content: counter(section) "\2003";
+}
+
+.article h3::before {
+  content: counter(section) "." counter(subsection) "\2003";
+}
+
+.md-typeset.article .unnumbered {
+  counter-increment: none;
+}
+
+.article .unnumbered::before {
+  content: none;
+}
+
+.md-typeset.article p {
+  margin: 0.75em 0;
+}
+
+.article > p {
+  hyphens: auto;
+  text-align: justify;
+}
+
+.article-author {
+  align-items: center;
+  display: flex;
+  gap: 0.9rem;
+  justify-content: center;
+}
+
+.md-typeset .article-author a {
+  align-items: center;
+  color: inherit;
+  display: flex;
+  gap: 0.6rem;
+}
+
+.md-typeset .article-author img {
+  border-radius: 50%;
+  height: 2.2rem;
+  width: 2.2rem;
+}
+
+.article .abstract {
+  font-size: 0.82rem;
+  margin: 1.4rem 2.2rem 1.6rem;
+  text-align: justify;
+  hyphens: auto;
+}
+
+.article .abstract > strong,
+.article .abstract > p > strong:first-child {
+  display: block;
+  margin-bottom: 0.3rem;
+  text-align: center;
+}
+
+.md-typeset.article code {
+  background: none;
+  padding: 0;
+}
+
+.md-typeset.article .table :is(th, code) {
+  overflow-wrap: normal;
+  white-space: nowrap;
+  word-break: normal;
+}
+
+.md-typeset.article div.arithmatex {
+  margin-inline: 0;
+  overflow: auto hidden;
+}
+
+.md-typeset.article pre > code {
+  border-block: 1px solid var(--md-default-fg-color--lighter);
+  border-radius: 0;
+  font-size: 0.68rem;
+  padding: 0.6rem 0.2rem;
+}
+
+/* References: author and year in the text, a list with hanging lines at the end */
+.md-typeset.article .references p {
+  hyphens: auto;
+  margin: 0.4em 0;
+  padding-left: 1.4rem;
+  scroll-margin-top: 5rem;
+  text-align: left;
+  text-indent: -1.4rem;
+}
+
+/* Figures and tables, numbered as in the text */
+.md-typeset.article figure {
+  margin: 1.6rem 0;
+  max-width: none;
+  text-align: left;
+  width: 100%;
+}
+
+.md-typeset.article figcaption {
+  font-size: 0.8rem;
+  font-style: normal;
+  line-height: 1.4;
+  margin: 0.7rem auto 0;
+  max-width: 34rem;
+}
+
+.md-typeset.article figcaption p {
+  margin: 0;
+}
+
+.article figure img {
+  display: block;
+  margin: 0 auto;
+}
+
+/* Tables with the three lines of booktabs; the caption stands above */
+.md-typeset.article .table figcaption {
+  margin: 0 auto 0.5rem;
+}
+
+.article .table .md-typeset__scrollwrap {
+  margin: 0;
+}
+
+.article .table .md-typeset__table {
+  display: block;
+  margin: 0;
+  padding: 0;
+}
+
+.md-typeset.article .table table:not([class]) {
+  background: none;
+  border: 0;
+  border-block: 1.5px solid currentColor;
+  border-radius: 0;
+  box-shadow: none;
+  display: table;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  margin: 0 auto;
+}
+
+.md-typeset.article .table table:not([class]) :is(th, td) {
+  background: none;
+  border: 0;
+  min-width: 0;
+  padding: 0.22rem 0.7rem;
+}
+
+.md-typeset.article .table table:not([class]) thead th {
+  border-bottom: 0.75px solid currentColor;
+  font-weight: 700;
+}
+
+.md-typeset.article .table table:not([class]) tbody tr:hover {
+  background: none;
+  box-shadow: none;
+}
+
+/* Controls of the moving figures */
+.article :is(earthquake-fault, earthquake-break, earthquake-motion, slip-figure, ray-figure, pulse-figure, plane-wave-figure,
+  sum-figure, record-figure, rupture-figure) {
+  display: block;
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.article figure svg {
+  display: block;
+  fill: currentColor;
+  font-size: 14px;
+  height: auto;
+  overflow: visible;
+  width: 100%;
+}
+
+.fig-choices {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.9rem;
+  margin: 0.3rem 0;
+}
+
+.fig-choices > span {
+  font-style: italic;
+  min-width: 4.6rem;
+}
+
+.fig-choices button {
+  border-bottom: 2px solid transparent;
+  color: var(--md-default-fg-color--light);
+  cursor: pointer;
+  font: inherit;
+  min-height: 1.5rem;
+  padding: 0 0.1rem;
+}
+
+.fig-choices button:hover {
+  color: inherit;
+}
+
+.fig-choices button[aria-pressed="true"] {
+  border-color: var(--fig-main);
+  color: var(--md-default-fg-color);
+}
+
+.fig-play {
+  align-items: center;
+  display: flex;
+  gap: 0.8rem;
+}
+
+.fig-play button {
+  border: 1px solid var(--md-default-fg-color--light);
+  border-radius: 2px;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  min-height: 1.5rem;
+  min-width: 3rem;
+}
+
+.article :is(.fig-choices, .fig-play) button:focus-visible {
+  outline: 2px solid var(--fig-line);
+  outline-offset: 2px;
+}
+
+:is(.eq-controls, .fig-play) input {
+  accent-color: var(--fig-main);
+  min-height: 24px;
+  width: 100%;
+}
+
+.md-typeset.article .fig-say {
+  margin: 0.5rem 0 0;
+  min-height: 1.5em;
+}
+
+.fig-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 1.4rem;
+  margin: 0.4rem 0 0.2rem;
+}
+
+.fig-legend span::before {
+  border-top: 5px solid color-mix(in oklab, var(--fig-main) 50%, transparent);
+  content: "";
+  display: inline-block;
+  margin-right: 0.45rem;
+  vertical-align: middle;
+  width: 1.6rem;
+}
+
+.fig-legend span:last-child::before {
+  border-top: 2px solid var(--fig-line);
+}
+
+.fig-axis { fill: none; stroke: currentColor; stroke-opacity: 0.6; }
+.fig-grid { stroke: currentColor; stroke-opacity: 0.16; }
+.fig-other { fill: none; stroke: var(--fig-main); stroke-linejoin: round; stroke-opacity: 0.45; stroke-width: 4; }
+.fig-team { fill: none; stroke: var(--fig-main); stroke-linejoin: round; stroke-opacity: 0.55; stroke-width: 1.5; }
+.fig-ours { fill: none; stroke: var(--fig-line); stroke-linejoin: round; stroke-width: 1.6; }
+
+/* Cells of a fault: the slip in shades, the part that breaks now, the part that is still whole */
+.fig-slip { fill: color-mix(in oklab, var(--fig-dark) var(--slip), var(--fig-light)); }
+.fig-now { fill: var(--fig-line); }
+.fig-whole { fill: currentColor; fill-opacity: 0.09; }
+.fig-star { fill: #ffd34d; stroke: #1e1e1e; }
+.fig-bar { stroke: currentColor; stroke-opacity: 0.3; }
+.fig-stop { stop-color: color-mix(in oklab, var(--fig-dark) var(--slip), var(--fig-light)); }
+
+/* Maps: the fault, the coast and the places that can be chosen */
+.fig-fault { fill: none; stroke: var(--fig-main); stroke-width: 4; }
+.fig-coast { fill: none; stroke: currentColor; stroke-opacity: 0.35; }
+.fig-place { cursor: pointer; outline: none; }
+.fig-hit { fill: transparent; }
+.fig-dot { fill: var(--fig-line); fill-opacity: 0.45; stroke: var(--fig-line); }
+.fig-place:is(:hover, :focus-visible) .fig-hit { stroke: currentColor; stroke-dasharray: 2 3; }
+.fig-place[aria-pressed="true"] .fig-dot { fill-opacity: 1; stroke: currentColor; stroke-width: 2; }
+
+.record-with-map {
+  display: grid;
+  gap: 0.5rem 1.2rem;
+  grid-template-columns: 2fr 3fr;
+}
+
+/* How to Simulate an Earthquake: the fault in a block of the crust, waves and layers */
+.eq-controls {
+  display: grid;
+  gap: 0.3rem 1.4rem;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+}
+
+.eq-controls label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+}
+
+.eq-controls input {
+  grid-column: 1 / -1;
+}
+
+earthquake-fault .eq-controls span {
+  font-family: var(--md-code-font-family);
+  font-size: 0.92em;
+}
+
+.eq-pair {
+  display: grid;
+  gap: 0.5rem 1.2rem;
+  grid-template-columns: 4fr 3fr;
+}
+
+.eq-pair.even {
+  grid-template-columns: 1fr 1fr;
+}
+
+.eq-field {
+  position: relative;
+}
+
+.eq-field canvas {
+  position: absolute;
+}
+
+.eq-field svg {
+  position: relative;
+}
+
+.eq-back { fill: none; stroke: currentColor; stroke-opacity: 0.25; }
+.eq-ground { fill: #b9a77c; fill-opacity: 0.35; stroke: currentColor; stroke-opacity: 0.45; }
+.eq-side { fill: #9e6c50; fill-opacity: 0.1; stroke: currentColor; stroke-opacity: 0.45; }
+.eq-wall { fill: var(--fig-main); fill-opacity: 0.8; stroke: var(--fig-dark); }
+.eq-trace { stroke: var(--fig-dark); stroke-width: 2.5; }
+.eq-drop { stroke: var(--fig-dark); stroke-dasharray: 3 3; }
+.eq-arrow { stroke: currentColor; stroke-width: 2.5; }
+.eq-tip { fill: currentColor; }
+.eq-map { fill: none; stroke: currentColor; stroke-opacity: 0.35; }
+.eq-trace-map { stroke: var(--fig-dark); stroke-width: 2.5; }
+.eq-curve { fill: none; stroke: var(--fig-line); stroke-width: 1.8; }
+.fig-part { fill: currentColor; fill-opacity: 0.05; stroke: currentColor; stroke-opacity: 0.4; }
+.fig-part.on { fill: var(--fig-main); fill-opacity: 0.35; }
+.fig-part.last { fill: var(--fig-line); fill-opacity: 0.5; }
+.eq-more { fill: none; stroke: currentColor; stroke-opacity: 0.4; stroke-width: 1; }
+.eq-wave { fill: none; stroke: var(--fig-line); stroke-width: 1.4; }
+.eq-layer { fill: #9e6c50; stroke: currentColor; stroke-opacity: 0.35; }
+.eq-guide { stroke: currentColor; stroke-opacity: 0.5; }
+
+/* The list of the articles */
+.article-list section {
+  border-top: 1px solid var(--md-default-fg-color--lighter);
+  padding: 0.4rem 0 0.6rem;
+}
+
+.md-typeset.article-list h1 {
+  margin-bottom: 1.6rem;
+}
+
+.md-typeset.article-list h2 {
+  margin: 0.8rem 0 0.2rem;
+}
+
+.article-list h2::before {
+  content: none;
+}
+
+.md-typeset.article-list p {
+  margin: 0.3rem 0;
+}
+
+.md-typeset .article-list__author {
+  font-style: italic;
+}
+
+@media (max-width: 44.9em) {
+  .md-content__inner.article {
+    padding-inline: 0.8rem;
+  }
+
+  .md-typeset.article .highlight {
+    margin-inline: 0;
+  }
+
+  .article .abstract {
+    margin-inline: 0.8rem;
+  }
+
+  .eq-pair,
+  .eq-pair.even,
+  .record-with-map {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .article :is(earthquake-fault, earthquake-break, ray-figure, plane-wave-figure, sum-figure) svg,
+  .article svg:is(.eq-places, .eq-scene) {
+    font-size: 25px;
+  }
+}

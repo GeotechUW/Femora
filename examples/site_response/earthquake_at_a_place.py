@@ -31,7 +31,14 @@ crust = waves.Crust.bay_area()
 
 # --8<-- [start:motion]
 alameda = waves.Stations([(0, 0, 0)], center=(37.785, -122.310), heading=90)
-motion = waves.simulate(crust, quake, alameda, fmax=2.5, duration=45.0, output="alameda_rock.h5")
+motion = waves.simulate(
+    crust,
+    quake,
+    alameda,
+    fmax=2.5,
+    duration=45.0,
+    output="alameda_rock.h5",
+)
 # --8<-- [end:motion]
 
 # --8<-- [start:look]

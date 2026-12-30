@@ -191,3 +191,4 @@ nav:
   - Articles:
       - Overview: articles/index.md
       - 'Simulate an Earthquake': articles/simulate-an-earthquake.md
+      - 'Verification of the Simulations': articles/earthquake-verification.md

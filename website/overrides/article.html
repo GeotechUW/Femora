@@ -1,0 +1,25 @@
+{#-
+  One article (docs/articles/): a single column in the style of a LaTeX paper, without the side
+  menus. The front matter gives title, author, github, date and description.
+-#}
+{% extends "main.html" %}
+
+{% block extrahead %}
+  {{ super() }}
+  {% include "partials/article-style.html" %}
+{% endblock %}
+
+{% block container %}
+  <div class="md-content" data-md-component="content">
+    <article class="md-content__inner md-typeset article">
+      <header>
+        <h1>{{ page.meta.title }}</h1>
+        <p class="article-author">
+          <a href="https://github.com/{{ page.meta.github }}"><img src="https://github.com/{{ page.meta.github }}.png?size=112" alt="">{{ page.meta.author }}</a>
+          <span>{{ page.meta.date }}</span>
+        </p>
+      </header>
+      {{ page.content }}
+    </article>
+  </div>
+{% endblock %}

@@ -1,25 +1,12 @@
-// Three figures of the article on earthquakes: the fault, how it breaks, and the motion at a place.
+// Three figures of the article "How to Simulate an Earthquake with Femora": the fault, how it breaks, and the motion at a place.
 // Lengths are in km, times in s. The last two show the same earthquake: a choice in one changes the other.
-const SVG = "http://www.w3.org/2000/svg";
-const LARGEST_SLIP = 5; // m, the dark end of the colour scale
+import {shape, choices, load, playControls, Player} from "./figure-tools.js";
 
-function shape(parent, tag, attrs, text) {
-  const node = document.createElementNS(SVG, tag);
-  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
-  if (text !== undefined) node.textContent = text;
-  parent.append(node);
-  return node;
-}
+const LARGEST_SLIP = 5; // m, the dark end of the colour scale
 
 function slider(name, text, min, max, step, value, unit) {
   return `<label><span>${text}</span><output data-of="${name}"></output>
     <input type="range" name="${name}" min="${min}" max="${max}" step="${step}" value="${value}" data-unit="${unit}"></label>`;
-}
-
-function choices(name, text, options, chosen) {
-  const buttons = options.map(([value, label]) =>
-    `<button type="button" data-${name}="${value}" aria-pressed="${value === chosen}">${label}</button>`);
-  return `<div class="eq-choices" role="group" aria-label="${text}"><span>${text}</span>${buttons.join("")}</div>`;
 }
 
 class EarthquakeFault extends HTMLElement {
@@ -37,7 +24,7 @@ class EarthquakeFault extends HTMLElement {
         ${slider("direction", "direction", 0, 355, 1, 144, "°")}
       </div>
       ${choices("type", "type", ["right-lateral", "left-lateral", "reverse", "normal"].map(t => [t, t]), this.type)}
-      <p class="eq-say" aria-live="polite"></p>
+      <p class="fig-say" aria-live="polite"></p>
       <pre class="eq-code"><code></code></pre>`;
     this.addEventListener("input", () => this.draw());
     this.addEventListener("click", event => {
@@ -103,8 +90,8 @@ class EarthquakeFault extends HTMLElement {
     if (v.dip < 90) shape(turned, "line", {x2: 11, class: "eq-trace-map"});
 
     const size = v.length * (v.bottom - v.top) / Math.sin(v.dip * Math.PI / 180);
-    this.querySelector(".eq-say").textContent =
-      `This wall has an area of ${Math.round(size)} km². An earthquake that breaks all of it has a magnitude of about ${(4 + Math.log10(size)).toFixed(1)}.`;
+    this.querySelector(".fig-say").textContent =
+      `This wall has an area of ${Math.round(size)} km². An earthquake that breaks all of it has a magnitude of about ${(3.99 + Math.log10(size)).toFixed(1)}.`;
     this.querySelector("code").textContent =
       `fault = waves.Fault.straight(\n    center=(37.67, -122.07),\n    direction=${v.direction},\n    length=${v.length}e3,\n    top=${v.top * 1000},\n` +
       `    bottom=${v.bottom * 1000},\n    dip=${v.dip},\n    type="${this.type}",\n)`;
@@ -112,22 +99,11 @@ class EarthquakeFault extends HTMLElement {
 }
 
 // What the figures of the break and of the motion share.
-const quake = {magnitude: "6.8", seed: "1", listeners: new Set(), files: new Map()};
+const quake = {magnitude: "6.8", seed: "1", listeners: new Set()};
 quake.key = () => quake.magnitude + "-" + quake.seed;
 quake.choose = (part, value) => {
   quake[part] = value;
   quake.listeners.forEach(redraw => redraw());
-};
-quake.load = (folder, name, read) => {
-  const url = new URL(folder + name, document.baseURI);
-  if (url.origin !== location.origin) throw Error("Expected local data");
-  if (!quake.files.has(url.href)) {
-    quake.files.set(url.href, fetch(url).then(answer => {
-      if (!answer.ok) throw Error(answer.statusText);
-      return answer[read]();
-    }));
-  }
-  return quake.files.get(url.href);
 };
 const quakeChoices = () =>
   choices("magnitude", "magnitude", [["6.5", "6.5"], ["6.8", "6.8"], ["7.1", "7.1"]], quake.magnitude) +
@@ -137,7 +113,7 @@ class EarthquakeFigure extends HTMLElement {
   async connectedCallback() {
     if (this.data) return;
     try {
-      this.data = await quake.load(this.getAttribute("src"), "earthquakes.json", "json");
+      this.data = await load(this.getAttribute("src") + "earthquakes.json");
     } catch (error) {
       console.error("Cannot display the earthquake", error);
       return; // the text inside the element stays
@@ -164,69 +140,46 @@ class EarthquakeBreak extends EarthquakeFigure {
     this.innerHTML = `
       ${quakeChoices()}
       <svg viewBox="0 0 720 142" role="img" aria-label="The wall of the fault seen from the side, coloured by its slip"></svg>
-      <div class="eq-play"><button type="button" data-play>Play</button>
-        <input type="range" name="time" min="0" max="1" step="0.1" aria-label="Seconds since the break began"></div>
-      <p class="eq-say"></p>
+      ${playControls}
+      <p class="fig-say"></p>
       <pre class="eq-code"><code></code></pre>`;
-    this.time = this.querySelector("[name=time]");
-    this.time.addEventListener("input", () => { this.stop(); this.paint(); });
-    this.querySelector("[data-play]").addEventListener("click", () => this.timer ? this.stop() : this.play());
-  }
-
-  stop() {
-    cancelAnimationFrame(this.timer);
-    this.timer = null;
-    this.querySelector("[data-play]").textContent = "Play";
-  }
-
-  play() {
-    const begin = performance.now(), from = Number(this.time.value) >= Number(this.time.max) ? 0 : Number(this.time.value);
-    this.querySelector("[data-play]").textContent = "Stop";
-    const step = now => {
-      const t = from + (now - begin) / 400; // 2.5 times faster than the earthquake
-      this.time.value = Math.min(t, Number(this.time.max));
-      this.paint();
-      if (t < Number(this.time.max)) this.timer = requestAnimationFrame(step);
-      else this.stop();
-    };
-    this.timer = requestAnimationFrame(step);
+    this.player = new Player(this, time => this.paint(time), 2.5);
   }
 
   draw(run) {
-    this.stop();
+    this.player.stop();
     const svg = this.querySelector("svg"), k = 6.2, columns = run.length, left = 360 - columns * k / 2, top = 22;
     svg.replaceChildren();
     this.cells = run.slip.map((slip, i) => shape(svg, "rect", {
       x: (left + (i % columns) * k).toFixed(1), y: (top + Math.floor(i / columns) * k).toFixed(1), width: k, height: k,
       style: `--slip:${Math.round(100 * Math.min(1, slip / LARGEST_SLIP))}%`}));
-    shape(svg, "path", {class: "eq-star", transform: `translate(${left + run.start[0] * k} ${top + (run.start[1] - 3) * k})`,
+    shape(svg, "path", {class: "fig-star", transform: `translate(${left + run.start[0] * k} ${top + (run.start[1] - 3) * k})`,
       d: "M0-8 2.2-2.6 8-2.4 3.5 1.2 5 7 0 3.7-5 7-3.5 1.2-8-2.4-2.2-2.6z"});
     shape(svg, "text", {x: left - 6, y: top + 9, "text-anchor": "end"}, "3 km");
     shape(svg, "text", {x: left - 6, y: top + 12 * k, "text-anchor": "end"}, "15 km");
     shape(svg, "text", {x: 360, y: 14, "text-anchor": "middle"}, columns + " km");
     const bar = shape(shape(svg, "defs", {}), "linearGradient", {id: "eq-scale"});
-    for (const p of [0, 50, 100]) shape(bar, "stop", {offset: p + "%", class: "eq-stop", style: `--slip:${p}%`});
-    shape(svg, "rect", {x: 270, y: 114, width: 180, height: 9, class: "eq-bar"});
+    for (const p of [0, 50, 100]) shape(bar, "stop", {offset: p + "%", class: "fig-stop", style: `--slip:${p}%`});
+    shape(svg, "rect", {x: 270, y: 114, width: 180, height: 9, class: "fig-bar", fill: "url(#eq-scale)"});
     shape(svg, "text", {x: 262, y: 123, "text-anchor": "end"}, "slip 0");
     shape(svg, "text", {x: 458, y: 123}, LARGEST_SLIP + " m");
     this.run = run;
-    this.time.max = Math.ceil(Math.max(...run.times));
-    this.time.value = this.time.max;
-    this.paint();
+    const end = Math.ceil(Math.max(...run.times));
+    this.player.show(end, end);
     this.querySelector("code").textContent =
       `slip = waves.RandomSlip(magnitude=${quake.magnitude}, seed=${quake.seed})\nquake = waves.Earthquake(fault, slip)`;
   }
 
-  paint() {
-    const t = Number(this.time.value), run = this.run;
+  paint(t) {
+    const run = this.run;
     let broken = 0;
     this.cells.forEach((cell, i) => {
       const done = run.times[i] <= t;
       broken += done;
-      cell.setAttribute("class", !done ? "eq-whole" : t - run.times[i] < 1 && t < this.time.max ? "eq-now" : "eq-slip");
+      cell.setAttribute("class", !done ? "fig-whole" : t - run.times[i] < 1 && t < this.player.end ? "fig-now" : "fig-slip");
     });
     const mean = run.slip.reduce((a, b) => a + b) / run.slip.length;
-    this.querySelector(".eq-say").textContent =
+    this.querySelector(".fig-say").textContent =
       `After ${t.toFixed(1)} s, ${Math.round(100 * broken / run.times.length)} % of the fault has broken. ` +
       `The slip is ${mean.toFixed(1)} m on average. The star marks the hypocenter, where the break starts.`;
   }
@@ -234,7 +187,7 @@ class EarthquakeBreak extends EarthquakeFigure {
 
 class EarthquakeMotion extends EarthquakeFigure {
   build() {
-    this.place = this.data.along.length * this.data.across.length; // the site is the last one
+    this.place = this.data.along.length * this.data.across.length; // the place in Alameda is the last one
     this.innerHTML = `
       ${quakeChoices()}
       <svg class="eq-places" viewBox="0 0 720 268" role="group" aria-label="Map of the places beside the fault"></svg>
@@ -242,7 +195,7 @@ class EarthquakeMotion extends EarthquakeFigure {
         <svg class="eq-record" viewBox="0 0 400 220" role="img" aria-label="Velocity of the ground over time"></svg>
         <svg class="eq-spectrum" viewBox="0 0 300 220" role="img" aria-label="Response spectrum"></svg>
       </div>
-      <p class="eq-say" aria-live="polite"></p>`;
+      <p class="fig-say" aria-live="polite"></p>`;
     const pick = event => {
       const node = event.target.closest("[data-place]");
       if (!node || (event.type === "keydown" && event.key !== "Enter" && event.key !== " ")) return;
@@ -269,30 +222,30 @@ class EarthquakeMotion extends EarthquakeFigure {
   async draw(run) {
     const map = this.querySelector(".eq-places"), k = 5.4, x = s => 360 + k * s, y = d => 30 + k * d;
     map.replaceChildren();
-    shape(map, "line", {class: "eq-line", x1: x(-run.length / 2), x2: x(run.length / 2), y1: y(0), y2: y(0)});
+    shape(map, "line", {class: "fig-fault", x1: x(-run.length / 2), x2: x(run.length / 2), y1: y(0), y2: y(0)});
     shape(map, "text", {x: 360, y: 18, "text-anchor": "middle"}, `the fault, ${run.length} km`);
     for (const d of this.data.across) shape(map, "text", {x: 60, y: y(d) + 5, "text-anchor": "end"}, d + " km");
     const largest = Math.max(...run.peaks);
     run.peaks.forEach((peak, i) => {
-      const [s, d] = this.where(i), site = i === run.peaks.length - 1;
-      const g = shape(map, "g", {class: "eq-place", "data-place": i, tabindex: 0, role: "button", "aria-pressed": i === this.place,
-        "aria-label": `${site ? "Our site, " : ""}${this.distance(i, run)} km from the fault, ${Math.round(peak)} cm/s`,
+      const [s, d] = this.where(i), named = i === run.peaks.length - 1;
+      const g = shape(map, "g", {class: "fig-place", "data-place": i, tabindex: 0, role: "button", "aria-pressed": i === this.place,
+        "aria-label": `${named ? "Alameda, " : ""}${this.distance(i, run)} km from the fault, ${Math.round(peak)} cm/s`,
         transform: `translate(${x(s)} ${y(d)})`});
-      shape(g, "circle", {r: 14, class: "eq-hit"});
+      shape(g, "circle", {r: 14, class: "fig-hit"});
       const size = 3.5 + 9 * Math.sqrt(peak / largest);
-      if (site) shape(g, "rect", {x: -size, y: -size, width: 2 * size, height: 2 * size, class: "eq-dot"});
-      else shape(g, "circle", {r: size, class: "eq-dot"});
-      if (site) shape(g, "text", {y: size + 17, "text-anchor": "middle"}, "our site");
+      if (named) shape(g, "rect", {x: -size, y: -size, width: 2 * size, height: 2 * size, class: "fig-dot"});
+      else shape(g, "circle", {r: size, class: "fig-dot"});
+      if (named) shape(g, "text", {y: size + 17, "text-anchor": "middle"}, "Alameda");
     });
 
     const peak = run.peaks[this.place];
-    this.querySelector(".eq-say").textContent =
-      `${this.place === run.peaks.length - 1 ? "Our site lies" : "This place lies"} ${this.distance(this.place, run)} km from the fault. ` +
+    this.querySelector(".fig-say").textContent =
+      `${this.place === run.peaks.length - 1 ? "The place in Alameda lies" : "This place lies"} ${this.distance(this.place, run)} km from the fault. ` +
       `The ground moves at most ${Math.round(peak)} cm/s across the direction of the fault. ` +
       "Thin lines are the other two earthquakes of the same magnitude.";
     this.spectrum(run);
     const key = quake.key();
-    const file = await quake.load(this.getAttribute("src"), `velocity-${key}.bin`, "arrayBuffer");
+    const file = await load(this.getAttribute("src") + `velocity-${key}.bin`, "arrayBuffer");
     if (key === quake.key()) this.record(new Int16Array(file), peak, run.peaks.length);
   }
 
@@ -300,7 +253,7 @@ class EarthquakeMotion extends EarthquakeFigure {
     svg.replaceChildren();
     shape(svg, "text", {x: 40, y: 13}, title);
     shape(svg, "text", {x: (40 + w) / 2, y: h + 34, "text-anchor": "middle"}, below);
-    shape(svg, "path", {class: "eq-axis", d: `M40 24V${h}H${w}`});
+    shape(svg, "path", {class: "fig-axis", d: `M40 24V${h}H${w}`});
   }
 
   record(values, peak, places) {
@@ -309,7 +262,7 @@ class EarthquakeMotion extends EarthquakeFigure {
     const round = [5, 10, 15, 20, 25, 30, 40, 50, 60, 80, 100, 150, 200].find(v => v >= peak) || 500, mid = 103, scale = 76 / round;
     for (const v of [-round, 0, round]) {
       shape(svg, "text", {x: 35, y: mid - v * scale + 5, "text-anchor": "end"}, v);
-      shape(svg, "line", {class: "eq-grid", x1: 40, x2: w, y1: mid - v * scale, y2: mid - v * scale});
+      shape(svg, "line", {class: "fig-grid", x1: 40, x2: w, y1: mid - v * scale, y2: mid - v * scale});
     }
     const last = (n - 1) * this.data.step, x = t => 40 + (w - 40) * t / last;
     for (let t = 0; t <= last; t += 20) shape(svg, "text", {x: x(t), y: h + 17, "text-anchor": "middle"}, t);
@@ -328,11 +281,11 @@ class EarthquakeMotion extends EarthquakeFigure {
     const x = t => 40 + (w - 44) * Math.log(t / T[0]) / Math.log(T.at(-1) / T[0]), y = v => h - (h - 27) * v / round;
     for (const v of [0, round / 2, round]) {
       shape(svg, "text", {x: 35, y: y(v) + 5, "text-anchor": "end"}, v);
-      shape(svg, "line", {class: "eq-grid", x1: 40, x2: w, y1: y(v), y2: y(v)});
+      shape(svg, "line", {class: "fig-grid", x1: 40, x2: w, y1: y(v), y2: y(v)});
     }
     for (const t of [0.5, 1, 2, 4, 8]) shape(svg, "text", {x: x(t), y: h + 17, "text-anchor": "middle"}, t);
     const curve = (values, cls) => shape(svg, "polyline", {class: cls, points: values.map((v, i) => `${x(T[i]).toFixed(1)},${y(v).toFixed(1)}`).join(" ")});
-    all.forEach(values => curve(values, "eq-other"));
+    all.forEach(values => curve(values, "eq-more"));
     curve(run.spectra[this.place], "eq-curve");
   }
 }

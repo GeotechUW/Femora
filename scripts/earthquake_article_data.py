@@ -1,11 +1,10 @@
 """Compute the data of the article "How to Simulate an Earthquake with Femora".
 
-    python scripts/earthquake_article_data.py quakes
-    python scripts/earthquake_article_data.py buildings <results of two_buildings_at_alameda.py>
+    python scripts/earthquake_article_data.py quakes parts crust
 
-``quakes`` computes nine random earthquakes and their motion at 29 places (two minutes on one graphics card);
-``buildings`` reads the finished run of the example with the two buildings. Update the numbers in the text of
-``website/docs/articles/simulate-an-earthquake.md`` when the data change.
+``quakes`` computes nine random earthquakes and their motion at 29 places (two minutes on one graphics card),
+``parts`` the motion at one place from every part of the fault alone, and ``crust`` lists the wave speeds. Update the
+numbers in the text of ``website/docs/articles/simulate-an-earthquake.md`` when the data change.
 """
 
 import json
@@ -13,7 +12,6 @@ import sys
 import tempfile
 from pathlib import Path
 
-import h5py
 import numpy as np
 
 from femora import waves
@@ -38,7 +36,7 @@ def rounded(values, digits):
 
 
 def quakes():
-    """Compute the earthquakes of the second and the third figure."""
+    """Compute the earthquakes and their motion around the fault."""
     crust = waves.Crust.bay_area()
     places = waves.Stations([(1e3 * s, -1e3 * d, 0.0) for d in ACROSS for s in ALONG], CENTER, heading=DIRECTION)
     site = waves.Stations([(0.0, 0.0, 0.0)], SITE, heading=DIRECTION)
@@ -94,73 +92,59 @@ def quakes():
     )
 
 
-def read(path):
-    """Return the times, the places, the displacement and the acceleration of a recorder."""
-    with h5py.File(path) as file:
-        data = file["VTKHDF"]
-        count, times = int(data["NumberOfPoints"][0]), data["Steps/Values"][:]
-        fields = [
-            data["PointData"][name][: len(times) * count].reshape(len(times), count, -1)[:, :, :3].astype(float)
-            for name in ("displacement", "acceleration")
-        ]
-        return times, data["Points"][:count], *fields
-
-
-def buildings(folder):
-    """Read the curves of the crust, the ground and the two roofs."""
-    crust = waves.Crust.bay_area()
-    tops = [0.0, *np.cumsum(crust.table[:-1, 0]) / 1e3]
-    profiles = []
-    for label, column in (("Shear waves", 2), ("Pressure waves", 1)):
-        ends = [(top, end) for top, end in zip(tops, [*tops[1:], 20.0]) if top < 20.0]
-        speeds = crust.table[: len(ends), column] / 1e3
-        points = [rounded((v, -z), 2) for v, end in zip(speeds, ends) for z in end]
-        profiles.append({"label": label, "kind": "line", "points": points})
-
-    # the ground 90 m north of the middle, beside the rock without soil, both to the east
-    times, places, _, acceleration = read(folder / "ground0.vtkhdf")
-    node = np.linalg.norm(places[:, :2] - (0.0, 90.0), axis=1).argmin()
-    even = np.arange(0.0, 45.0, 0.01)
-    ground = waves.Motion.from_values(0.01, [np.interp(even, times, acceleration[:, node, k]) for k in range(3)])
-    with tempfile.TemporaryDirectory() as run:
-        fault = waves.Fault.straight(CENTER, DIRECTION, 1e3 * LENGTHS[6.8], top=TOP, bottom=BOTTOM)
-        quake = waves.Earthquake(fault, waves.RandomSlip(magnitude=6.8, seed=1))
-        station = waves.Stations([(0.0, 0.0, 0.0)], SITE, heading=90.0)
-        rock = waves.simulate(crust, quake, station, FMAX, 45.0, Path(run) / "rock.h5")
-        periods = np.geomspace(0.5, 6.0, 40)
-        spectra = rock.spectrum(periods, points=0)[0], ground.spectrum(periods, points=0)[0]
-
-    roofs = []
-    for label, name in (("Five stories, on piles", "five_story0"), ("Three stories, on a slab", "three_story0")):
-        times, places, displacement, _ = read(folder / f"{name}.vtkhdf")
-        height = places[:, 2]
-        roof = displacement[:, height > height.max() - 0.01, 0].mean(1)
-        base = displacement[:, np.abs(height) < 0.01, 0].mean(1)
-        move = 100 * (roof - base - (roof[0] - base[0]))
-        print(label, "largest displacement:", round(float(np.abs(move).max()), 1), "cm")
-        points = [rounded((t, u), 3) for t, u in zip(times, move) if t <= 35.0]
-        roofs.append({"label": label, "kind": "line", "points": points})
-
-    curves = [
-        {"label": label, "kind": "line", "points": [rounded(p, 3) for p in zip(periods, values)]}
-        for label, values in zip(("Rock, without soil", "On the mud"), spectra)
-    ]
-    for period in (0.5, 1.0):
-        print("Period", period, "s, rock and mud:", [round(float(np.interp(period, periods, s)), 1) for s in spectra])
+def parts(size=6e3):
+    """Compute the motion in Alameda from every part of the fault alone, each of a length in m."""
+    crust, length = waves.Crust.bay_area(), 1e3 * LENGTHS[6.8]
+    fault = waves.Fault.straight(CENTER, DIRECTION, length, top=TOP, bottom=BOTTOM)
+    whole = waves.Earthquake(fault, waves.RandomSlip(magnitude=6.8, seed=1)).points(crust, fmax=FMAX)
+    turn = np.radians(DIRECTION)
+    along = whole.positions[:, 0] * np.cos(turn) + whole.positions[:, 1] * np.sin(turn)
+    part = np.floor((along - along.min()) / (np.ptp(along) + 1.0) * length / size).astype(int)
+    place = waves.Stations([(0.0, 0.0, 0.0)], SITE, heading=DIRECTION)
+    curves, starts = [], []
+    for which in [part >= 0] + [part == k for k in range(part.max() + 1)]:
+        some = waves.Rupture(
+            whole.positions[which],
+            whole.moments[which],
+            whole.times[which],
+            whole.rates,
+            whole.rate_step,
+            whole.rate_rows[which],
+            place=whole.place,
+        )
+        with tempfile.TemporaryDirectory() as folder:
+            motion = waves.simulate(crust, some, place, FMAX, 40.0, Path(folder) / "motion.h5", step=0.05, start=0.0)
+            curves.append(100 * motion.read("velocity")[0, 1])  # cm/s, across the fault
+        starts.append(some.times.min())
+    curves, scale = np.array(curves), np.abs(curves[0]).max()
+    print("sum of the parts against the whole:", np.abs(curves[1:].sum(0) - curves[0]).max() / scale)
     save(
-        "results.json",
+        "parts.json",
         {
-            "crust": {"x": "Wave speed (km/s)", "y": "Depth (km)", "series": profiles},
-            "ground": {"x": "Period (s)", "y": "Spectral acceleration (m/s²)", "series": curves},
-            "roofs": {"x": "Time (s)", "y": "Roof (cm)", "series": roofs},
+            "step": 0.05,
+            "size": size / 1e3,
+            "peak": round(float(scale), 2),
+            "starts": rounded(starts[1:], 1),
+            "parts": [[int(v) for v in np.round(1000 * c / scale)] for c in curves[1:]],
         },
     )
 
 
+def crust():
+    """List the wave speeds of the crust."""
+    table = waves.Crust.bay_area().table
+    tops = [0.0, *np.cumsum(table[:-1, 0]) / 1e3]
+    ends = [(top, end) for top, end in zip(tops, [*tops[1:], 20.0]) if top < 20.0]
+    profiles = []
+    for label, column in (("Shear waves", 2), ("Pressure waves", 1)):
+        points = [rounded((v, -z), 2) for v, end in zip(table[:, column] / 1e3, ends) for z in end]
+        profiles.append({"label": label, "kind": "line", "points": points})
+    save("crust.json", {"crust": {"x": "Wave speed (km/s)", "y": "Depth (km)", "series": profiles}})
+
+
 if __name__ == "__main__":
-    if sys.argv[1:] == ["quakes"]:
-        quakes()
-    elif len(sys.argv) == 3 and sys.argv[1] == "buildings":
-        buildings(Path(sys.argv[2]))
-    else:
+    tasks = {"quakes": quakes, "parts": parts, "crust": crust}
+    if not sys.argv[1:] or not set(sys.argv[1:]) <= set(tasks):
         sys.exit(__doc__)
+    for name in sys.argv[1:]:
+        tasks[name]()
