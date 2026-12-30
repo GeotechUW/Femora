@@ -1,0 +1,181 @@
+/* Figures of the article on earthquakes (javascripts/earthquake-figures.js) */
+earthquake-fault,
+earthquake-break,
+earthquake-motion {
+  --eq-main: #a63f22;
+  --eq-light: #f6e3d6;
+  --eq-dark: #7d2712;
+  --eq-line: #00699d;
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 10px;
+  display: block;
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  margin: 1.4rem 0;
+  padding: 0.9rem 1rem;
+}
+
+[data-md-color-scheme="slate"] :is(earthquake-fault, earthquake-break, earthquake-motion) {
+  --eq-main: #e98a63;
+  --eq-light: #43322a;
+  --eq-dark: #ffb08c;
+  --eq-line: #73caff;
+}
+
+:is(earthquake-fault, earthquake-break, earthquake-motion) svg {
+  display: block;
+  fill: currentColor;
+  font-size: 13.5px;
+  height: auto;
+  overflow: visible;
+  width: 100%;
+}
+
+.eq-controls {
+  display: grid;
+  gap: 0.35rem 1.4rem;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+}
+
+.eq-controls label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+}
+
+.eq-controls input {
+  grid-column: 1 / -1;
+}
+
+:is(.eq-controls, .eq-play) input {
+  accent-color: var(--eq-main);
+  min-height: 24px;
+  width: 100%;
+}
+
+.eq-controls span,
+.eq-choices > span {
+  font-family: var(--md-code-font-family);
+}
+
+.eq-choices {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0.45rem 0;
+}
+
+.eq-choices > span {
+  min-width: 5.2rem;
+}
+
+.eq-choices button,
+.eq-play button {
+  border: 1px solid var(--md-default-fg-color--lighter);
+  border-radius: 6px;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  min-height: 1.6rem;
+  padding: 0.1rem 0.7rem;
+}
+
+.eq-choices button[aria-pressed="true"] {
+  border-color: var(--eq-main);
+  box-shadow: inset 0 0 0 1px var(--eq-main);
+  font-weight: 700;
+}
+
+.eq-play {
+  align-items: center;
+  display: flex;
+  gap: 0.8rem;
+}
+
+.md-typeset .eq-say {
+  margin: 0.5rem 0;
+  min-height: 2.6em;
+}
+
+.md-typeset .eq-code {
+  margin: 0.4rem 0 0;
+}
+
+.md-typeset .eq-code > code {
+  border-radius: 6px;
+  padding: 0.6rem 0.8rem;
+}
+
+.eq-pair {
+  display: grid;
+  gap: 0.5rem 1.2rem;
+  grid-template-columns: 4fr 3fr;
+}
+
+.eq-back { fill: none; stroke: currentColor; stroke-opacity: 0.25; }
+.eq-ground { fill: #b9a77c; fill-opacity: 0.35; stroke: currentColor; stroke-opacity: 0.45; }
+.eq-side { fill: #9e6c50; fill-opacity: 0.1; stroke: currentColor; stroke-opacity: 0.45; }
+.eq-wall { fill: var(--eq-main); fill-opacity: 0.8; stroke: var(--eq-dark); }
+.eq-trace { stroke: var(--eq-dark); stroke-width: 2.5; }
+.eq-drop { stroke: var(--eq-dark); stroke-dasharray: 3 3; }
+.eq-arrow { stroke: currentColor; stroke-width: 2.5; }
+.eq-tip { fill: currentColor; }
+.eq-map { fill: none; stroke: currentColor; stroke-opacity: 0.35; }
+.eq-trace-map { stroke: var(--eq-dark); stroke-width: 2.5; }
+
+.eq-slip { fill: color-mix(in oklab, var(--eq-dark) var(--slip), var(--eq-light)); }
+.eq-now { fill: var(--eq-line); }
+.eq-whole { fill: currentColor; fill-opacity: 0.09; }
+.eq-star { fill: #ffd34d; stroke: #1e1e1e; }
+.eq-bar { fill: url(#eq-scale); stroke: currentColor; stroke-opacity: 0.3; }
+.eq-stop { stop-color: color-mix(in oklab, var(--eq-dark) var(--slip), var(--eq-light)); }
+
+.eq-line { stroke: var(--eq-main); stroke-width: 5; }
+.eq-place { cursor: pointer; outline: none; }
+.eq-hit { fill: transparent; }
+.eq-dot { fill: var(--eq-line); fill-opacity: 0.45; stroke: var(--eq-line); }
+.eq-place:is(:hover, :focus-visible) .eq-hit { stroke: currentColor; stroke-dasharray: 2 3; }
+.eq-place[aria-pressed="true"] .eq-dot { fill-opacity: 1; stroke: currentColor; stroke-width: 2; }
+
+.eq-axis { fill: none; stroke: currentColor; stroke-opacity: 0.6; }
+.eq-grid { stroke: currentColor; stroke-opacity: 0.14; }
+.eq-curve { fill: none; stroke: var(--eq-line); stroke-width: 1.8; }
+.eq-other { fill: none; stroke: currentColor; stroke-opacity: 0.4; stroke-width: 1; }
+
+/* The author and the state of an article */
+.article-byline {
+  align-items: center;
+  display: flex;
+  gap: 0.75rem;
+  margin: -1rem 0 1.6rem;
+}
+
+.md-typeset .article-byline img {
+  border-radius: 50%;
+  height: 2.4rem;
+  width: 2.4rem;
+}
+
+.article-byline span {
+  display: block;
+}
+
+.article-byline span + span {
+  color: var(--md-default-fg-color--light);
+  font-size: 0.7rem;
+}
+
+@media (max-width: 600px) {
+  .eq-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :is(earthquake-fault, earthquake-break, earthquake-motion) {
+    padding: 0.7rem 0.6rem;
+  }
+
+  :is(earthquake-fault, earthquake-break, .eq-places) svg,
+  svg.eq-places {
+    font-size: 25px;
+  }
+}

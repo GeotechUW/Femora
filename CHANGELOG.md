@@ -31,6 +31,8 @@ version, and `fm.info()` shows the installed one.
   takes your own mesh.
 - `GoldenGateSite`: the land, the sea floor and the rocks under the Golden Gate Bridge. With
   `site.add(GoldenGateBridge())` the bridge brings its own piers, anchorages and pylons.
+- Articles in the documentation, with figures that move. The first one explains how to simulate an
+  earthquake, from the fault to the building.
 - `solved=True` in a contact `model.interface.node_interface` does the same for foundations that
   slide and lift off: the contact works without the springs `Kn` and `Kt`.
 

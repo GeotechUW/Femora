@@ -61,3 +61,6 @@ nav:
   - 'API Reference':
       - 'Data Formats':
           - 'Mesh Data Schema': technical-reference/mesh-data-schema.md
+  - Articles:
+      - Overview: articles/index.md
+      - 'Simulate an Earthquake': articles/simulate-an-earthquake.md

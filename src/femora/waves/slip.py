@@ -242,7 +242,8 @@ class RandomSlip:
 
         Args:
             magnitude: Moment magnitude. One more means 32 times the energy.
-            seed: Number of the random earthquake; the same number gives the same one.
+            seed: Number of the random earthquake. The same number gives the same one, as long as the fault is cut into
+                cells of the same size, so ``fmax`` must stay the same too.
             variation: How patchy the slip is: its deviation over its mean. 0 is the same slip everywhere.
             front_speed: Speed at which the break runs along the fault, as a share of the shear wave speed; random
                 between 0.725 and 0.825 when left out.

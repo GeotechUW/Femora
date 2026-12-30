@@ -188,3 +188,6 @@ nav:
           - 'Elastic and Plastic Basin': examples/basin.md
           - 'Steel Braced Frame': examples/steel-concentrically-braced-frame-3d.md
   - 'API Reference': reference/
+  - Articles:
+      - Overview: articles/index.md
+      - 'Simulate an Earthquake': articles/simulate-an-earthquake.md
