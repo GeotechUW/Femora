@@ -713,3 +713,60 @@
 .md-typeset .femora-partners__wide img {
     height: 52px;
 }
+
+/* Release notes: one line per version that opens on a click */
+.md-typeset details.femora-release {
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 0;
+  box-shadow: none;
+  font-size: inherit;
+  margin: 0;
+  max-width: 44rem;
+  padding: 0;
+}
+
+.md-typeset .femora-release > summary {
+  align-items: baseline;
+  background: none;
+  display: flex;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.75rem 2rem 0.75rem 0.25rem;
+}
+
+.md-typeset .femora-release > summary::before {
+  display: none;
+}
+
+.md-typeset .femora-release > summary::after {
+  top: 0.9rem;
+}
+
+.md-typeset .femora-release > summary > span {
+  font-size: 1rem;
+  min-width: 4rem;
+}
+
+.md-typeset .femora-release > summary > time {
+  color: var(--md-default-fg-color--light);
+  font-weight: 400;
+}
+
+.md-typeset .femora-release > summary ~ * {
+  margin-left: 0.25rem;
+}
+
+/* Buttons: the theme's primary colour is the light colour of the header, unreadable on a page */
+.md-typeset .md-button {
+  border-color: var(--femora-primary);
+  color: var(--md-default-fg-color);
+}
+
+.md-typeset .md-button--primary,
+.md-typeset .md-button:is(:focus, :hover) {
+  background-color: #93604e;
+  border-color: #93604e;
+  color: #fff;
+}
