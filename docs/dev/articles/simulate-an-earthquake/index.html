@@ -22186,16 +22186,15 @@ earthquake describes how the two sides of the fault slide past each other. The c
 travel. The result is the motion of the ground at one or many places. In Femora each part is one object, so that one part
 can be exchanged while the others remain unchanged.</p>
 <figure>
-<svg class="eq-scene" viewBox="0 0 720 292" role="img" aria-label="A fault deep in the crust on the left, waves that spread to the right through layers, and the motion of a place at the ground on the right">
-<path class="eq-layer" fill-opacity=".1" d="M8 78H712V112H8z"/><path class="eq-layer" fill-opacity=".2" d="M8 112H712V166H8z"/><path class="eq-layer" fill-opacity=".32" d="M8 166H712V284H8z"/>
-<path class="eq-wall" d="M70 128 176 112 176 210 70 226z"/><path class="fig-star" transform="translate(134 176)" d="M0-10 2.8-3.3 10-3 4.4 1.5 6.3 8.8 0 4.6-6.3 8.8-4.4 1.5-10-3-2.8-3.3z"/>
-<g class="eq-wave"><path stroke-opacity=".9" d="M196 124A81 81 0 0 1 196 228"/><path stroke-opacity=".78" d="M248 122A126 126 0 0 1 248 230"/><path stroke-opacity=".66" d="M297 118A173 173 0 0 1 297 234"/><path stroke-opacity=".54" d="M346 115A221 221 0 0 1 346 237"/><path stroke-opacity=".42" d="M397 113A270 270 0 0 1 397 239"/><path stroke-opacity=".32" d="M447 112A319 319 0 0 1 447 240"/><path stroke-opacity=".24" d="M496 112A368 368 0 0 1 496 240"/></g>
-<path class="eq-tip" d="M619 78l-9-15h18z"/><path class="fig-ours" d="M540 36h28l4-3 4 7 4-13 5 22 5-29 6 33 6-27 6 20 6-14 6 9 6-6 6 4 6-2h52"/>
-<g class="eq-guide"><path d="M122 240V222M228 256 206 214"/></g>
-<text x="122" y="257" text-anchor="middle">1  Fault</text><text x="222" y="272">2  Earthquake</text>
-<text x="400" y="272" text-anchor="middle">3  Crust</text><text x="636" y="73">4  Motion</text>
+<div class="eq-scene">
+<img src="../../assets/articles/earthquake-simulation/overview.webp" width="1600" height="1024" alt="A block of the crust, cut open along a fault. Waves spread over the ground from the fault to an instrument that records them.">
+<svg viewBox="0 0 720 461" aria-hidden="true">
+<g class="eq-on"><path d="M214 366V346M322 330 285 301"/>
+<text x="214" y="381" text-anchor="middle">1  Fault</text><text x="350" y="345" text-anchor="middle">2  Earthquake</text><text x="545" y="312" text-anchor="middle">3  Crust</text></g>
+<text x="342" y="56" text-anchor="end">4  Motion</text>
 </svg>
-<figcaption><b>Figure 1:</b> The four parts of an earthquake simulation, not to scale.</figcaption>
+</div>
+<figcaption><b>Figure 1:</b> The four parts of an earthquake simulation. The motion was computed with Femora, and the picture shows it in a block of the crust that is 68 km long. The color of the fault is its slip, the star is the hypocenter, and the white lines show how far the break has come after every two seconds. The waves are the velocity of the ground across the fault after 13 s. The height of the waves and the size of the instrument are exaggerated.</figcaption>
 </figure>
 
 <p>The following sections explain these parts in the same order. The example is an earthquake of magnitude 6.8 on a vertical
@@ -22241,7 +22240,7 @@ effect.</p>
 </tr>
 <tr>
 <td><code>dip</code></td>
-<td>Slope of the wall. A dip of 90° is a vertical wall.</td>
+<td>Slope of the wall. A dip of 90° is a vertical wall. With a smaller dip the wall falls to the right of its direction.</td>
 </tr>
 <tr>
 <td><code>type</code></td>
@@ -22251,8 +22250,8 @@ effect.</p>
 </table>
 </figure>
 <figure>
-<earthquake-fault>The fault is a vertical wall, 54 km long, between 3 and 15 km depth.</earthquake-fault>
-<figcaption><b>Figure 2:</b> The fault as a wall in a block of the crust, with the code that describes it. The dark line on the ground is the line on the map. The circle shows its compass direction, and the short stroke in the circle points to the side to which the wall falls.</figcaption>
+<earthquake-fault>The fault is a wall, 54 km long, between 3 and 15 km depth. It falls with a dip of 60°.</earthquake-fault>
+<figcaption><b>Figure 2:</b> The fault as a wall in a round piece of the crust, with the code that describes it. The half in front of the wall is taken out. The dark line on the ground is the line on the map, and its arrow points in its direction. The two yellow angles are the direction, measured from north, and the dip, measured from the horizontal. The white arrows show how the two halves move. The piece can be turned with the mouse or with a finger.</figcaption>
 </figure>
 
 <p>A fault that is not straight is given by the points of its line, <code>waves.Fault([(lat, lon), ...])</code>. The dimensions of real
