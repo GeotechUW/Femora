@@ -12,7 +12,7 @@ from typing import Any, Sequence
 import h5py
 import numpy as np
 
-SCHEMA_VERSION = (1, 27)
+SCHEMA_VERSION = (1, 25)  # what every model needs; a part from a later version asks for more with `needs`
 
 _INT32_MIN = int(np.iinfo(np.int32).min)
 _INT32_MAX = int(np.iinfo(np.int32).max)
@@ -51,7 +51,7 @@ class ModelFileGroup:
 
     __doc_controls__ = {
         "show_docstring_attributes": False,
-        "members": ["group", "attributes", "dataset", "path"],
+        "members": ["group", "attributes", "dataset", "needs", "path"],
     }
 
     def __init__(self, group: h5py.Group) -> None:
@@ -105,6 +105,20 @@ class ModelFileGroup:
         for name, value in values.items():
             if value is not None:
                 self._group.attrs[name] = _attribute_value(name, value)
+
+    def needs(self, major: int, minor: int) -> None:
+        """Say which version of the file format this part of the model needs.
+
+        The file states the newest version that any of its parts needs, so a
+        model without newer parts still runs with an older solver.
+
+        Args:
+            major: Major version that brought this part.
+            minor: Minor version that brought this part.
+        """
+        root = self._group.file.attrs
+        version = max(tuple(int(k) for k in root.get("schema_version", SCHEMA_VERSION)), (major, minor))
+        root["schema_version"] = np.asarray(version, dtype=np.int32)
 
     def dataset(self, name: str, values: Sequence[Any] | np.ndarray, dtype: str) -> None:
         """Write an array as a dataset of this group.

@@ -160,6 +160,7 @@ class EmbeddedNodeContact3D(Element):
                 "written to a FemoraX model file yet; use model.export_to_tcl()"
             )
         if self.solved:
+            out.needs(1, 27)
             out.attributes(type="EmbeddedNodeContact", mu=self.mu, solved=True)
             return
         out.attributes(

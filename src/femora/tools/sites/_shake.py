@@ -113,7 +113,9 @@ def _put_weight(site: Site, block: Block) -> None:
     if yields and late and not block.loose:
         step(model.analysis.gravity(plastic=False), "The ground comes to rest")
         step(model.actions.activate(meshparts=late), "Build the foundations and the structures")
-    step(model.analysis.gravity(plastic=yields), "Everything comes to rest")
+    strict = [placed.thing.rest_tolerance for placed in site.placed if hasattr(placed.thing, "rest_tolerance")]
+    tolerance = min(strict, default=None)
+    step(model.analysis.gravity(plastic=yields, tolerance=tolerance), "Everything comes to rest")
 
 
 def _weight_of_layers(block: Block) -> np.ndarray:

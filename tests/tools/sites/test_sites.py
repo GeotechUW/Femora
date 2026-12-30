@@ -290,6 +290,22 @@ def test_free_ground_moves_as_it_was_told(edges, tmp_path):
     assert np.abs(moves - moves[:, middle][:, None]).max() < 0.08 * np.abs(want).max()
 
 
+@pytest.mark.parametrize("wish", [None, 1.0e-7])
+def test_a_structure_can_ask_for_a_better_balance(wish, tmp_path):
+    step, values = record()
+    motion = SimpleNamespace(
+        points=np.zeros((1, 3)), heading=90.0, step=step, is_block=False, read=lambda name, place: values
+    )
+    site, model, building = flat(brick_size=2.0, edges=Edges(layers=2)), Model(model_path=str(tmp_path)), frame()
+    if wish:
+        building.rest_tolerance = wish
+    site.add(building, at=(0, 0), foundation=Mat(1.0))
+    site.build(model)
+    site.shake(model, motion)
+    rests = [item["component"] for item in model.process if type(item["component"]).__name__ == "GravityStage"]
+    assert rests[-1].tolerance == wish
+
+
 # ------------------------------------------------------------- your own mesh
 
 

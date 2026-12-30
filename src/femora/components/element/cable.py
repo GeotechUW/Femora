@@ -148,6 +148,7 @@ class CableElement(Element):
         Args:
             out: Group ``/elements/<index>`` of the model file.
         """
+        out.needs(1, 26)
         out.attributes(
             type="Cable",
             EA=self.EA,

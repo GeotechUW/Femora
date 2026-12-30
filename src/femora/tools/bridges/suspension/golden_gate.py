@@ -83,7 +83,11 @@ class GoldenGateBridge(SuspensionBridge):
 
     __doc_controls__ = {
         "show_docstring_attributes": True,
-        "members": ["__init__", "assumptions", *SuspensionBridge.__doc_controls__["members"][1:]],
+        "members": [
+            "__init__", "assumptions", "cable_profile", "cable_force", "hanger_lengths", "spans",
+            "length", "deck_width", "supports", "build", "fix_supports",
+            "support_nodes", "create_dead_load", "get_modes", "get_recorders", "get_results",
+        ],
     }
 
     def __init__(

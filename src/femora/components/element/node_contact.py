@@ -152,6 +152,7 @@ class NodeContactElement(Element):
         Args:
             out: Group ``/elements/<index>`` of the model file.
         """
+        out.needs(1, 27)
         out.attributes(type="NodeContact", mu=self.mu)
 
 

@@ -373,7 +373,10 @@ class Site:
 
         A structure of your own needs a ``build(model)`` function that creates
         its mesh parts, and ``supports``: a dictionary with a name and the
-        places of shape ``[N, 3]`` of every support.
+        places of shape ``[N, 3]`` of every support. A structure that hangs
+        softly, such as a suspension bridge, can ask for a better balance of
+        its weight before the shaking with ``rest_tolerance`` (see
+        ``model.analysis.gravity``).
 
         Args:
             thing: Structure or ``Body``.

@@ -131,6 +131,7 @@ class PlasticSteelMaterial(Material):
         Args:
             out: Group ``/materials/nd/<tag>`` of the model file.
         """
+        out.needs(1, 26)
         out.attributes(
             type="PlasticSteel",
             E=self.E,

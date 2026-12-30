@@ -58,6 +58,9 @@ class SuspensionBridge(Bridge):
         hanger_area: Steel area of one hanger.
         deck: Girder or trusses of the deck.
         towers: Both towers.
+        rest_tolerance: How well the weight must be in balance before the
+            bridge shakes: the largest force left over, as a share of the
+            largest load. The deck hangs softly, so it needs a small value.
 
     Example:
         ```python
@@ -89,9 +92,13 @@ class SuspensionBridge(Bridge):
     __doc_controls__ = {
         "show_docstring_attributes": True,
         "members": [
-            "__init__", "cable_profile", "cable_force", "hanger_lengths", *Bridge.__doc_controls__["members"][1:]
+            "__init__", "cable_profile", "cable_force", "hanger_lengths", "spans",
+            "length", "deck_width", "supports", "build", "fix_supports",
+            "support_nodes", "create_dead_load", "get_modes", "get_recorders", "get_results",
         ],
     }
+
+    rest_tolerance = 1.0e-6
 
     def __init__(
         self,

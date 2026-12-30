@@ -174,6 +174,7 @@ class LinkElement(Element):
         Args:
             out: Group ``/elements/<index>`` of the model file.
         """
+        out.needs(1, 26)
         out.attributes(type="Link", x=self.local_x, yp=self.local_y, position=self.position)
         out.dataset("directions", list(self.springs), "int32")
         out.dataset("materials", [material._require_tag() for material in self.springs.values()], "int32")

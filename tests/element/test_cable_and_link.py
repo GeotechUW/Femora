@@ -138,7 +138,7 @@ def test_the_model_file(tmp_path):
     model = _hung_deck(tmp_path)
     assert model.export() is True
     with h5py.File(tmp_path / "deck.femorax.h5", "r") as f:
-        assert tuple(f.attrs["schema_version"]) >= (1, 26)
+        assert tuple(f.attrs["schema_version"]) == (1, 26)
         groups = {group.attrs["type"]: group for group in f["elements"].values()}
         cable, link = groups["Cable"], groups["Link"]
         assert {k: cable.attrs[k] for k in ("EA", "rho")} == dict(EA=2.0e4, rho=0.001)
