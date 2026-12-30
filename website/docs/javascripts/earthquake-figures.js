@@ -9,23 +9,44 @@ function slider(name, text, min, max, step, value, unit) {
     <input type="range" name="${name}" min="${min}" max="${max}" step="${step}" value="${value}" data-unit="${unit}"></label>`;
 }
 
+// The fault as a wall in a round piece of the crust. The rim of the piece is a compass, and the half between the wall and
+// the reader is taken out. x is east, y is north, z is up.
+const RIM = 42, FLOOR = 22, BASE = 25, SIDES = 120;
+const ROCK = [[0, "#dcc9a0"], [1, "#cda877"], [3, "#b98f62"], [5, "#8f6246"], [FLOOR, "#5f4033"]]; // depth of its top, color
+const LIGHT = [-0.52, -0.42, 0.74]; // seen from the reader: from the left, the front and above
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const mix = (a, b, s) => a.map((value, i) => value + s * (b[i] - value));
+
+// The part of a flat, convex shape where dot(n, p) >= c.
+function cut(points, n, c) {
+  const kept = [];
+  points.forEach((p, i) => {
+    const q = points[(i + 1) % points.length], here = dot(n, p) - c, next = dot(n, q) - c;
+    if (here >= 0) kept.push(p);
+    if (here * next < 0) kept.push(mix(p, q, here / (here - next)));
+  });
+  return kept;
+}
+
 class EarthquakeFault extends HTMLElement {
   connectedCallback() {
     if (this.ready) return;
     this.ready = true;
-    this.type = "right-lateral";
+    this.type = "reverse";
+    this.turn = 176; // degrees from north to the reader, seen from the middle
     this.innerHTML = `
-      <svg viewBox="0 0 700 300" role="img" aria-label="A block of the crust with the fault as a wall inside it"></svg>
+      <svg viewBox="0 0 720 404" role="img" tabindex="0" aria-label="A round piece of the crust, cut open along the fault. The arrow keys turn it."></svg>
       <div class="eq-controls">
+        ${slider("dip", "dip", 40, 90, 1, 60, "°")}
+        ${slider("direction", "direction", 0, 355, 1, 144, "°")}
         ${slider("length", "length", 10, 80, 1, 54, "km")}
         ${slider("top", "top", 0, 8, 1, 3, "km")}
         ${slider("bottom", "bottom", 10, 20, 1, 15, "km")}
-        ${slider("dip", "dip", 40, 90, 5, 90, "°")}
-        ${slider("direction", "direction", 0, 355, 1, 144, "°")}
       </div>
       ${choices("type", "type", ["right-lateral", "left-lateral", "reverse", "normal"].map(t => [t, t]), this.type)}
       <p class="fig-say" aria-live="polite"></p>
       <pre class="eq-code"><code></code></pre>`;
+    this.svg = this.querySelector("svg");
     this.addEventListener("input", () => this.draw());
     this.addEventListener("click", event => {
       const button = event.target.closest("[data-type]");
@@ -34,7 +55,80 @@ class EarthquakeFault extends HTMLElement {
       this.querySelectorAll("[data-type]").forEach(b => b.setAttribute("aria-pressed", b === button));
       this.draw();
     });
+    this.svg.addEventListener("pointerdown", event => this.svg.setPointerCapture(event.pointerId));
+    this.svg.addEventListener("pointermove", event => {
+      if (this.svg.hasPointerCapture(event.pointerId)) this.turnBy(event.movementX * 0.4);
+    });
+    this.svg.addEventListener("keydown", event => {
+      const step = {ArrowLeft: -5, ArrowRight: 5}[event.key];
+      if (!step) return;
+      event.preventDefault();
+      this.turnBy(step);
+    });
     this.draw();
+  }
+
+  turnBy(degrees) {
+    this.turn = (this.turn + degrees + 360) % 360;
+    this.draw();
+  }
+
+  // Points of the crust on the screen, for a reader who looks down at 27 degrees.
+  look() {
+    const a = this.turn * Math.PI / 180, up = 27 * Math.PI / 180, far = 300;
+    const toReader = [Math.sin(a) * Math.cos(up), Math.cos(a) * Math.cos(up), Math.sin(up)];
+    const right = [-Math.cos(a), Math.sin(a), 0];
+    const above = [-Math.sin(a) * Math.sin(up), -Math.cos(a) * Math.sin(up), Math.cos(up)];
+    this.right = right;
+    this.reader = toReader.map(value => value * far);
+    this.at = p => {
+      const scale = 5.7 * far / (far - dot(p, toReader));
+      return [360 + scale * dot(p, right), 148 - scale * dot(p, above)];
+    };
+    const flat = [Math.sin(a), Math.cos(a), 0];
+    this.light = [0, 1, 2].map(i => LIGHT[0] * right[i] - LIGHT[1] * flat[i] + (i === 2 ? LIGHT[2] : 0));
+  }
+
+  area(points, cls, fill, shade = 0) {
+    if (points.length < 3) return;
+    const at = points.map(p => this.at(p).map(n => n.toFixed(1)).join()).join(" ");
+    const color = shade ? `color-mix(in srgb, ${fill}, ${shade > 0 ? "#fff" : "#1d0f08"} ${Math.round(Math.abs(shade) * 100)}%)` : fill;
+    shape(this.svg, "polygon", {class: cls, points: at, ...(fill && {style: `fill:${color};stroke:${color}`})});
+  }
+
+  line(points, cls) {
+    return shape(this.svg, "polyline", {class: cls, points: points.map(p => this.at(p).map(n => n.toFixed(1)).join()).join(" ")});
+  }
+
+  // A flat arrow with its middle at p; it points along `way` and is as wide as `across`.
+  arrow(p, way, across, half, cls) {
+    const outline = [[-1, 0.22], [0.15, 0.22], [0.15, 0.55], [1, 0], [0.15, -0.55], [0.15, -0.22], [-1, -0.22]];
+    this.area(outline.map(([a, b]) => p.map((value, i) => value + half * (a * way[i] + b * across[i]))), cls);
+  }
+
+  label(p, text, dx = 0, dy = 0, anchor = "middle") {
+    const [x, y] = this.at(p);
+    shape(this.svg, "text", {x: x + dx, y: y + dy + 5, "text-anchor": anchor, class: "eq-label"}, text);
+  }
+
+  // One side of the crust, in the colors of its layers. n is its normal.
+  face(points, n) {
+    if (points.length < 3 || dot(n, this.reader) <= dot(n, points[0])) return;
+    const shade = 0.5 * dot(n, this.light) - 0.3;
+    ROCK.forEach(([top, color], i) => {
+      const end = i + 1 < ROCK.length ? ROCK[i + 1][0] : BASE;
+      this.area(cut(cut(points, [0, 0, -1], top), [0, 0, 1], -end), "eq-rock", color, shade);
+    });
+  }
+
+  // The crust between two depths, on the side of the cut where dot(n, p) >= c.
+  body(top, bottom, n, c) {
+    for (let i = 0; i < SIDES; i++) {
+      const [a, b] = [this.rim[i], this.rim[(i + 1) % SIDES]], out = [a[0] + b[0], a[1] + b[1], 0];
+      const size = Math.hypot(...out);
+      const side = [[a[0], a[1], -top], [b[0], b[1], -top], [b[0], b[1], -bottom], [a[0], a[1], -bottom]];
+      this.face(cut(side, n, c), out.map(v => v / size));
+    }
   }
 
   draw() {
@@ -43,58 +137,85 @@ class EarthquakeFault extends HTMLElement {
       v[input.name] = Number(input.value);
       this.querySelector(`[data-of=${input.name}]`).textContent = input.value + " " + input.dataset.unit;
     }
-    const svg = this.querySelector("svg");
-    svg.replaceChildren();
-    const k = 5.6, half = 45, near = -26, far = 14, deep = 22; // the block
-    const at = (x, y, z) => [310 + k * (x + 0.42 * y), 104 - k * 0.34 * y + k * z].map(n => n.toFixed(1));
-    const area = (points, cls) => shape(svg, "polygon", {class: cls, points: points.map(p => at(...p).join()).join(" ")});
-    const line = (a, b, cls) => {
-      const [p, q] = [at(...a), at(...b)];
-      return shape(svg, "line", {class: cls, x1: p[0], y1: p[1], x2: q[0], y2: q[1]});
+    this.look();
+    this.svg.replaceChildren();
+    this.rim = [...Array(SIDES).keys()].map(i => [RIM * Math.sin(2 * Math.PI * i / SIDES), RIM * Math.cos(2 * Math.PI * i / SIDES), 0]);
+    const d = v.direction * Math.PI / 180, dip = v.dip * Math.PI / 180, slope = v.dip === 90 ? 0 : 1 / Math.tan(dip);
+    const along = [Math.sin(d), Math.cos(d), 0], falls = [Math.cos(d), -Math.sin(d), 0]; // the wall falls to the right of the line
+    const on = (s, depth) => { // a point of the wall, or of the cut straight above it
+      const out = Math.max(depth - v.top, 0) * slope;
+      return [s * along[0] + out * falls[0], s * along[1] + out * falls[1], -depth];
     };
-    const label = (p, text, dx, dy, anchor) => {
-      const [x, y] = at(...p);
-      shape(svg, "text", {x: Number(x) + dx, y: Number(y) + dy, "text-anchor": anchor}, text);
-    };
-    const l = v.length / 2, lean = (v.bottom - v.top) / Math.tan(v.dip * Math.PI / 180);
-    area([[-half, far, 0], [half, far, 0], [half, far, deep], [-half, far, deep]], "eq-back");
-    area([[-half, near, 0], [-half, far, 0], [-half, far, deep], [-half, near, deep]], "eq-back");
-    area([[-l, 0, v.top], [l, 0, v.top], [l, -lean, v.bottom], [-l, -lean, v.bottom]], "eq-wall");
-    area([[-half, near, 0], [half, near, 0], [half, far, 0], [-half, far, 0]], "eq-ground");
-    area([[half, near, 0], [half, far, 0], [half, far, deep], [half, near, deep]], "eq-side");
-    area([[-half, near, 0], [half, near, 0], [half, near, deep], [-half, near, deep]], "eq-side");
-    line([-l, 0, 0], [l, 0, 0], "eq-trace");
-    if (v.top > 0) for (const x of [-l, l]) line([x, 0, 0], [x, 0, v.top], "eq-drop");
-    label([-l, 0, v.top], v.top + " km", -7, 6, "end");
-    label([-l, -lean, v.bottom], v.bottom + " km", -7, 4, "end");
-    // how the two sides move: the side near the reader lies above a sloping wall
-    const arrow = (from, to) => line(from, to, "eq-arrow").setAttribute("marker-end", "url(#eq-tip)");
-    const defs = shape(svg, "defs", {});
-    const tip = shape(defs, "marker", {id: "eq-tip", viewBox: "0 0 8 8", refX: 6, refY: 4, markerWidth: 5, markerHeight: 5, orient: "auto"});
-    shape(tip, "path", {d: "M0 0 8 4 0 8z", class: "eq-tip"});
-    if (this.type.endsWith("lateral")) {
-      const s = this.type === "right-lateral" ? 1 : -1;
-      arrow([-6 * s, 8, 0], [6 * s, 8, 0]);
-      arrow([6 * s, -13, 0], [-6 * s, -13, 0]);
-    } else {
-      const s = this.type === "reverse" ? 1 : -1;
-      arrow([0, -13, 4 * s], [0, -13, -4 * s]);
-      arrow([0, 8, -4 * s], [0, 8, 4 * s]);
-    }
-    // the map: north is up, the short stroke shows the side to which the wall falls
-    const map = shape(svg, "g", {transform: "translate(646 68)"});
-    shape(map, "circle", {r: 38, class: "eq-map"});
-    shape(map, "text", {y: -44, "text-anchor": "middle"}, "N");
-    const turned = shape(map, "g", {transform: `rotate(${v.direction})`});
-    shape(turned, "line", {y1: 28, y2: -24, class: "eq-trace-map", "marker-end": "url(#eq-tip)"});
-    if (v.dip < 90) shape(turned, "line", {x2: 11, class: "eq-trace-map"});
+    // the reader looks at the wall from the side to which it falls, or from the other one
+    const above = [falls[0] * Math.sin(dip), falls[1] * Math.sin(dip), Math.cos(dip)];
+    const front = dot(above, this.reader) > dot(above, on(0, v.top)) ? 1 : -1;
+    const slab = [above.map(n => -front * n), -front * dot(above, on(0, v.top))];
+    const upright = [falls.map(n => -front * n), 0];
 
-    const size = v.length * (v.bottom - v.top) / Math.sin(v.dip * Math.PI / 180);
+    const wide = 2 * RIM, inside = points => this.rim.reduce((left, p, i) => {
+      const n = p.map((value, k) => -value - this.rim[(i + 1) % SIDES][k]);
+      return cut(left, n, dot(n, p));
+    }, points);
+
+    // the floor, what is left of the crust, and the wall
+    const down = this.rim.map(p => [p[0], p[1], -FLOOR]);
+    this.body(FLOOR, BASE, [0, 0, 0], 0);
+    this.area(down, "eq-rock", ROCK.at(-1)[1], -0.12);
+    const foot = s => on(s, FLOOR); // the floor is darker next to the cut
+    for (const w of [2, 4.5, 8]) {
+      const beside = s => foot(s).map((value, i) => value + front * w * falls[i]);
+      this.area(inside([foot(-wide), foot(wide), beside(wide), beside(-wide)]), "eq-shade");
+    }
+    this.body(v.top, FLOOR, ...slab);
+    this.face(inside([on(-wide, v.top), on(wide, v.top), on(wide, FLOOR), on(-wide, FLOOR)]), above.map(n => front * n));
+    const l = v.length / 2;
+    const wallShade = 0.4 * dot(above.map(n => front * n), this.light) - 0.16;
+    this.area([on(-l, v.top), on(l, v.top), on(l, v.bottom), on(-l, v.bottom)], "eq-wall", "#cf5b34", wallShade);
+    for (let s = -Math.floor(l / 5) * 5; s <= l; s += 5) this.line([on(s, v.top), on(s, v.bottom)], "eq-mesh");
+    for (let depth = v.top + 3; depth < v.bottom; depth += 3) this.line([on(-l, depth), on(l, depth)], "eq-mesh");
+    this.body(0, v.top, ...upright);
+    this.face(inside([on(-wide, 0), on(wide, 0), on(wide, v.top), on(-wide, v.top)]), falls.map(n => front * n));
+    this.area(cut(this.rim, ...upright), "eq-rock", "#e6d8b8", 0.4 * this.light[2] - 0.22);
+    this.line([...this.rim, this.rim[0]], "eq-rim");
+
+    // the compass on the rim, the line on the map and the angle between north and the line
+    const ground = (angle, far) => [far * Math.sin(angle), far * Math.cos(angle), 0];
+    const sector = (from, to, point) => [...Array(25).keys()].map(i => point(from + (to - from) * i / 24));
+    for (let i = 0; i < 12; i++) this.line([ground(i * Math.PI / 6, RIM), ground(i * Math.PI / 6, RIM + (i % 3 ? 1.5 : 3))], "eq-tick");
+    ["N", "E", "S", "W"].forEach((name, i) => this.label(ground(i * Math.PI / 2, RIM + 6.5), name));
+    this.area([[0, 0, 0], ...sector(0, d, angle => ground(angle, 11))], "eq-angle eq-flat");
+    this.line([[0, 0, 0], ground(0, RIM)], "eq-north");
+    this.line([on(-l, 0), on(l, 0)], "eq-trace");
+    this.arrow(on(l + 1.5, 0), along, falls, 5, "eq-head");
+
+    // the dip: the angle between the horizontal and the wall, at the end of the wall next to the reader
+    const end = dot(along, this.reader) > 0 ? 1 : -1, corner = on(end * l, v.top);
+    const fan = far => angle => corner.map((value, i) => value + far * (Math.cos(angle) * falls[i] - (i === 2 ? Math.sin(angle) : 0)));
+    this.area([corner, ...sector(0, dip, fan(12))], "eq-angle");
+    this.line([corner, fan(17)(0)], "eq-level");
+
+    // how the half that was taken out moves, on the wall, and how the other half moves, on the ground
+    const sinks = falls.map((value, i) => value * Math.cos(dip) - (i === 2 ? Math.sin(dip) : 0));
+    const slides = {"right-lateral": along.map(n => -n), "left-lateral": along, reverse: sinks.map(n => -n), normal: sinks};
+    const way = slides[this.type].map(n => front * n);
+    const lateral = this.type.endsWith("lateral"), beside = falls.map(n => -front * 17 * n);
+    const half = lateral ? 9 : 0.36 * (v.bottom - v.top) / Math.sin(dip); // half the length of the arrow
+    this.arrow(on(0, (v.top + v.bottom) / 2), way, lateral ? sinks : along, half, "eq-move");
+    if (lateral) this.arrow(beside, way.map(n => -n), falls, 9, "eq-move");
+    else this.arrow([beside[0], beside[1], 7], [0, 0, -Math.sign(way[2])], this.right, 5, "eq-move");
+
+    const other = on(-end * l, v.top), left = this.at(other)[0] < this.at(on(0, v.top))[0];
+    this.label(other, v.top + " km", left ? -7 : 7, 3, left ? "end" : "start");
+    this.label(on(-end * l, v.bottom), v.bottom + " km", left ? -7 : 7, 0, left ? "end" : "start");
+    this.label(fan(17)(dip / 2), v.dip + "°");
+    this.label(ground(d / 2, 16), v.direction + "°");
+
+    const size = v.length * (v.bottom - v.top) / Math.sin(dip);
     this.querySelector(".fig-say").textContent =
       `This wall has an area of ${Math.round(size)} km². An earthquake that breaks all of it has a magnitude of about ${(3.99 + Math.log10(size)).toFixed(1)}.`;
     this.querySelector("code").textContent =
-      `fault = waves.Fault.straight(\n    center=(37.67, -122.07),\n    direction=${v.direction},\n    length=${v.length}e3,\n    top=${v.top * 1000},\n` +
-      `    bottom=${v.bottom * 1000},\n    dip=${v.dip},\n    type="${this.type}",\n)`;
+      `fault = waves.Fault.straight(\n    center=(37.67, -122.07),\n    direction=${v.direction},\n    length=${v.length}e3,\n` +
+      `    top=${v.top * 1000},\n    bottom=${v.bottom * 1000},\n    dip=${v.dip},\n    type="${this.type}",\n)`;
   }
 }
 

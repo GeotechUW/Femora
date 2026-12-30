@@ -381,24 +381,36 @@ earthquake-fault .eq-controls span {
   position: relative;
 }
 
-.eq-back { fill: none; stroke: currentColor; stroke-opacity: 0.25; }
-.eq-ground { fill: #b9a77c; fill-opacity: 0.35; stroke: currentColor; stroke-opacity: 0.45; }
-.eq-side { fill: #9e6c50; fill-opacity: 0.1; stroke: currentColor; stroke-opacity: 0.45; }
-.eq-wall { fill: var(--fig-main); fill-opacity: 0.8; stroke: var(--fig-dark); }
-.eq-trace { stroke: var(--fig-dark); stroke-width: 2.5; }
-.eq-drop { stroke: var(--fig-dark); stroke-dasharray: 3 3; }
-.eq-arrow { stroke: currentColor; stroke-width: 2.5; }
-.eq-tip { fill: currentColor; }
-.eq-map { fill: none; stroke: currentColor; stroke-opacity: 0.35; }
-.eq-trace-map { stroke: var(--fig-dark); stroke-width: 2.5; }
+/* Figure 1: a rendered picture with its labels drawn on top */
+.eq-scene { position: relative; }
+.eq-scene img { display: block; height: auto; width: 100%; }
+.eq-scene svg { inset: 0; position: absolute; }
+.eq-on { fill: #fff; filter: drop-shadow(0 0 1.5px #1d0f08) drop-shadow(0 0 1.5px #1d0f08); }
+.eq-on path { fill: none; stroke: #fff; stroke-width: 1.4; }
+
+earthquake-fault svg { cursor: grab; touch-action: pan-y; user-select: none; }
+earthquake-fault svg:active { cursor: grabbing; }
+earthquake-fault svg:focus-visible { outline: 2px solid var(--fig-line); }
+.eq-rock { stroke-linejoin: round; stroke-width: 1; }
+.eq-shade { fill: #1d0f08; fill-opacity: 0.13; }
+.eq-wall { stroke-width: 1; }
+.eq-mesh { fill: none; stroke: #fff; stroke-opacity: 0.35; stroke-width: 0.8; }
+.eq-rim { fill: none; stroke: #a8927b; stroke-width: 1.2; }
+.eq-tick { fill: none; stroke: #a8927b; stroke-width: 1.6; }
+.eq-north { fill: none; stroke: #2b1a12; stroke-dasharray: 4 3; }
+.eq-trace { fill: none; stroke: #7d2712; stroke-width: 3; }
+.eq-head { fill: #7d2712; }
+.eq-angle { fill: #ffd257; fill-opacity: 0.8; stroke: #2b1a12; stroke-width: 1; }
+.eq-flat { fill-opacity: 0.6; }
+.eq-level { fill: none; stroke: #2b1a12; stroke-width: 1.4; }
+.eq-move { fill: #fff; stroke: #2b1a12; stroke-linejoin: round; stroke-width: 1; }
+.article .eq-label { fill: currentColor; paint-order: stroke; stroke: var(--md-default-bg-color); stroke-linejoin: round; stroke-width: 4px; }
 .eq-curve { fill: none; stroke: var(--fig-line); stroke-width: 1.8; }
 .fig-part { fill: currentColor; fill-opacity: 0.05; stroke: currentColor; stroke-opacity: 0.4; }
 .fig-part.on { fill: var(--fig-main); fill-opacity: 0.35; }
 .fig-part.last { fill: var(--fig-line); fill-opacity: 0.5; }
 .eq-more { fill: none; stroke: currentColor; stroke-opacity: 0.4; stroke-width: 1; }
-.eq-wave { fill: none; stroke: var(--fig-line); stroke-width: 1.4; }
 .eq-layer { fill: #9e6c50; stroke: currentColor; stroke-opacity: 0.35; }
-.eq-guide { stroke: currentColor; stroke-opacity: 0.5; }
 
 /* The list of the articles */
 .article-list section {
@@ -446,7 +458,8 @@ earthquake-fault .eq-controls span {
   }
 
   .article :is(earthquake-fault, earthquake-break, ray-figure, plane-wave-figure, sum-figure) svg,
-  .article svg:is(.eq-places, .eq-scene) {
+  .article svg.eq-places,
+  .article .eq-scene svg {
     font-size: 25px;
   }
 }
