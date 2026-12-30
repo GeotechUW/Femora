@@ -3,6 +3,9 @@
 Femora stands for **Fast Efficient Meta-modeling for OpenSees-based Resilience Analysis**.
 It is an open-source Python platform for building modular 3D OpenSees workflows from reusable model parts.
 
+[Install Femora](installation.md){ .md-button .md-button--primary }
+[Getting Started](getting_started.md){ .md-button }
+
 ## The Problem
 
 Large OpenSees models are often difficult to build, maintain, and extend.

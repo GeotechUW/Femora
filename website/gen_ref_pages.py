@@ -1108,6 +1108,8 @@ def order_reference_navigation(source_nav):
 
 
 nav = order_reference_navigation(nav)
+# What is stored in the mesh and in files, after the parts of the code. The page is written by hand.
+nav[("Data Formats", "Mesh Data Schema")] = "../technical-reference/mesh-data-schema.md"
 with mkdocs_gen_files.open("reference/SUMMARY.md", "w") as nav_file:
     nav_file.write("- [Overview](index.md)\n")
     nav_file.writelines(nav.build_literate_nav())

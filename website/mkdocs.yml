@@ -96,6 +96,7 @@ extra_css:
 hooks:
   - results_api_hook.py
   - verification_hook.py
+  - release_notes_hook.py
 
 plugins:
   - search
@@ -135,9 +136,12 @@ plugins:
               filters: public
 
 nav:
-  - Home: index.md
-  - Installation: installation.md
-  - 'Getting Started': getting_started.md
+  - Home:
+      - Welcome: index.md
+      - Installation: installation.md
+      - 'Getting Started': getting_started.md
+      - 'Performance and Scaling': verification/performance-and-scaling.md
+      - 'Release Notes': release-notes.md
   - Concepts:
       - Overview: concepts/index.md
       - Model: concepts/model.md
@@ -183,8 +187,4 @@ nav:
           - 'Foundation Contact and Separation': examples/embedded-block-contact.md
           - 'Elastic and Plastic Basin': examples/basin.md
           - 'Steel Braced Frame': examples/steel-concentrically-braced-frame-3d.md
-  - 'Release Notes': release-notes.md
-  - 'Technical Reference':
-      - 'Performance and Scaling': verification/performance-and-scaling.md
-      - 'Mesh Data Schema': technical-reference/mesh-data-schema.md
   - 'API Reference': reference/

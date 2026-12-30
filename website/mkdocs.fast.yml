@@ -8,9 +8,12 @@ plugins:
   - section-index
 
 nav:
-  - Home: index.md
-  - Installation: installation.md
-  - 'Getting Started': getting_started.md
+  - Home:
+      - Welcome: index.md
+      - Installation: installation.md
+      - 'Getting Started': getting_started.md
+      - 'Performance and Scaling': verification/performance-and-scaling.md
+      - 'Release Notes': release-notes.md
   - Concepts:
       - Overview: concepts/index.md
       - Model: concepts/model.md
@@ -55,6 +58,6 @@ nav:
           - 'Foundation Contact and Separation': examples/embedded-block-contact.md
           - 'Elastic and Plastic Basin': examples/basin.md
           - 'Steel Braced Frame': examples/steel-concentrically-braced-frame-3d.md
-  - 'Technical Reference':
-      - 'Performance and Scaling': verification/performance-and-scaling.md
-      - 'Mesh Data Schema': technical-reference/mesh-data-schema.md
+  - 'API Reference':
+      - 'Data Formats':
+          - 'Mesh Data Schema': technical-reference/mesh-data-schema.md

@@ -1,6 +1,5 @@
 ---
 title: Performance and Scaling
-icon: material/speedometer
 ---
 
 # Performance and Scaling: OpenSees and FemoraX
